@@ -16,7 +16,7 @@ create table if not exists public.payments (
   user_id         uuid not null references auth.users(id) on delete cascade,
   plan            text not null check (plan in ('monthly', 'annual')),
   amount_millimes integer not null,
-  konnect_ref     text unique,
+  provider_ref    text unique,
   status          text not null default 'pending' check (status in ('pending', 'paid', 'failed')),
   created_at      timestamptz not null default now(),
   paid_at         timestamptz
@@ -67,20 +67,23 @@ revoke all on function public.set_reminder(boolean) from public, anon;
 grant execute on function public.set_reminder(boolean) to authenticated;
 
 -- 5. Activation après paiement (appelée uniquement par la fonction serveur) -
-create or replace function public.activate_payment(p_ref text)
+create or replace function public.activate_payment(p_ref text, p_amount integer)
 returns timestamptz language plpgsql security definer set search_path = public as $$
 declare
   pay  public.payments%rowtype;
   base timestamptz;
   ends timestamptz;
 begin
-  select * into pay from public.payments where konnect_ref = p_ref for update;
+  select * into pay from public.payments where provider_ref = p_ref for update;
   if not found then
     raise exception 'paiement inconnu';
   end if;
   if pay.status = 'paid' then
     select active_until into ends from public.subscriptions where user_id = pay.user_id;
     return ends;
+  end if;
+  if p_amount is distinct from pay.amount_millimes then
+    raise exception 'montant incorrect';
   end if;
   select greatest(now(), coalesce((select active_until from public.subscriptions where user_id = pay.user_id), now()))
     into base;
@@ -96,5 +99,5 @@ begin
   return ends;
 end;
 $$;
-revoke all on function public.activate_payment(text) from public, anon, authenticated;
-grant execute on function public.activate_payment(text) to service_role;
+revoke all on function public.activate_payment(text, integer) from public, anon, authenticated;
+grant execute on function public.activate_payment(text, integer) to service_role;

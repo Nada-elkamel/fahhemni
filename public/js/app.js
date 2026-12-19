@@ -1,4 +1,4 @@
-// Fahhemni : connexion (Supabase), abonnement, paiement (Konnect via /api/checkout) et sommaire.
+// Fahhemni : connexion (Supabase), abonnement, paiement (Flouci via /api/checkout) et sommaire.
 const FH = (() => {
   const cfg = window.FH_CONFIG || {};
   const configured = !!(window.supabase && cfg.SUPABASE_URL && !/VOTRE/.test(cfg.SUPABASE_URL) && cfg.SUPABASE_ANON_KEY && !/VOTRE/.test(cfg.SUPABASE_ANON_KEY));
@@ -51,7 +51,7 @@ const FH = (() => {
 <dialog id="dPay"><form method="dialog" id="fPay"><h2>Choisis ton abonnement</h2>
 <label class="radio"><input type="radio" name="pl" value="annual" checked> <span><b>Annuel : 100 DT</b><br><small>8,33 DT par mois, 260 DT d'économie</small></span></label>
 <label class="radio"><input type="radio" name="pl" value="monthly"> <span><b>Mensuel : 30 DT</b><br><small>30 jours d'accès</small></span></label>
-<p class="terms">Paiement sécurisé par Konnect : carte bancaire tunisienne, e-DINAR ou portefeuille. Il n'y a aucun prélèvement automatique : tu paies une fois pour 30 jours (mensuel) ou 365 jours (annuel), et tu repaies seulement si tu veux continuer.</p>
+<p class="terms">Paiement sécurisé par Flouci : portefeuille Flouci ou autre portefeuille, carte bancaire ou carte postale. Il n'y a aucun prélèvement automatique : tu paies une fois pour 30 jours (mensuel) ou 365 jours (annuel), et tu repaies seulement si tu veux continuer.</p>
 <p class="err" id="payErr" role="alert" hidden></p>
 <div class="row"><button type="button" class="btn ghost small" data-close>Annuler</button><button class="btn small" id="payBtn">Payer 100 DT</button></div></form></dialog>
 <dialog id="dAcc"><h2>Mon compte</h2><p id="accInfo"></p><p id="accPlan"></p><div class="row wrap-row"><button class="btn ghost small" data-close>Fermer</button><button class="btn ghost small" id="renew">Prolonger</button><button class="btn ghost small" id="cancel" hidden>Résilier l'abonnement</button><button class="btn ghost small" id="resume" hidden>Reprendre l'abonnement</button><button class="btn small" id="out">Se déconnecter</button></div></dialog>
@@ -154,7 +154,7 @@ const FH = (() => {
     user() ? go() : openAuth(go);
   }
 
-  // Retour de la page de paiement Konnect.
+  // Retour de la page de paiement Flouci.
   async function afterReturn() {
     const q = new URLSearchParams(location.search), p = q.get('paiement');
     if (!p) return;
