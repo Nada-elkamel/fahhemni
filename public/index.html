@@ -36,9 +36,9 @@
 </section>
 
 <section class="block" id="tarifs">
- <div class="sec-head"><h2>Pour accéder aux fiches de révision, abonne-toi</h2><p>Paiement sécurisé par carte bancaire tunisienne ou e-DINAR. Tu peux arrêter quand tu veux.</p></div>
+ <div class="sec-head"><h2>Pour accéder aux fiches de révision, abonne-toi</h2><p>Paiement sécurisé par Konnect : carte bancaire tunisienne, e-DINAR ou portefeuille. Aucun prélèvement automatique.</p></div>
  <div class="plans">
-  <article class="plan"><h3>Mensuel</h3><div class="price">30 DT <small>/ mois</small></div><p class="sub">Sans engagement.</p>
+  <article class="plan"><h3>Mensuel</h3><div class="price">30 DT <small>/ mois</small></div><p class="sub">30 jours d'accès, sans engagement.</p>
    <ul><li>Tous les cours d'informatique de ta classe</li><li>Explications en darija</li><li>Exercices corrigés, niveaux Débutant et Maîtrise</li><li>Fiches de révision à imprimer</li><li>Simulateurs pas à pas</li></ul>
    <button class="btn ghost" data-plan="monthly">Choisir le mensuel</button></article>
   <article class="plan year"><h3>Annuel</h3><div class="price"><svg class="ring" viewBox="0 0 220 90" preserveAspectRatio="none" aria-hidden="true"><path d="M30 14 C90 -2 200 6 212 44 C222 80 110 92 40 78 C-4 66 -2 30 40 16"/></svg>100 DT <small>/ an</small></div><p class="sub">Soit 8,33 DT par mois. Tu économises 260 DT.</p>
@@ -51,10 +51,10 @@
  <div class="sec-head"><h2>Comment payer et comment résilier</h2></div>
  <div class="howto">
   <div><h3>Pour payer</h3>
-   <ol><li>Choisis le mensuel (30 DT) ou l'annuel (100 DT) dans les tarifs.</li><li>Crée ton compte avec ton adresse e-mail.</li><li>Paie sur la page sécurisée, par carte bancaire tunisienne ou e-DINAR.</li><li>Ton accès s'ouvre tout de suite. Le reçu arrive par e-mail.</li></ol></div>
+   <ol><li>Crée ton compte avec ton adresse e-mail et un mot de passe.</li><li>Choisis le mensuel (30 DT) ou l'annuel (100 DT) dans les tarifs.</li><li>Tu arrives sur la page de paiement sécurisée Konnect : paie par carte bancaire tunisienne, e-DINAR ou portefeuille.</li><li>Tu reviens sur Fahhemni et ton accès s'ouvre dès que le paiement est confirmé, en général en quelques secondes.</li></ol></div>
   <div><h3>Pour résilier le mensuel</h3>
-   <ol><li>Connecte-toi et clique sur « Mon compte ».</li><li>Clique sur « Résilier l'abonnement » et confirme.</li><li>Tu gardes l'accès jusqu'à la fin du mois déjà payé. Tu n'es plus facturé après.</li></ol>
-   <p>Tu peux reprendre l'abonnement depuis « Mon compte » tant qu'il est encore actif. L'abonnement annuel ne se renouvelle pas tout seul.</p></div>
+   <ol><li>Connecte-toi et clique sur « Mon compte ».</li><li>Clique sur « Résilier l'abonnement » et confirme.</li></ol>
+   <p>Il n'y a aucun prélèvement automatique : le mensuel donne 30 jours d'accès pour 30 DT, et tu repaies seulement si tu veux continuer. Résilier arrête les rappels de renouvellement, et ton accès reste actif jusqu'à la fin des 30 jours payés. Un paiement déjà fait n'est pas remboursé.</p></div>
  </div>
 </section>
 
@@ -62,13 +62,13 @@
  <div class="sec-head"><h2>Questions fréquentes</h2></div>
  <details><summary>Qu'est-ce que je vois sans être abonné ?</summary><p>Les programmes de chaque classe, avec la liste des chapitres. Les cours, les fiches de révision, les exercices corrigés et les vidéos sont réservés aux abonnés.</p></details>
  <details><summary>Les cours suivent-ils le programme officiel ?</summary><p>Oui. Chaque cours est rattaché à un chapitre du programme d'informatique de sa classe.</p></details>
- <details><summary>Comment résilier mon abonnement mensuel ?</summary><p>Dans « Mon compte », clique sur « Résilier l'abonnement ». Tu gardes l'accès jusqu'à la fin du mois payé, sans nouvelle facturation. Le mois déjà payé n'est pas remboursé.</p></details>
+ <details><summary>Comment résilier mon abonnement mensuel ?</summary><p>Dans « Mon compte », clique sur « Résilier l'abonnement ». Il n'y a pas de prélèvement automatique : tu gardes l'accès jusqu'à la fin des 30 jours payés, puis il s'arrête. Un paiement déjà fait n'est pas remboursé.</p></details>
  <details><summary>Je dois comprendre le darija écrit en arabe ?</summary><p>Les notes sont écrites comme on parle en Tunisie, avec les mots français du cours laissés en français.</p></details>
  <details><summary>Qu'est-ce que le simulateur pas à pas ?</summary><p>Il exécute un algorithme du programme étape par étape : tu vois le tableau, les comparaisons et la ligne du code en cours, avec le commentaire en darija. Tu peux aussi taper tes propres valeurs.</p></details>
 </section>
 </div></main>
 <footer class="site-footer"><div class="wrap">Fahhemni · Révision d'informatique pour les lycéens tunisiens.</div></footer>
-<script src="js/data.js"></script><script src="js/curriculum.js"></script><script src="js/curriculum2.js"></script><script src="js/app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/config.js"></script><script src="js/catalog.js"></script><script src="js/app.js"></script>
 <script>
 FH.mount();
 document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>FH.checkout(b.dataset.plan));

@@ -1,0 +1,9 @@
+{
+  "name": "fahhemni",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-catalog.cjs",
+    "test": "node test/functions.test.mjs"
+  }
+}

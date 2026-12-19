@@ -1,36 +1,75 @@
 # Fahhemni (فهّمني)
 
-Plateforme de cours et fiches de révision pour lycéens tunisiens, avec explications en darija. Abonnement : 30 DT/mois ou 100 DT/an.
+Plateforme de cours d'informatique pour lycéens tunisiens (2ème année au Bac), avec explications en darija, exercices corrigés, fiches de révision et simulateurs pas à pas. Abonnement : 30 DT pour 30 jours ou 100 DT pour 365 jours.
 
-Ce dossier est un prototype statique : HTML, CSS et JS, sans build. Ouvre `index.html` pour le voir.
+## Architecture
 
-## Hébergement gratuit
-- **Site** : Cloudflare Pages ou GitHub Pages. Pousse ce dossier sur GitHub, puis connecte le dépôt (build vide, dossier racine `/`).
-- **Comptes et base de données** : Supabase (offre gratuite). Auth par e-mail, table `subscriptions`.
-- **Paiement** : Konnect, Paymee ou Flouci (cartes tunisiennes, e-DINAR). Le webhook de confirmation tourne dans une Cloudflare Pages Function (gratuit) qui écrit dans `subscriptions`.
+| Rôle | Service | Où dans le dépôt |
+|---|---|---|
+| Site (pages statiques) | Cloudflare Pages | `public/` |
+| Connexion, base de données, protection du contenu | Supabase | `supabase/schema.sql`, `supabase/seed_lessons.sql` |
+| Création du paiement et confirmation | Cloudflare Pages Functions + Konnect | `functions/api/` |
 
-## Ce qui est factice dans le prototype
-1. Connexion et paiement sont simulés dans `localStorage` (`js/app.js`). À remplacer par Supabase Auth et la redirection vers la passerelle de paiement.
-2. Le contenu des leçons est dans `js/data.js`, donc lisible par tous. En production, mets-le dans une table Supabase protégée par RLS : lecture seulement si un abonnement actif existe.
-3. Les vidéos filmées à la main : héberge-les chez un service qui supporte les liens signés (Bunny Stream, Cloudflare R2 + URL signée). Un lien YouTube non répertorié se partage trop facilement.
-4. Le catalogue (niveau, section, chapitre) est un exemple. Vérifie chaque rattachement avec le programme officiel du Ministère avant publication.
+Le contenu des cours n'est **pas** dans le site public : il est dans la table `lessons` de Supabase. Une règle de sécurité (RLS) ne le renvoie qu'aux élèves dont l'abonnement est actif. Le site public ne contient que les titres et le sommaire (`public/js/catalog.js`).
 
-## Schéma Supabase minimal
-```sql
-create table subscriptions (
-  user_id uuid references auth.users primary key,
-  plan text check (plan in ('monthly','annual')),
-  active_until timestamptz not null
-);
-alter table subscriptions enable row level security;
-create policy "own row" on subscriptions for select using (auth.uid() = user_id);
+Le prix est fixé côté serveur (`functions/api/checkout.js`). L'abonnement est activé uniquement par le webhook Konnect, après que le serveur a redemandé l'état du paiement à Konnect avec sa clé secrète.
+
+## Mise en ligne, étape par étape
+
+### 1. Supabase
+1. Crée un projet sur supabase.com.
+2. SQL Editor : colle et exécute `supabase/schema.sql`, puis `supabase/seed_lessons.sql`.
+3. Authentication > Providers : garde « Email » activé. Authentication > URL Configuration : mets l'adresse de ton site dans « Site URL » et ajoute `https://TON-SITE/app.html` dans « Redirect URLs ».
+4. Project Settings > API : note l'URL du projet, la clé `anon public` et la clé `service_role`.
+5. Ouvre `public/js/config.js` et remplace `SUPABASE_URL` et `SUPABASE_ANON_KEY` (la clé anon est publique par conception). **Ne mets jamais la clé `service_role` dans ce fichier.**
+
+### 2. Konnect
+1. Crée un compte marchand Konnect et un portefeuille. Note son identifiant (`KONNECT_WALLET_ID`) et crée une clé d'API (`KONNECT_API_KEY`).
+2. Commence en environnement de test (sandbox) de Konnect, puis passe en production.
+3. Vérifie dans la documentation Konnect les adresses de base de l'API et les noms de champs de `functions/api/checkout.js` et `functions/api/konnect-webhook.js` : ils ont été écrits d'après la documentation publique et n'ont pas pu être testés contre le vrai service.
+
+### 3. Cloudflare Pages
+1. Cloudflare > Workers & Pages > Create > Pages > Connect to Git : choisis ce dépôt.
+2. Framework preset : None. Build command : vide. Build output directory : `public`.
+3. Settings > Variables and Secrets (production) :
+
+| Nom | Valeur | Type |
+|---|---|---|
+| `SUPABASE_URL` | URL du projet Supabase | texte |
+| `SUPABASE_ANON_KEY` | clé anon | texte |
+| `SUPABASE_SERVICE_ROLE_KEY` | clé service_role | **secret** |
+| `KONNECT_API_KEY` | clé API Konnect | **secret** |
+| `KONNECT_WALLET_ID` | identifiant du portefeuille | texte |
+| `KONNECT_BASE_URL` | adresse de base de l'API Konnect (test ou production), terminée par `/api/v2` | texte |
+| `SITE_URL` | adresse du site, par exemple `https://fahhemni.pages.dev` | texte |
+
+4. Relance un déploiement après avoir saisi les variables.
+
+### 4. Tester avant d'ouvrir
+Avec Konnect en mode test : crée un compte, paie l'annuel, vérifie que le cours s'ouvre après le retour sur le site, puis que « Résilier » fonctionne sur un mensuel. Contrôle dans Supabase les tables `payments` (statut `paid`) et `subscriptions`.
+
+## Ce qu'il faut savoir
+
+- **Pas de prélèvement automatique.** Konnect traite des paiements uniques, pas des abonnements récurrents. Le mensuel donne donc 30 jours d'accès, l'élève repaie pour continuer, et « Résilier » arrête les rappels de renouvellement. C'est écrit ainsi dans les pages du site.
+- **Simulateurs.** Le code des simulateurs (`public/js/sim.js`) et leurs commentaires en darija sont publics, car ils tournent dans le navigateur. Le contenu des cours, des exercices et des fiches est protégé.
+- **Mentions légales.** Avant d'ouvrir au public, ajoute des conditions générales de vente, une politique de remboursement et une page de confidentialité.
+- **E-mails.** Les e-mails de confirmation de compte viennent de Supabase (limités sur l'offre gratuite) : configure un SMTP pour la production.
+- **Contenu.** Les rattachements classe/section/chapitre suivent la structure publique du programme et sont à valider avec le programme officiel. Les notes en darija sont à faire relire par un locuteur natif.
+
+## Modifier le contenu
+
+Le contenu source est dans `src/content/`. Après chaque modification :
+
+```bash
+node scripts/build-catalog.cjs
 ```
 
-## Structure du programme
-Les chapitres suivent la liste publique de sahalha.tn par classe (2ème Sc/Info, 3ème Sc/Info, Bac Sc/Info, Bac Éco). Les textes, exercices et notes en darija sont rédigés pour ce projet, sans reprise de contenu. À valider avec le programme officiel du Ministère. `js/curriculum2.js` contient le sommaire par classe (`TOC`).
+Puis exécute à nouveau `supabase/seed_lessons.sql` dans Supabase (il met à jour les cours existants) et déploie `public/js/catalog.js`.
 
-## Vidéos
-L'onglet « Tableau à la main » est une animation générée à partir de chaque cours. Les vraies vidéos filmées stylo en main restent à tourner : ajouter un champ `video` (lien signé) par leçon.
+## Tests
 
-## Simulateur « pas à pas »
-`js/sim.js` exécute 10 algorithmes du programme étape par étape (tris bulles, sélection, insertion, recherche dichotomique, Euclide, Fibonacci, binaire, boucle Pour, tableaux, Tant que) avec le code surligné, les variables et le commentaire en darija. L'élève peut saisir ses propres valeurs. Pour ajouter un simulateur : ajouter une entrée `SIMS['id-de-la-lecon']`.
+```bash
+node test/functions.test.mjs
+```
+
+Ce test vérifie les fonctions de paiement avec de faux Supabase et Konnect : refus sans connexion, prix imposé par le serveur, activation seulement quand Konnect confirme.

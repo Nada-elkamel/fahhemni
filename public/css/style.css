@@ -249,3 +249,9 @@ pre.bl{font-family:ui-monospace,Menlo,monospace;font-size:.9rem;color:var(--text
 .terms{font-size:.9rem;color:var(--muted);margin:14px 0 0}
 .wrap-row{flex-wrap:wrap}
 [hidden]{display:none!important}
+.err{color:var(--red);font-weight:600;font-size:.95rem;margin:12px 0 0}
+.alt{font-size:.92rem;color:var(--muted);margin:16px 0 0}
+.link{font:inherit;background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer;padding:0}
+.renewbar{position:relative;z-index:15;background:var(--hi);border-bottom:2px solid var(--text);padding:8px var(--gut);display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-weight:600}
+dialog input[type=password]{font:inherit;width:100%;padding:.6em .8em;border:2px solid var(--text);border-radius:4px}
+dialog button:disabled{opacity:.6;cursor:wait}
