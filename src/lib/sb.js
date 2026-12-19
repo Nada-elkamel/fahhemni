@@ -24,7 +24,8 @@ export async function sbRest(env, path, { method = 'GET', body, prefer } = {}) {
     method,
     headers: {
       apikey: key,
-      Authorization: 'Bearer ' + key,
+      // Les nouvelles clés « sb_secret_… » ne sont pas des JWT : on n'envoie alors que l'en-tête apikey.
+      ...(String(key).startsWith('sb_') ? {} : { Authorization: 'Bearer ' + key }),
       'Content-Type': 'application/json',
       ...(prefer ? { Prefer: prefer } : {}),
     },
