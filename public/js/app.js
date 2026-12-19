@@ -1,4 +1,4 @@
-// Fahhemni : connexion (Supabase), abonnement, paiement (Flouci via /api/checkout) et sommaire.
+// Fahhemni : connexion (Supabase), abonnement, paiement par virement avec envoi du reçu et sommaire.
 const FH = (() => {
   const cfg = window.FH_CONFIG || {};
   const configured = !!(window.supabase && cfg.SUPABASE_URL && !/VOTRE/.test(cfg.SUPABASE_URL) && cfg.SUPABASE_ANON_KEY && !/VOTRE/.test(cfg.SUPABASE_ANON_KEY));
@@ -32,7 +32,7 @@ const FH = (() => {
     const left = sub ? Math.ceil((new Date(sub.active_until) - new Date()) / 864e5) : null;
     if (sub && sub.plan === 'monthly' && sub.renew_reminder && left !== null && left >= 0 && left <= 5) {
       if (!bar) { bar = document.createElement('div'); bar.id = 'renewbar'; bar.className = 'renewbar'; document.querySelector('.site-header').after(bar); }
-      bar.innerHTML = `<span>Ton abonnement mensuel se termine ${left === 0 ? "aujourd'hui" : 'dans ' + left + ' jour' + (left > 1 ? 's' : '')}. Pour continuer, paie à nouveau 30 DT.</span> <button class="btn small light" id="renewgo">Renouveler</button>`;
+      bar.innerHTML = `<span>Ton abonnement mensuel se termine ${left === 0 ? "aujourd'hui" : 'dans ' + left + ' jour' + (left > 1 ? 's' : '')}. Pour continuer, envoie un nouveau virement de 30 DT.</span> <button class="btn small light" id="renewgo">Renouveler</button>`;
       $('renewgo').onclick = () => checkout('monthly');
     } else if (bar) bar.remove();
   }
@@ -48,13 +48,15 @@ const FH = (() => {
 <p class="alt"><button type="button" class="link" id="authSwitch">Pas encore de compte ? Créer un compte</button> · <button type="button" class="link" id="authForgot">Mot de passe oublié</button></p></form></dialog>
 <dialog id="dPw"><form method="dialog" id="fPw"><h2>Nouveau mot de passe</h2><label for="pw2">Nouveau mot de passe</label><input id="pw2" type="password" required minlength="8" autocomplete="new-password">
 <p class="err" id="pwErr" role="alert" hidden></p><div class="row"><button class="btn small">Enregistrer</button></div></form></dialog>
-<dialog id="dPay"><form method="dialog" id="fPay"><h2>Choisis ton abonnement</h2>
+<dialog id="dPay"><form id="fPay"><h2>Choisis ton abonnement</h2>
 <label class="radio"><input type="radio" name="pl" value="annual" checked> <span><b>Annuel : 100 DT</b><br><small>8,33 DT par mois, 260 DT d'économie</small></span></label>
 <label class="radio"><input type="radio" name="pl" value="monthly"> <span><b>Mensuel : 30 DT</b><br><small>30 jours d'accès</small></span></label>
-<p class="terms">Paiement sécurisé par Flouci : portefeuille Flouci ou autre portefeuille, carte bancaire ou carte postale. Il n'y a aucun prélèvement automatique : tu paies une fois pour 30 jours (mensuel) ou 365 jours (annuel), et tu repaies seulement si tu veux continuer.</p>
+<div class="bank" id="bankBox"></div>
+<label for="rcpt">Reçu du virement : photo, capture d'écran ou PDF (5 Mo maximum)</label><input type="file" id="rcpt" accept="image/jpeg,image/png,image/webp,application/pdf" required>
+<p class="terms">Il n'y a aucun prélèvement automatique : tu fais un virement pour 30 jours (mensuel) ou 365 jours (annuel), et tu en refais un seulement si tu veux continuer. Ton accès s'ouvre dès que nous avons vérifié ton reçu.</p>
 <p class="err" id="payErr" role="alert" hidden></p>
-<div class="row"><button type="button" class="btn ghost small" data-close>Annuler</button><button class="btn small" id="payBtn">Payer 100 DT</button></div></form></dialog>
-<dialog id="dAcc"><h2>Mon compte</h2><p id="accInfo"></p><p id="accPlan"></p><div class="row wrap-row"><button class="btn ghost small" data-close>Fermer</button><button class="btn ghost small" id="renew">Prolonger</button><button class="btn ghost small" id="cancel" hidden>Résilier l'abonnement</button><button class="btn ghost small" id="resume" hidden>Reprendre l'abonnement</button><button class="btn small" id="out">Se déconnecter</button></div></dialog>
+<div class="row"><button type="button" class="btn ghost small" data-close>Annuler</button><button class="btn small" id="payBtn">Envoyer le reçu</button></div></form></dialog>
+<dialog id="dAcc"><h2>Mon compte</h2><p id="accInfo"></p><p id="accPlan"></p><p id="accPay" class="terms"></p><div class="row wrap-row"><button class="btn ghost small" data-close>Fermer</button><button class="btn ghost small" id="renew">Prolonger</button><button class="btn ghost small" id="cancel" hidden>Résilier l'abonnement</button><button class="btn ghost small" id="resume" hidden>Reprendre l'abonnement</button><button class="btn small" id="out">Se déconnecter</button></div></dialog>
 <dialog id="dCancel"><h2>Résilier l'abonnement mensuel ?</h2><p id="cancelTxt"></p><div class="row"><button class="btn ghost small" data-close>Garder l'abonnement</button><button class="btn small" id="cancelOk">Confirmer la résiliation</button></div></dialog>`);
     document.querySelectorAll('[data-close]').forEach(b => (b.onclick = () => b.closest('dialog').close()));
 
@@ -95,19 +97,30 @@ const FH = (() => {
       if (error) showErr('pwErr', frErr(error.message)); else { $('dPw').close(); toast('Mot de passe modifié'); }
     };
 
-    document.querySelectorAll('input[name=pl]').forEach(r => (r.onchange = () => { $('payBtn').textContent = 'Payer ' + PLANS[r.value].price + ' DT'; }));
+    document.querySelectorAll('input[name=pl]').forEach(r => (r.onchange = paintBank));
     $('fPay').onsubmit = async e => {
       e.preventDefault();
-      const plan = document.querySelector('input[name=pl]:checked').value;
-      $('payErr').hidden = true; $('payBtn').disabled = true; $('payBtn').textContent = 'Redirection…';
-      try {
-        const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token }, body: JSON.stringify({ plan }) });
-        const d = await r.json().catch(() => ({}));
-        if (!r.ok || !d.payUrl) throw new Error(d.error || 'Le paiement a échoué.');
-        location.href = d.payUrl;
-      } catch (err) {
-        showErr('payErr', err.message); $('payBtn').disabled = false; $('payBtn').textContent = 'Payer ' + PLANS[plan].price + ' DT';
+      const plan = document.querySelector('input[name=pl]:checked').value, f = $('rcpt').files[0];
+      $('payErr').hidden = true;
+      if (!f) return showErr('payErr', 'Choisis le reçu de ton virement.');
+      if (f.size > 5 * 1024 * 1024) return showErr('payErr', 'Le fichier dépasse 5 Mo. Envoie une capture plus légère.');
+      if (!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(f.type)) return showErr('payErr', 'Envoie une image (JPG, PNG, WebP) ou un PDF.');
+      $('payBtn').disabled = true; $('payBtn').textContent = 'Envoi…';
+      const ext = (f.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'bin';
+      const path = user().id + '/' + Date.now() + '.' + ext;
+      const up = await sb.storage.from('receipts').upload(path, f, { contentType: f.type, upsert: false });
+      let err = up.error ? "Le reçu n'a pas pu être envoyé. Réessaie." : null;
+      if (!err) {
+        const ins = await sb.from('payments').insert({ plan, amount_millimes: PLANS[plan].price * 1000, receipt_path: path, status: 'pending' });
+        if (ins.error) {
+          await sb.storage.from('receipts').remove([path]);
+          err = /duplicate|payments_one_pending/i.test(ins.error.message) ? 'Tu as déjà un reçu en cours de vérification.' : "L'envoi a échoué. Réessaie.";
+        }
       }
+      $('payBtn').disabled = false; $('payBtn').textContent = 'Envoyer le reçu';
+      if (err) return showErr('payErr', err);
+      $('dPay').close(); $('fPay').reset();
+      toast("Reçu envoyé. Ton accès s'ouvrira dès que nous l'aurons vérifié.");
     };
 
     $('renew').onclick = () => { $('dAcc').close(); checkout(sub && sub.plan === 'monthly' ? 'monthly' : 'annual'); };
@@ -125,44 +138,49 @@ const FH = (() => {
     $('out').onclick = async () => { await sb.auth.signOut(); $('dAcc').close(); await refresh(); toast('Déconnecté'); };
 
     if (sb) sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') $('dPw').showModal(); });
-    afterReturn();
   }
 
+  const bank = () => Object.assign({ rib: '', holder: '', bank: '', whatsapp: '' }, cfg.PAYMENT || {});
+  function paintBank() {
+    const plan = document.querySelector('input[name=pl]:checked').value, b = bank();
+    const set = !!b.rib && !/VOTRE/i.test(b.rib);
+    $('bankBox').innerHTML = set
+      ? `<p><b>1. Fais un virement de ${PLANS[plan].price} DT</b> vers :</p><dl><dt>Bénéficiaire</dt><dd>${b.holder}</dd><dt>RIB</dt><dd class="rib">${b.rib}</dd>${b.bank ? `<dt>Banque</dt><dd>${b.bank}</dd>` : ''}</dl><p>Écris ton adresse e-mail dans le motif du virement.</p><p><b>2. Envoie le reçu</b> ci-dessous.</p>`
+      : `<p class="err">Le RIB n'est pas encore renseigné dans public/js/config.js.</p>`;
+    $('payBtn').disabled = !set;
+  }
   let afterAuth = null;
   function openAuth(cb) {
     afterAuth = cb || null;
     if (!sb) { toast("Le site n'est pas encore configuré : renseigne public/js/config.js."); return; }
     $('dAuth').showModal();
   }
-  function openAccount() {
+  async function openAccount() {
     $('accInfo').textContent = user().email;
     let t = "Pas d'abonnement actif.";
     if (sub) {
       const live = isActive();
       t = sub.plan === 'monthly'
-        ? (live ? (sub.renew_reminder ? `Abonnement mensuel, 30 DT. Accès jusqu'au ${fmt(sub.active_until)}. Pense à repayer pour continuer.` : `Abonnement mensuel résilié. Accès jusqu'au ${fmt(sub.active_until)}, sans renouvellement.`) : `Abonnement mensuel terminé le ${fmt(sub.active_until)}.`)
+        ? (live ? (sub.renew_reminder ? `Abonnement mensuel, 30 DT. Accès jusqu'au ${fmt(sub.active_until)}. Pour continuer, envoie un nouveau virement.` : `Abonnement mensuel résilié. Accès jusqu'au ${fmt(sub.active_until)}, sans renouvellement.`) : `Abonnement mensuel terminé le ${fmt(sub.active_until)}.`)
         : (live ? `Abonnement annuel, 100 DT. Accès jusqu'au ${fmt(sub.active_until)}.` : `Abonnement annuel terminé le ${fmt(sub.active_until)}.`);
     }
     $('accPlan').textContent = t;
     $('renew').textContent = isActive() ? 'Prolonger' : "S'abonner";
     $('cancel').hidden = !(sub && sub.plan === 'monthly' && isActive() && sub.renew_reminder);
     $('resume').hidden = !(sub && sub.plan === 'monthly' && isActive() && !sub.renew_reminder);
+    $('accPay').textContent = '';
     $('dAcc').showModal();
+    const r = await sb.from('payments').select('status,created_at,admin_note').order('created_at', { ascending: false }).limit(1).maybeSingle();
+    const p = r.data;
+    if (p && p.status === 'pending') $('accPay').textContent = `Reçu envoyé le ${fmt(p.created_at)} : en attente de vérification.`;
+    else if (p && p.status === 'rejected') $('accPay').textContent = `Dernier reçu refusé${p.admin_note ? ' : ' + p.admin_note : ''}. Tu peux en envoyer un nouveau.`;
   }
-  function checkout(type) {
-    const go = () => { const r = document.querySelector(`input[name=pl][value=${type || 'annual'}]`); r.checked = true; r.dispatchEvent(new Event('change')); $('payBtn').disabled = false; $('dPay').showModal(); };
-    user() ? go() : openAuth(go);
-  }
-
-  // Retour de la page de paiement Flouci.
-  async function afterReturn() {
-    const q = new URLSearchParams(location.search), p = q.get('paiement');
-    if (!p) return;
-    history.replaceState(null, '', location.pathname + (q.get('lesson') ? '?lesson=' + q.get('lesson') : ''));
-    if (p === 'echec') { toast('Paiement annulé ou refusé. Tu peux réessayer.'); return; }
-    toast('Paiement reçu. Activation en cours…');
-    for (let i = 0; i < 10 && !isActive(); i++) { await new Promise(r => setTimeout(r, 1500)); await refresh(); }
-    toast(isActive() ? 'Paiement confirmé. Ton abonnement est actif.' : 'Paiement en cours de validation. Reviens dans quelques minutes.');
+  async function checkout(type) {
+    if (!user()) return openAuth(() => checkout(type));
+    const r = await sb.from('payments').select('status').eq('status', 'pending').maybeSingle();
+    if (r.data) { toast('Ton reçu est déjà en cours de vérification. Tu seras averti dès que ton accès sera ouvert.'); return; }
+    const radio = document.querySelector(`input[name=pl][value=${type || 'annual'}]`);
+    radio.checked = true; paintBank(); $('dPay').showModal();
   }
 
   function renderToc(el, filter, current, pick, tab) {

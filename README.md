@@ -1,56 +1,50 @@
 # Fahhemni (فهّمني)
 
-Plateforme de cours d'informatique pour lycéens tunisiens (2ème année au Bac), avec explications en darija, exercices corrigés, fiches de révision et simulateurs pas à pas. Abonnement : 30 DT pour 30 jours ou 100 DT pour 365 jours.
+Plateforme de cours d'informatique pour lycéens tunisiens (2ème année au Bac), avec explications en darija, exercices corrigés, fiches de révision et simulateurs pas à pas. Abonnement : 30 DT pour 30 jours ou 100 DT pour 365 jours, payé par virement bancaire.
 
-## Architecture
+## Comment ça marche
+
+1. L'élève crée un compte, choisit son offre et voit ton RIB.
+2. Il fait le virement, puis envoie la photo ou la capture d'écran du reçu sur le site.
+3. Tu ouvres `/admin.html`, tu vois le reçu et tu cliques sur **Valider** ou **Refuser** (avec un motif).
+4. À la validation, son accès s'ouvre pour 30 ou 365 jours. Si son abonnement est encore actif, la durée s'ajoute à la fin.
+
+Aucune clé secrète et aucune fonction serveur : le site est entièrement statique, et Supabase fait le reste.
 
 | Rôle | Service | Où dans le dépôt |
 |---|---|---|
-| Site (pages statiques) | Cloudflare Pages | `public/` |
-| Connexion, base de données, protection du contenu | Supabase | `supabase/schema.sql`, `supabase/seed_lessons.sql` |
-| Création du paiement et confirmation | Cloudflare Pages Functions + Flouci | `functions/api/` |
+| Site | Cloudflare Pages (ou GitHub Pages) | `public/` |
+| Comptes, base de données, reçus, protection du contenu | Supabase | `supabase/schema.sql`, `supabase/seed_lessons.sql` |
 
-Le contenu des cours n'est **pas** dans le site public : il est dans la table `lessons` de Supabase. Une règle de sécurité (RLS) ne le renvoie qu'aux élèves dont l'abonnement est actif. Le site public ne contient que les titres et le sommaire (`public/js/catalog.js`).
+Le contenu des cours n'est **pas** dans le site public : il est dans la table `lessons` de Supabase. Une règle de sécurité (RLS) ne le renvoie qu'aux élèves dont l'abonnement est actif. Un élève ne peut ni se déclarer payé, ni voir les reçus des autres.
 
-Le prix est fixé côté serveur (`functions/api/checkout.js`). L'abonnement est activé uniquement par le webhook de Flouci : le serveur vérifie la signature HMAC, redemande l'état du paiement à Flouci (statut `SUCCESS`) et contrôle le montant avant d'activer.
-
-## Mise en ligne, étape par étape
+## Mise en ligne
 
 ### 1. Supabase
-1. Crée un projet sur supabase.com.
-2. SQL Editor : colle et exécute `supabase/schema.sql`, puis `supabase/seed_lessons.sql`. Si tu avais déjà exécuté une ancienne version de `schema.sql`, exécute `supabase/migrate_flouci.sql` à la place.
-3. Authentication > Providers : garde « Email » activé. Authentication > URL Configuration : mets l'adresse de ton site dans « Site URL » et ajoute `https://TON-SITE/app.html` dans « Redirect URLs ».
-4. Project Settings > API : note l'URL du projet, la clé `anon public` et la clé `service_role`.
-5. Ouvre `public/js/config.js` et remplace `SUPABASE_URL` et `SUPABASE_ANON_KEY` (la clé anon est publique par conception). **Ne mets jamais la clé `service_role` dans ce fichier.**
+1. SQL Editor : exécute `supabase/schema.sql`, puis `supabase/seed_lessons.sql`. Le premier peut être relancé sans danger.
+2. Authentication > URL Configuration : mets l'adresse de ton site dans « Site URL » et ajoute `https://TON-SITE/app.html` dans « Redirect URLs ».
+3. Crée ton compte sur le site, puis donne-toi le rôle administrateur en exécutant dans le SQL Editor (avec ton e-mail) :
+   ```sql
+   insert into public.admins (user_id) select id from auth.users where email = 'ton@email.tn';
+   ```
+4. Vérifie dans Storage qu'un bucket **receipts** existe et qu'il est **privé**.
 
-### 2. Flouci
-1. Crée un compte sur app.flouci.com et envoie les documents demandés (RNE). Tu reçois tout de suite des clés de **test**, avant la fin de la vérification de ton activité.
-2. Dans le tableau de bord : ton compte marchand, **Accepter en ligne > API**. Copie le « Jeton public » (`FLOUCI_PUBLIC_KEY`) et le « Secret » (`FLOUCI_PRIVATE_KEY`) de **TEST APP**.
-3. Pour la production : une fois « Paiements activés », crée une **Nouvelle clé API** et remplace les deux clés dans Cloudflare. L'adresse de l'API ne change pas.
-4. Cartes de test (documentation Flouci) : Visa 4509 2111 1111 1119, 12/26, CVV 748 (réussit) ; MasterCard 5471 2511 1111 1116 (échoue).
+### 2. Tes coordonnées bancaires
+Ouvre `public/js/config.js` et remplace `holder`, `rib` et `bank` par les tiens. Ils s'affichent à l'élève dans la fenêtre d'abonnement.
 
 ### 3. Cloudflare Pages
 1. Cloudflare > Workers & Pages > Create > Pages > Connect to Git : choisis ce dépôt.
 2. Framework preset : None. Build command : vide. Build output directory : `public`.
-3. Settings > Variables and Secrets (production) :
+3. Aucune variable d'environnement n'est nécessaire.
 
-| Nom | Valeur | Type |
-|---|---|---|
-| `SUPABASE_URL` | URL du projet Supabase | texte |
-| `SUPABASE_ANON_KEY` | clé anon | texte |
-| `SUPABASE_SERVICE_ROLE_KEY` | clé service_role | **secret** |
-| `FLOUCI_PUBLIC_KEY` | Jeton public Flouci | texte |
-| `FLOUCI_PRIVATE_KEY` | Secret Flouci | **secret** |
-| `SITE_URL` | adresse du site, par exemple `https://fahhemni.pages.dev` | texte |
-
-4. Relance un déploiement après avoir saisi les variables.
-
-### 4. Tester avant d'ouvrir
-Avec les clés de test de Flouci : crée un compte, paie l'annuel, vérifie que le cours s'ouvre après le retour sur le site, puis que « Résilier » fonctionne sur un mensuel. Contrôle dans Supabase les tables `payments` (statut `paid`) et `subscriptions`.
+### 4. Tester
+Crée un compte élève, envoie un faux reçu, valide-le depuis `/admin.html` avec ton compte administrateur, puis vérifie que le cours s'ouvre chez l'élève et que « Résilier » fonctionne sur un mensuel.
 
 ## Ce qu'il faut savoir
 
-- **Pas de prélèvement automatique.** Ce projet utilise des paiements uniques Flouci. Le mensuel donne donc 30 jours d'accès, l'élève repaie pour continuer, et « Résilier » arrête les rappels de renouvellement. C'est écrit ainsi dans les pages du site.
+- **Pas de prélèvement automatique.** Le mensuel donne 30 jours d'accès. L'élève refait un virement pour continuer, et « Résilier » arrête les rappels de renouvellement.
+- **Vérification des virements.** C'est toi qui rapproches le reçu et ton relevé bancaire avant de valider : un reçu peut être falsifié.
+- **Un reçu à la fois.** Un élève ne peut avoir qu'un seul reçu en attente. S'il est refusé, il peut en renvoyer un autre.
 - **Simulateurs.** Le code des simulateurs (`public/js/sim.js`) et leurs commentaires en darija sont publics, car ils tournent dans le navigateur. Le contenu des cours, des exercices et des fiches est protégé.
 - **Mentions légales.** Avant d'ouvrir au public, ajoute des conditions générales de vente, une politique de remboursement et une page de confidentialité.
 - **E-mails.** Les e-mails de confirmation de compte viennent de Supabase (limités sur l'offre gratuite) : configure un SMTP pour la production.
@@ -66,10 +60,12 @@ node scripts/build-catalog.cjs
 
 Puis exécute à nouveau `supabase/seed_lessons.sql` dans Supabase (il met à jour les cours existants) et déploie `public/js/catalog.js`.
 
-## Tests
+## Tests des règles de sécurité
+
+Les règles de `schema.sql` se testent sur un PostgreSQL ordinaire, avec un faux environnement Supabase :
 
 ```bash
-node test/functions.test.mjs
+psql -v ON_ERROR_STOP=1 -f test/supabase_stub.sql -f supabase/schema.sql -f test/schema_test.sql
 ```
 
-Ce test vérifie les fonctions de paiement avec de faux Supabase et Flouci : refus sans connexion, prix imposé par le serveur, signature du webhook, activation seulement quand Flouci confirme `SUCCESS` avec le bon montant.
+Le test vérifie notamment : prix imposé, reçu rangé dans le dossier de l'élève, impossibilité de se déclarer payé ou de s'abonner soi-même, un seul reçu en attente, validation réservée aux administrateurs, durée ajoutée en cas de prolongation.

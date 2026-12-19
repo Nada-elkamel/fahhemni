@@ -1,8 +1,10 @@
--- Schéma Supabase de Fahhemni. À exécuter une fois dans Supabase > SQL Editor, puis exécuter seed_lessons.sql.
+-- Schéma Supabase de Fahhemni (paiement par virement + reçu validé à la main).
+-- À exécuter dans Supabase > SQL Editor, puis exécuter seed_lessons.sql.
+-- Ce fichier peut être relancé sans danger, y compris si une ancienne version a déjà été exécutée.
 
--- 1. Tables ---------------------------------------------------------------
 create extension if not exists pgcrypto;
 
+-- 1. Tables ---------------------------------------------------------------
 create table if not exists public.subscriptions (
   user_id        uuid primary key references auth.users(id) on delete cascade,
   plan           text not null check (plan in ('monthly', 'annual')),
@@ -16,32 +18,44 @@ create table if not exists public.payments (
   user_id         uuid not null references auth.users(id) on delete cascade,
   plan            text not null check (plan in ('monthly', 'annual')),
   amount_millimes integer not null,
-  provider_ref    text unique,
-  status          text not null default 'pending' check (status in ('pending', 'paid', 'failed')),
+  status          text not null default 'pending',
   created_at      timestamptz not null default now(),
   paid_at         timestamptz
 );
+-- Remise à niveau depuis une ancienne version (Konnect / Flouci)
+alter table public.payments add column if not exists email        text;
+alter table public.payments add column if not exists receipt_path text;
+alter table public.payments add column if not exists admin_note   text;
+alter table public.payments add column if not exists reviewed_at  timestamptz;
+alter table public.payments drop column if exists provider_ref;
+alter table public.payments drop column if exists konnect_ref;
+alter table public.payments drop constraint if exists payments_status_check;
+alter table public.payments add constraint payments_status_check check (status in ('pending', 'paid', 'rejected', 'failed'));
+drop function if exists public.activate_payment(text);
+drop function if exists public.activate_payment(text, integer);
+
+-- Un seul reçu en attente par élève à la fois
+create unique index if not exists payments_one_pending on public.payments (user_id) where status = 'pending';
 
 create table if not exists public.lessons (
   id      text primary key,
   content jsonb not null
 );
 
--- 2. Sécurité par ligne (RLS) ---------------------------------------------
-alter table public.subscriptions enable row level security;
-alter table public.payments      enable row level security;
-alter table public.lessons       enable row level security;
+-- Administrateurs (toi). Ajoute-toi avec :
+--   insert into public.admins (user_id) select id from auth.users where email = 'ton@email';
+create table if not exists public.admins (
+  user_id uuid primary key references auth.users(id) on delete cascade
+);
 
--- Un élève lit uniquement son abonnement et ses paiements. Personne ne peut écrire depuis le navigateur.
-drop policy if exists subs_select_own on public.subscriptions;
-create policy subs_select_own on public.subscriptions
-  for select to authenticated using (user_id = auth.uid());
+-- 2. Fonctions utilitaires ---------------------------------------------------
+create or replace function public.is_admin()
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.admins a where a.user_id = auth.uid());
+$$;
+revoke all on function public.is_admin() from public, anon;
+grant execute on function public.is_admin() to authenticated;
 
-drop policy if exists payments_select_own on public.payments;
-create policy payments_select_own on public.payments
-  for select to authenticated using (user_id = auth.uid());
-
--- 3. Accès au contenu : seulement avec un abonnement actif ------------------
 create or replace function public.has_access()
 returns boolean language sql stable security definer set search_path = public as $$
   select exists (
@@ -52,11 +66,70 @@ $$;
 revoke all on function public.has_access() from public, anon;
 grant execute on function public.has_access() to authenticated;
 
+-- L'e-mail est copié depuis le compte (l'élève ne peut pas le falsifier)
+create or replace function public.payments_fill_email()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  new.email := (select u.email from auth.users u where u.id = new.user_id);
+  return new;
+end;
+$$;
+drop trigger if exists payments_fill_email on public.payments;
+create trigger payments_fill_email before insert on public.payments
+  for each row execute function public.payments_fill_email();
+
+-- 3. Sécurité par ligne (RLS) ---------------------------------------------
+alter table public.subscriptions enable row level security;
+alter table public.payments      enable row level security;
+alter table public.lessons       enable row level security;
+alter table public.admins        enable row level security;
+
+drop policy if exists subs_select_own on public.subscriptions;
+create policy subs_select_own on public.subscriptions
+  for select to authenticated using (user_id = auth.uid());
+
+drop policy if exists payments_select_own on public.payments;
+create policy payments_select_own on public.payments
+  for select to authenticated using (user_id = auth.uid() or public.is_admin());
+
+-- L'élève peut déposer un reçu, au prix exact, avec un fichier rangé dans son propre dossier.
+drop policy if exists payments_insert_own on public.payments;
+create policy payments_insert_own on public.payments
+  for insert to authenticated
+  with check (
+    user_id = auth.uid()
+    and status = 'pending'
+    and receipt_path like auth.uid()::text || '/%'
+    and amount_millimes = case plan when 'monthly' then 30000 else 100000 end
+  );
+
 drop policy if exists lessons_subscribers on public.lessons;
 create policy lessons_subscribers on public.lessons
   for select to authenticated using (public.has_access());
 
--- 4. Rappel de renouvellement (résiliation du mensuel) ----------------------
+-- 4. Stockage des reçus (privé) -------------------------------------------
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('receipts', 'receipts', false, 5242880, array['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])
+on conflict (id) do update set public = false, file_size_limit = 5242880,
+  allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+
+drop policy if exists receipts_insert_own on storage.objects;
+create policy receipts_insert_own on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'receipts' and (storage.foldername(name))[1] = auth.uid()::text);
+
+drop policy if exists receipts_select on storage.objects;
+create policy receipts_select on storage.objects
+  for select to authenticated
+  using (bucket_id = 'receipts' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
+
+drop policy if exists receipts_delete_own on storage.objects;
+create policy receipts_delete_own on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'receipts' and (storage.foldername(name))[1] = auth.uid()::text
+         and not exists (select 1 from public.payments p where p.receipt_path = name));
+
+-- 5. Rappel de renouvellement (résiliation du mensuel) ----------------------
 create or replace function public.set_reminder(enabled boolean)
 returns void language sql security definer set search_path = public as $$
   update public.subscriptions
@@ -66,24 +139,24 @@ $$;
 revoke all on function public.set_reminder(boolean) from public, anon;
 grant execute on function public.set_reminder(boolean) to authenticated;
 
--- 5. Activation après paiement (appelée uniquement par la fonction serveur) -
-create or replace function public.activate_payment(p_ref text, p_amount integer)
+-- 6. Validation d'un reçu par un administrateur ------------------------------
+create or replace function public.approve_payment(p_id uuid)
 returns timestamptz language plpgsql security definer set search_path = public as $$
 declare
   pay  public.payments%rowtype;
   base timestamptz;
   ends timestamptz;
 begin
-  select * into pay from public.payments where provider_ref = p_ref for update;
+  if not public.is_admin() then
+    raise exception 'accès refusé';
+  end if;
+  select * into pay from public.payments where id = p_id for update;
   if not found then
-    raise exception 'paiement inconnu';
+    raise exception 'paiement introuvable';
   end if;
   if pay.status = 'paid' then
     select active_until into ends from public.subscriptions where user_id = pay.user_id;
     return ends;
-  end if;
-  if p_amount is distinct from pay.amount_millimes then
-    raise exception 'montant incorrect';
   end if;
   select greatest(now(), coalesce((select active_until from public.subscriptions where user_id = pay.user_id), now()))
     into base;
@@ -95,9 +168,23 @@ begin
         active_until = excluded.active_until,
         renew_reminder = excluded.renew_reminder,
         updated_at = now();
-  update public.payments set status = 'paid', paid_at = now() where id = pay.id;
+  update public.payments set status = 'paid', paid_at = now(), reviewed_at = now(), admin_note = null where id = pay.id;
   return ends;
 end;
 $$;
-revoke all on function public.activate_payment(text, integer) from public, anon, authenticated;
-grant execute on function public.activate_payment(text, integer) to service_role;
+revoke all on function public.approve_payment(uuid) from public, anon;
+grant execute on function public.approve_payment(uuid) to authenticated;
+
+create or replace function public.reject_payment(p_id uuid, p_note text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then
+    raise exception 'accès refusé';
+  end if;
+  update public.payments
+     set status = 'rejected', admin_note = left(coalesce(p_note, ''), 300), reviewed_at = now()
+   where id = p_id and status = 'pending';
+end;
+$$;
+revoke all on function public.reject_payment(uuid, text) from public, anon;
+grant execute on function public.reject_payment(uuid, text) to authenticated;

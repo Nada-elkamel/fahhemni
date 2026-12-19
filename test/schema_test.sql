@@ -1,0 +1,82 @@
+-- Teste les règles de sécurité de schema.sql. Lancer après supabase_stub.sql et schema.sql :
+--   psql -v ON_ERROR_STOP=1 -f test/supabase_stub.sql -f supabase/schema.sql -f test/schema_test.sql
+\set ON_ERROR_STOP 1
+create function pg_temp.expect_error(q text, label text) returns void language plpgsql as $$
+begin
+  begin execute q; raise exception 'ATTENDU UNE ERREUR : %', label;
+  exception when others then
+    if sqlerrm like 'ATTENDU UNE ERREUR%' then raise; end if;
+    raise notice 'ok (refusé) : %', label;
+  end;
+end $$;
+create function pg_temp.expect_eq(a text, b text, label text) returns void language plpgsql as $$
+begin if a is distinct from b then raise exception 'ECHEC % : % <> %', label, a, b; end if; raise notice 'ok : %', label; end $$;
+
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-00000000000a', 'eleve@test.tn'),
+  ('00000000-0000-0000-0000-00000000000b', 'autre@test.tn'),
+  ('00000000-0000-0000-0000-0000000000ad', 'admin@test.tn');
+insert into public.admins values ('00000000-0000-0000-0000-0000000000ad');
+insert into public.lessons values ('l1', '{"x":1}');
+grant execute on function pg_temp.expect_error(text,text), pg_temp.expect_eq(text,text,text) to public;
+
+-- ===== élève A =====
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select pg_temp.expect_eq((select count(*)::text from public.lessons), '0', 'sans abonnement : aucun cours visible');
+select pg_temp.expect_error($$insert into public.payments (user_id, plan, amount_millimes, receipt_path) values ('00000000-0000-0000-0000-00000000000a','annual',1000,'00000000-0000-0000-0000-00000000000a/r.png')$$, 'mauvais montant');
+select pg_temp.expect_error($$insert into public.payments (user_id, plan, amount_millimes, receipt_path) values ('00000000-0000-0000-0000-00000000000a','annual',100000,'00000000-0000-0000-0000-00000000000b/r.png')$$, 'reçu dans le dossier d''un autre');
+select pg_temp.expect_error($$insert into public.payments (user_id, plan, amount_millimes, receipt_path) values ('00000000-0000-0000-0000-00000000000b','annual',100000,'00000000-0000-0000-0000-00000000000b/r.png')$$, 'paiement au nom d''un autre');
+select pg_temp.expect_error($$insert into public.payments (user_id, plan, amount_millimes, receipt_path, status) values ('00000000-0000-0000-0000-00000000000a','annual',100000,'00000000-0000-0000-0000-00000000000a/r.png','paid')$$, 'se déclarer payé');
+insert into public.payments (user_id, plan, amount_millimes, receipt_path) values ('00000000-0000-0000-0000-00000000000a','monthly',30000,'00000000-0000-0000-0000-00000000000a/r.png');
+select pg_temp.expect_eq((select email from public.payments), 'eleve@test.tn', 'e-mail copié depuis le compte');
+select pg_temp.expect_error($$insert into public.payments (user_id, plan, amount_millimes, receipt_path) values ('00000000-0000-0000-0000-00000000000a','monthly',30000,'00000000-0000-0000-0000-00000000000a/r2.png')$$, 'deux reçus en attente');
+update public.payments set status = 'paid';
+select pg_temp.expect_eq((select status from public.payments), 'pending', 'l''élève ne peut pas modifier son paiement');
+select pg_temp.expect_error($$select public.approve_payment((select id from public.payments))$$, 'un élève ne peut pas valider');
+select pg_temp.expect_error($$insert into public.subscriptions values ('00000000-0000-0000-0000-00000000000a','annual', now() + interval '1 year', true)$$, 'un élève ne peut pas s''abonner lui-même');
+-- stockage
+insert into storage.objects (bucket_id, name) values ('receipts', '00000000-0000-0000-0000-00000000000a/r.png');
+select pg_temp.expect_error($$insert into storage.objects (bucket_id, name) values ('receipts', '00000000-0000-0000-0000-00000000000b/x.png')$$, 'dépôt dans le dossier d''un autre');
+select pg_temp.expect_eq((select count(*)::text from storage.objects), '1', 'l''élève voit seulement ses fichiers');
+reset role;
+
+-- ===== élève B =====
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select pg_temp.expect_eq((select count(*)::text from public.payments), '0', 'B ne voit pas les paiements de A');
+select pg_temp.expect_eq((select count(*)::text from storage.objects), '0', 'B ne voit pas les reçus de A');
+reset role;
+
+-- ===== administrateur =====
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000ad';
+select pg_temp.expect_eq((select count(*)::text from public.payments), '1', 'l''admin voit les paiements');
+select pg_temp.expect_eq((select count(*)::text from storage.objects), '1', 'l''admin voit les reçus');
+select public.approve_payment((select id from public.payments));
+select public.approve_payment((select id from public.payments));
+select pg_temp.expect_eq((select status from public.payments), 'paid', 'paiement validé');
+reset role;
+select pg_temp.expect_eq((select round(extract(epoch from (active_until - now())) / 86400)::text from public.subscriptions), '30', 'mensuel = 30 jours (validé deux fois : une seule activation)');
+
+-- ===== A est abonné =====
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select pg_temp.expect_eq((select count(*)::text from public.lessons), '1', 'abonné : le cours est visible');
+select public.set_reminder(false);
+select pg_temp.expect_eq((select renew_reminder::text from public.subscriptions), 'false', 'résiliation du rappel');
+insert into public.payments (user_id, plan, amount_millimes, receipt_path) values ('00000000-0000-0000-0000-00000000000a','annual',100000,'00000000-0000-0000-0000-00000000000a/r3.png');
+reset role;
+
+-- ===== prolongation puis refus =====
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000ad';
+select public.approve_payment((select id from public.payments where status = 'pending'));
+reset role;
+select pg_temp.expect_eq((select round(extract(epoch from (active_until - now())) / 86400)::text from public.subscriptions), '395', 'l''annuel prolonge après le mensuel (30 + 365)');
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+insert into public.payments (user_id, plan, amount_millimes, receipt_path) values ('00000000-0000-0000-0000-00000000000a','monthly',30000,'00000000-0000-0000-0000-00000000000a/r4.png');
+reset role;
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000ad';
+select public.reject_payment((select id from public.payments where status = 'pending'), 'Reçu illisible');
+reset role;
+select pg_temp.expect_eq((select status || ':' || admin_note from public.payments where receipt_path like '%r4.png'), 'rejected:Reçu illisible', 'refus avec motif');
+set role anon;
+select pg_temp.expect_error($$select * from public.lessons$$, 'un visiteur anonyme n''accède à rien');
+reset role;
+\echo TOUS LES TESTS SQL PASSENT
