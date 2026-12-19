@@ -5,8 +5,8 @@ window.FH_CONFIG = {
   SUPABASE_ANON_KEY: 'sb_publishable_5rfu3GsobBZhCSQT8hUVTg_Fgq5qfoH',
   // Remplace par TES coordonnées. Le RIB s'affiche dans la fenêtre d'abonnement.
   PAYMENT: {
-    holder: 'VOTRE NOM OU RAISON SOCIALE',
-    rib: 'VOTRE-RIB-A-20-CHIFFRES',
-    bank: 'VOTRE BANQUE',
+    holder: 'Nada El kamel',
+    rib: '03301030011200006753',
+    bank: 'Banque Nationale Agricole',
   },
 };
