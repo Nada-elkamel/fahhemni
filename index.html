@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=Playpen+Sans:wght@400..700&family=Playpen+Sans+Arabic:wght@400..700&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css">
+<title>Fahhemni · L'informatique du lycée expliquée en darija</title><meta name="claude:search" content="Plateforme de révision d'informatique pour lycéens tunisiens. On choisit sa classe et sa section, lit des cours avec des notes en darija écrites à la main, fait des exercices corrigés et imprime des fiches. Aspect page de cahier quadrillé bleu avec marge rouge. Abonnement 30 DT par mois ou 100 DT par an, paiement simulé.">
+<meta name="description" content="Cours d'informatique du programme officiel, fiches de révision et problèmes résolus à la main avec explications en darija, de la 2ème année au Bac. 30 DT par mois ou 100 DT par an.">
+</head><body>
+<header class="site-header"><div class="wrap"><a class="logo" href="./">Fahhemni <span lang="ar">فهّمني</span></a>
+<nav class="nav" aria-label="Navigation principale"><a class="hide-s" href="#sommaire">Cours</a><a href="#tarifs">Tarifs</a><a class="hide-s" href="#paiement">Paiement</a><button class="btn small ghost" id="acct">Connexion</button></nav></div></header>
+<main>
+<div class="wrap">
+<section class="hero">
+ <div>
+  <h1>Tu veux avoir de bonnes notes en informatique ?</h1>
+  <p class="q-ar" dir="rtl" lang="ar"><span class="ink">تحب تجيب أعداد باهية؟ وتحب تولّي تفهم info؟</span></p>
+  <p class="lead">Les programmes de la 2ème année au Bac sont ci-dessous. Les cours en darija, les fiches de révision, les exercices corrigés et les simulateurs pas à pas sont réservés aux abonnés.</p>
+  <div class="cta"><a class="btn" href="#programmes">Oui, je choisis ma classe</a><a class="btn ghost" href="#tarifs">Voir les tarifs</a></div>
+  <p class="small-note">30 DT par mois ou 100 DT par an.</p>
+ </div>
+ <article class="sheet tilt" aria-label="Exemple de leçon">
+  <div class="crumb">Informatique · Les tableaux à une dimension</div>
+  <h3>Définition</h3>
+  <p>Un <b>tableau</b> regroupe un nombre fixe d'éléments de même type, repérés chacun par un <mark>indice</mark>.</p>
+  <p class="note" dir="rtl" lang="ar"><span class="ink d2">تصوّر صفّ كراسي في القاعة: كل كرسي عندو نمرة وفيه قيمة. النمرة هذي اسمها indice.</span></p>
+  <div class="cells" aria-label="Tableau T de 5 cases">
+   <div class="cell zero" title="Cette case n'existe pas">?<small>0</small></div>
+   <div class="cell">12<small>1</small></div><div class="cell">7<small>2</small></div><div class="cell">31<small>3</small></div><div class="cell">4<small>4</small></div><div class="cell">19<small>5</small></div>
+  </div>
+  <p class="note warn" dir="rtl" lang="ar"><span class="ink d3">انتبه! الترقيم يبدا من 1، موش من 0 كيما Python.</span></p>
+ </article>
+</section>
+
+<section class="block" id="programmes">
+ <div class="sec-head"><h2>Choisis ta classe : voici ton programme</h2><p>Chaque chapitre contient un cours expliqué en darija, deux séries d'exercices corrigées, une fiche de révision et, selon le chapitre, un simulateur pas à pas.</p></div>
+ <div class="chips" role="group" aria-label="Niveau" id="lv"></div>
+ <div class="chips" role="group" aria-label="Section" id="sc"></div>
+ <div class="toc" id="toc"></div>
+ <div class="gate"><p><b>Pour accéder aux fiches de révision, aux cours et aux vidéos, abonne-toi.</b></p><a class="btn" href="#tarifs">Je m'abonne</a></div>
+</section>
+
+<section class="block" id="tarifs">
+ <div class="sec-head"><h2>Pour accéder aux fiches de révision, abonne-toi</h2><p>Paiement sécurisé par carte bancaire tunisienne ou e-DINAR. Tu peux arrêter quand tu veux.</p></div>
+ <div class="plans">
+  <article class="plan"><h3>Mensuel</h3><div class="price">30 DT <small>/ mois</small></div><p class="sub">Sans engagement.</p>
+   <ul><li>Tous les cours d'informatique de ta classe</li><li>Explications en darija</li><li>Exercices corrigés, niveaux Débutant et Maîtrise</li><li>Fiches de révision à imprimer</li><li>Simulateurs pas à pas</li></ul>
+   <button class="btn ghost" data-plan="monthly">Choisir le mensuel</button></article>
+  <article class="plan year"><h3>Annuel</h3><div class="price"><svg class="ring" viewBox="0 0 220 90" preserveAspectRatio="none" aria-hidden="true"><path d="M30 14 C90 -2 200 6 212 44 C222 80 110 92 40 78 C-4 66 -2 30 40 16"/></svg>100 DT <small>/ an</small></div><p class="sub">Soit 8,33 DT par mois. Tu économises 260 DT.</p>
+   <ul><li>Tout ce qui est dans le mensuel</li><li>Un seul paiement pour 12 mois</li><li>Idéal de la rentrée jusqu'au Bac</li></ul>
+   <button class="btn light" data-plan="annual">Choisir l'annuel</button></article>
+ </div>
+</section>
+
+<section class="block" id="paiement">
+ <div class="sec-head"><h2>Comment payer et comment résilier</h2></div>
+ <div class="howto">
+  <div><h3>Pour payer</h3>
+   <ol><li>Choisis le mensuel (30 DT) ou l'annuel (100 DT) dans les tarifs.</li><li>Crée ton compte avec ton adresse e-mail.</li><li>Paie sur la page sécurisée, par carte bancaire tunisienne ou e-DINAR.</li><li>Ton accès s'ouvre tout de suite. Le reçu arrive par e-mail.</li></ol></div>
+  <div><h3>Pour résilier le mensuel</h3>
+   <ol><li>Connecte-toi et clique sur « Mon compte ».</li><li>Clique sur « Résilier l'abonnement » et confirme.</li><li>Tu gardes l'accès jusqu'à la fin du mois déjà payé. Tu n'es plus facturé après.</li></ol>
+   <p>Tu peux reprendre l'abonnement depuis « Mon compte » tant qu'il est encore actif. L'abonnement annuel ne se renouvelle pas tout seul.</p></div>
+ </div>
+</section>
+
+<section class="block faq" id="faq">
+ <div class="sec-head"><h2>Questions fréquentes</h2></div>
+ <details><summary>Qu'est-ce que je vois sans être abonné ?</summary><p>Les programmes de chaque classe, avec la liste des chapitres. Les cours, les fiches de révision, les exercices corrigés et les vidéos sont réservés aux abonnés.</p></details>
+ <details><summary>Les cours suivent-ils le programme officiel ?</summary><p>Oui. Chaque cours est rattaché à un chapitre du programme d'informatique de sa classe.</p></details>
+ <details><summary>Comment résilier mon abonnement mensuel ?</summary><p>Dans « Mon compte », clique sur « Résilier l'abonnement ». Tu gardes l'accès jusqu'à la fin du mois payé, sans nouvelle facturation. Le mois déjà payé n'est pas remboursé.</p></details>
+ <details><summary>Je dois comprendre le darija écrit en arabe ?</summary><p>Les notes sont écrites comme on parle en Tunisie, avec les mots français du cours laissés en français.</p></details>
+ <details><summary>Qu'est-ce que le simulateur pas à pas ?</summary><p>Il exécute un algorithme du programme étape par étape : tu vois le tableau, les comparaisons et la ligne du code en cours, avec le commentaire en darija. Tu peux aussi taper tes propres valeurs.</p></details>
+</section>
+</div></main>
+<footer class="site-footer"><div class="wrap">Fahhemni · Révision d'informatique pour les lycéens tunisiens.</div></footer>
+<script src="js/data.js"></script><script src="js/curriculum.js"></script><script src="js/curriculum2.js"></script><script src="js/app.js"></script>
+<script>
+FH.mount();
+document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>FH.checkout(b.dataset.plan));
+let f={level:'3',section:'info'};
+const lv=document.getElementById('lv'),sc=document.getElementById('sc'),toc=document.getElementById('toc');
+function paint(){
+ lv.innerHTML=LEVELS.map(l=>'<button class="chip" aria-pressed="'+(l.id===f.level)+'" data-l="'+l.id+'">'+l.label+'</button>').join('');
+ const secs=SECTIONS.filter(s=>s.levels.includes(f.level));
+ if(!secs.some(s=>s.id===f.section))f.section=secs[0].id;
+ sc.innerHTML=secs.map(s=>'<button class="chip" aria-pressed="'+(s.id===f.section)+'" data-s="'+s.id+'">'+s.label+'</button>').join('');
+ lv.querySelectorAll('button').forEach(b=>b.onclick=()=>{f.level=b.dataset.l;paint()});
+ sc.querySelectorAll('button').forEach(b=>b.onclick=()=>{f.section=b.dataset.s;paint()});
+ FH.renderToc(toc,f,null,id=>location.href='app.html?lesson='+id);
+}
+paint();
+const ring=document.querySelector('.ring');
+new IntersectionObserver((e,o)=>e.forEach(x=>{if(x.isIntersecting){ring.classList.add('on');o.disconnect()}}),{threshold:.6}).observe(ring);
+</script></body></html>
