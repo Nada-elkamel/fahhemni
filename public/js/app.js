@@ -4,7 +4,7 @@ const FH = (() => {
   const configured = !!(window.supabase && cfg.SUPABASE_URL && !/VOTRE/.test(cfg.SUPABASE_URL) && cfg.SUPABASE_ANON_KEY && !/VOTRE/.test(cfg.SUPABASE_ANON_KEY));
   const sb = configured ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
   const PLANS = { monthly: { label: 'Mensuel', price: 30 }, annual: { label: 'Annuel', price: 100 } };
-  let session = null, sub = null, profile = null;
+  let session = null, sub = null, profile = null, admin = false, profAsked = false;
   const $ = id => document.getElementById(id);
   const fmt = t => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   const user = () => (session ? session.user : null);
@@ -20,15 +20,18 @@ const FH = (() => {
     if (!sb) { paintHeader(); return; }
     const { data } = await sb.auth.getSession();
     session = data.session;
-    sub = null; profile = null;
+    sub = null; profile = null; admin = false;
     if (session) {
       const pr = await sb.from('profiles').select('first_name,last_name,phone,level,section').maybeSingle();
       profile = pr.data || null;
+      const ad = await sb.rpc('is_admin');
+      admin = !!ad.data;
       const r = await sb.from('subscriptions').select('plan,active_until,renew_reminder').maybeSingle();
       sub = r.data || null;
     }
     paintHeader();
     document.dispatchEvent(new Event('fh:plan'));
+    if (session && !admin && !(profile && profile.level) && !profAsked && $('dProf')) { profAsked = true; openProfile(); }
   }
 
   function paintHeader() {
@@ -60,6 +63,12 @@ const FH = (() => {
 <p class="alt"><button type="button" class="link" id="authSwitch">Pas encore de compte ? Créer un compte</button> · <button type="button" class="link" id="authForgot">Mot de passe oublié</button></p></form></dialog>
 <dialog id="dPw"><form method="dialog" id="fPw"><h2>Nouveau mot de passe</h2><label for="pw2">Nouveau mot de passe</label><input id="pw2" type="password" required minlength="8" autocomplete="new-password">
 <p class="err" id="pwErr" role="alert" hidden></p><div class="row"><button class="btn small">Enregistrer</button></div></form></dialog>
+<dialog id="dProf"><form id="fProf"><h2>Complète ton profil</h2><p>Choisis ta classe : tu verras uniquement les cours de cette classe. Tu ne pourras plus la changer toi-même ensuite.</p>
+<div class="two"><div><label for="pfn">Prénom</label><input id="pfn" type="text" required maxlength="60"></div><div><label for="pln">Nom</label><input id="pln" type="text" required maxlength="60"></div></div>
+<label for="pph">Numéro de téléphone</label><input id="pph" type="tel" inputmode="numeric" required placeholder="22 123 456" maxlength="20">
+<label for="pcl">Ta classe</label><select id="pcl" required><option value="">Choisis ta classe</option>${classOptions()}</select>
+<p class="err" id="profErr" role="alert" hidden></p>
+<div class="row"><button type="button" class="btn ghost small" data-close>Plus tard</button><button class="btn small" id="profBtn">Enregistrer</button></div></form></dialog>
 <dialog id="dPay"><form id="fPay"><h2>Choisis ton abonnement</h2>
 <label class="radio"><input type="radio" name="pl" value="annual" checked> <span><b>Annuel : 100 DT</b><br><small>8,33 DT par mois, 260 DT d'économie</small></span></label>
 <label class="radio"><input type="radio" name="pl" value="monthly"> <span><b>Mensuel : 30 DT</b><br><small>30 jours d'accès</small></span></label>
@@ -120,6 +129,17 @@ const FH = (() => {
       if (error) showErr('pwErr', frErr(error.message)); else { $('dPw').close(); toast('Mot de passe modifié'); }
     };
 
+    $('fProf').onsubmit = async e => {
+      e.preventDefault();
+      const phone = $('pph').value.replace(/[\s.-]/g, '').replace(/^(\+216|00216|216)/, '');
+      if (!/^[2-579]\d{7}$/.test(phone)) return showErr('profErr', 'Écris un numéro de téléphone tunisien à 8 chiffres, par exemple 22 123 456.');
+      const [level, section] = $('pcl').value.split('|');
+      $('profBtn').disabled = true;
+      const r = await sb.rpc('complete_profile', { p_first: $('pfn').value.trim(), p_last: $('pln').value.trim(), p_phone: phone, p_level: level, p_section: section });
+      $('profBtn').disabled = false;
+      if (r.error) return showErr('profErr', r.error.message);
+      $('dProf').close(); await refresh(); toast('Profil enregistré. Tu vois maintenant les cours de ta classe.');
+    };
     document.querySelectorAll('input[name=pl]').forEach(r => (r.onchange = paintBank));
     $('fPay').onsubmit = async e => {
       e.preventDefault();
@@ -172,6 +192,8 @@ const FH = (() => {
       : `<p class="err">Le RIB n'est pas encore renseigné dans public/js/config.js.</p>`;
     $('payBtn').disabled = !set;
   }
+  function openProfile() { $('profErr').hidden = true; $('dProf').showModal(); }
+  const myClass = () => (!admin && profile && profile.level && profile.section ? [profile.level, profile.section] : null);
   let afterAuth = null;
   function openAuth(cb) {
     afterAuth = cb || null;
@@ -218,5 +240,5 @@ const FH = (() => {
   }
 
   const ready = refresh();
-  return { mount, user, profile: () => profile, openAuth, checkout, renderToc, toast, isActive, ready, sb, configured: () => configured };
+  return { mount, user, profile: () => profile, myClass, isAdmin: () => admin, classLabel, openAuth, checkout, renderToc, toast, isActive, ready, sb, configured: () => configured };
 })();

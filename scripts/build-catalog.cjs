@@ -37,8 +37,9 @@ let sql = '-- Fichier généré par scripts/build-catalog.js : contenu des cours
 for (const l of M.LESSONS) {
   const content = JSON.stringify({ blocks: l.blocks, fiche: l.fiche, ex: l.ex, py: l.py || null });
   if (content.includes(tag)) throw new Error('Séquence interdite dans ' + l.id);
-  sql += "insert into public.lessons (id, content) values ('" + l.id + "', " + tag + content + tag + '::jsonb)\n';
-  sql += 'on conflict (id) do update set content = excluded.content;\n';
+  const classes = Object.keys(M.TOC).filter(k => M.TOC[k].some(e => e.id === l.id));
+  sql += "insert into public.lessons (id, content, classes) values ('" + l.id + "', " + tag + content + tag + "::jsonb, array['" + classes.join("','") + "'])\n";
+  sql += 'on conflict (id) do update set content = excluded.content, classes = excluded.classes;\n';
 }
 fs.writeFileSync(path.join(root, 'supabase/seed_lessons.sql'), sql);
 console.log(catalog.length + ' leçons ; catalog.js ' + js.length + ' octets ; seed ' + sql.length + ' octets');

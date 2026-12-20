@@ -1,8 +1,25 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=Playpen+Sans:wght@400..700&family=Playpen+Sans+Arabic:wght@400..700&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css">
 <title>Administration · Fahhemni</title></head><body>
-<header class="site-header"><div class="wrap"><a class="logo" href="./">Fahhemni <span lang="ar">فهّمني</span></a><nav class="nav"><button class="btn small ghost" id="acct">Connexion</button></nav></div></header>
-<main class="wrap adm"><h1>Reçus à vérifier</h1><p id="msg">Chargement…</p>
-<div class="chips" id="flt" hidden><button class="chip" data-s="pending" aria-pressed="true">En attente</button><button class="chip" data-s="all" aria-pressed="false">Historique</button></div>
-<div id="list"></div></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/config.js"></script><script src="js/catalog.js"></script><script src="js/app.js"></script><script src="js/admin.js"></script></body></html>
+<header class="site-header"><div class="wrap"><a class="logo" href="./">Fahhemni <span lang="ar">فهّمني</span></a><nav class="nav"><span id="who" class="who"></span><button class="btn small ghost" id="out" hidden>Se déconnecter</button></nav></div></header>
+<main class="wrap adm">
+ <h1>Administration</h1>
+ <form id="login" class="adm-login" hidden>
+  <p>Connexion réservée à l'administrateur. Elle est indépendante de celle des élèves : tu peux rester connecté en tant qu'élève dans le même navigateur.</p>
+  <label for="ae">Adresse e-mail</label><input id="ae" type="email" required autocomplete="username">
+  <label for="ap">Mot de passe</label><input id="ap" type="password" required autocomplete="current-password">
+  <p class="err" id="aerr" role="alert" hidden></p>
+  <button class="btn">Se connecter</button>
+ </form>
+ <p id="msg">Chargement…</p>
+ <div id="panel" hidden>
+  <div class="adm-bar">
+   <div class="chips" id="tabs"></div>
+   <input type="search" id="q" placeholder="Chercher un nom, un e-mail, un téléphone" aria-label="Rechercher">
+  </div>
+  <p class="terms" id="count"></p>
+  <div class="tw" id="list"></div>
+ </div>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/config.js"></script><script src="js/catalog.js"></script><script src="js/admin.js"></script></body></html>

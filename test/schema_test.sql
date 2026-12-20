@@ -22,7 +22,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000c2', 'bizarre@test.tn', '{"first_name":"X","level":"9","section":"hack"}');
 select pg_temp.expect_eq((select first_name || ' ' || last_name || ' ' || phone || ' ' || level || ' ' || section from public.profiles where user_id = '00000000-0000-0000-0000-0000000000c1'), 'Sami Ben Ali 22123456 3 info', 'fiche créée à l''inscription');
 select pg_temp.expect_eq((select coalesce(level, 'null') || coalesce(section, 'null') from public.profiles where user_id = '00000000-0000-0000-0000-0000000000c2'), 'nullnull', 'classe invalide ignorée, l''inscription n''échoue pas');
-insert into public.lessons values ('l1', '{"x":1}');
+insert into public.lessons (id, content, classes) values ('l1', '{"x":1}', '{"3|info"}'), ('l2', '{"x":2}', '{"4|eco"}');
 grant execute on function pg_temp.expect_error(text,text), pg_temp.expect_eq(text,text,text) to public;
 
 -- ===== élève A =====
@@ -73,10 +73,28 @@ select pg_temp.expect_eq((select round(extract(epoch from (active_until - now())
 
 -- ===== A est abonné =====
 set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
-select pg_temp.expect_eq((select count(*)::text from public.lessons), '1', 'abonné : le cours est visible');
+select pg_temp.expect_eq((select count(*)::text from public.lessons), '0', 'abonné sans classe choisie : aucun cours');
+select pg_temp.expect_error($$select public.complete_profile('', 'X', '22123456', '3', 'info')$$, 'profil incomplet refusé');
+select pg_temp.expect_error($$select public.complete_profile('Sami', 'Ben Ali', '123', '3', 'info')$$, 'téléphone invalide refusé');
+select public.complete_profile('Sami', 'Ben Ali', '22123456', '3', 'info');
+select pg_temp.expect_eq((select string_agg(id, ',' order by id) from public.lessons), 'l1', 'abonné de 3ème info : seulement les cours de sa classe');
+select pg_temp.expect_error($$select public.complete_profile('Sami', 'Ben Ali', '22123456', '4', 'eco')$$, 'l''élève ne change pas de classe lui-même');
+select pg_temp.expect_error($$select public.admin_set_class('00000000-0000-0000-0000-00000000000a', '4', 'eco')$$, 'un élève ne peut pas utiliser admin_set_class');
+select pg_temp.expect_eq((select count(*)::text from public.subscriptions), '1', 'l''élève voit son propre abonnement');
 select public.set_reminder(false);
 select pg_temp.expect_eq((select renew_reminder::text from public.subscriptions), 'false', 'résiliation du rappel');
 insert into public.payments (user_id, plan, amount_millimes, receipt_path) values ('00000000-0000-0000-0000-00000000000a','annual',100000,'00000000-0000-0000-0000-00000000000a/r3.png');
+reset role;
+
+-- ===== l'admin voit tout et peut changer la classe =====
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000ad';
+select pg_temp.expect_eq((select count(*)::text from public.subscriptions), '1', 'l''admin voit les abonnements');
+select pg_temp.expect_eq((select count(*)::text from public.lessons), '2', 'l''admin voit tous les cours');
+select public.admin_set_class('00000000-0000-0000-0000-00000000000a', '4', 'eco');
+reset role;
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select pg_temp.expect_eq((select string_agg(id, ',') from public.lessons), 'l2', 'après changement de classe : cours de la nouvelle classe');
+reset role;
 reset role;
 
 -- ===== prolongation puis refus =====

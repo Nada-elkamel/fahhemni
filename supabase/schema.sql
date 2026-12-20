@@ -40,8 +40,10 @@ create unique index if not exists payments_one_pending on public.payments (user_
 
 create table if not exists public.lessons (
   id      text primary key,
-  content jsonb not null
+  content jsonb not null,
+  classes text[] not null default '{}'   -- classes concernées, au format 'niveau|section' (ex. '3|info')
 );
+alter table public.lessons add column if not exists classes text[] not null default '{}';
 
 -- Administrateurs (toi). Ajoute-toi avec :
 --   insert into public.admins (user_id) select id from auth.users where email = 'ton@email';
@@ -55,6 +57,7 @@ create table if not exists public.profiles (
   first_name text,
   last_name  text,
   phone      text,
+  email      text,
   level      text check (level in ('2', '3', '4')),
   section    text check (section in ('sci', 'info', 'eco')),
   created_at timestamptz not null default now()
@@ -99,15 +102,18 @@ grant select on public.lessons to authenticated;
 grant select on public.profiles to authenticated;
 grant all on public.subscriptions, public.payments, public.lessons, public.admins, public.profiles to service_role;
 
+alter table public.profiles add column if not exists email text;
+
 -- La fiche est créée automatiquement à l'inscription, à partir des champs du formulaire.
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
 declare
   m jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
 begin
-  insert into public.profiles (user_id, first_name, last_name, phone, level, section)
+  insert into public.profiles (user_id, email, first_name, last_name, phone, level, section)
   values (
     new.id,
+    new.email,
     left(m->>'first_name', 60),
     left(m->>'last_name', 60),
     left(m->>'phone', 20),
@@ -123,7 +129,8 @@ create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.handle_new_user();
 
 -- Comptes créés avant l'ajout des fiches : une fiche vide pour chacun
-insert into public.profiles (user_id) select id from auth.users on conflict (user_id) do nothing;
+insert into public.profiles (user_id, email) select id, email from auth.users on conflict (user_id) do nothing;
+update public.profiles p set email = u.email from auth.users u where u.id = p.user_id and p.email is null;
 
 -- 3. Sécurité par ligne (RLS) ---------------------------------------------
 alter table public.subscriptions enable row level security;
@@ -134,7 +141,7 @@ alter table public.profiles      enable row level security;
 
 drop policy if exists subs_select_own on public.subscriptions;
 create policy subs_select_own on public.subscriptions
-  for select to authenticated using (user_id = auth.uid());
+  for select to authenticated using (user_id = auth.uid() or public.is_admin());
 
 drop policy if exists profiles_select on public.profiles;
 create policy profiles_select on public.profiles
@@ -157,7 +164,18 @@ create policy payments_insert_own on public.payments
 
 drop policy if exists lessons_subscribers on public.lessons;
 create policy lessons_subscribers on public.lessons
-  for select to authenticated using (public.has_access());
+  for select to authenticated
+  using (
+    public.is_admin()
+    or (
+      public.has_access()
+      and exists (
+        select 1 from public.profiles p
+        where p.user_id = auth.uid() and p.level is not null and p.section is not null
+          and (p.level || '|' || p.section) = any (lessons.classes)
+      )
+    )
+  );
 
 -- 4. Stockage des reçus (privé) -------------------------------------------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -240,3 +258,42 @@ end;
 $$;
 revoke all on function public.reject_payment(uuid, text) from public, anon;
 grant execute on function public.reject_payment(uuid, text) to authenticated;
+
+-- 7. Fiche de l'élève : choix de la classe -----------------------------------
+-- L'élève choisit sa classe une seule fois (à l'inscription, ou ici pour les comptes créés avant les fiches).
+-- Ensuite seul un administrateur peut la changer.
+create or replace function public.complete_profile(p_first text, p_last text, p_phone text, p_level text, p_section text)
+returns void language plpgsql security definer set search_path = public as $$
+declare cur public.profiles%rowtype;
+begin
+  if auth.uid() is null then raise exception 'connexion requise'; end if;
+  if coalesce(trim(p_first), '') = '' or coalesce(trim(p_last), '') = '' or p_phone !~ '^[2-579][0-9]{7}$'
+     or p_level not in ('2', '3', '4') or p_section not in ('sci', 'info', 'eco') then
+    raise exception 'informations invalides';
+  end if;
+  select * into cur from public.profiles where user_id = auth.uid() for update;
+  if not found then
+    insert into public.profiles (user_id, email, first_name, last_name, phone, level, section)
+    values (auth.uid(), (select email from auth.users where id = auth.uid()), left(trim(p_first), 60), left(trim(p_last), 60), p_phone, p_level, p_section);
+  elsif cur.level is not null then
+    raise exception 'classe déjà choisie : contacte l''administrateur pour la changer';
+  else
+    update public.profiles
+       set first_name = left(trim(p_first), 60), last_name = left(trim(p_last), 60), phone = p_phone, level = p_level, section = p_section
+     where user_id = auth.uid();
+  end if;
+end;
+$$;
+revoke all on function public.complete_profile(text, text, text, text, text) from public, anon;
+grant execute on function public.complete_profile(text, text, text, text, text) to authenticated;
+
+create or replace function public.admin_set_class(p_user uuid, p_level text, p_section text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'accès refusé'; end if;
+  if p_level not in ('2', '3', '4') or p_section not in ('sci', 'info', 'eco') then raise exception 'classe invalide'; end if;
+  update public.profiles set level = p_level, section = p_section where user_id = p_user;
+end;
+$$;
+revoke all on function public.admin_set_class(uuid, text, text) from public, anon;
+grant execute on function public.admin_set_class(uuid, text, text) to authenticated;

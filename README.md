@@ -6,8 +6,10 @@ Plateforme de cours d'informatique pour lycéens tunisiens (2ème année au Bac)
 
 1. L'élève crée un compte en donnant son prénom, son nom, son numéro de téléphone, sa classe (année et section) et son e-mail, puis choisit son offre et voit ton RIB.
 2. Il fait le virement, puis envoie la photo ou la capture d'écran du reçu sur le site.
-3. Tu ouvres `/admin.html`, tu vois le nom, le téléphone, la classe et le reçu de l'élève, et tu cliques sur **Valider** ou **Refuser** (avec un motif).
+3. Tu ouvres `/admin.html` et tu te connectes avec le compte administrateur (connexion indépendante de celle des élèves). Tu vois le prénom, le nom, le téléphone, la classe, l'e-mail et le reçu de chaque élève, et tu cliques sur **Valider** ou **Refuser** (avec un motif).
 4. À la validation, son accès s'ouvre pour 30 ou 365 jours. Si son abonnement est encore actif, la durée s'ajoute à la fin.
+
+L'élève ne voit que les cours de **sa classe** (année et section), y compris côté serveur. Seul l'administrateur peut changer la classe d'un élève (onglet « Élèves » de `/admin.html`).
 
 Aucune clé secrète et aucune fonction serveur : le site est entièrement statique, et Supabase fait le reste.
 
@@ -21,13 +23,14 @@ Le contenu des cours n'est **pas** dans le site public : il est dans la table `l
 ## Mise en ligne
 
 ### 1. Supabase
-1. SQL Editor : exécute `supabase/schema.sql`, puis `supabase/seed_lessons.sql`. Le premier peut être relancé sans danger.
+1. SQL Editor : exécute `supabase/schema.sql`, puis `supabase/seed_lessons.sql`. Le premier peut être relancé sans danger. **Réexécute les deux à chaque mise à jour du dépôt** : le second associe chaque cours à ses classes.
 2. Authentication > URL Configuration : mets l'adresse de ton site dans « Site URL » et ajoute `https://TON-SITE/app.html` dans « Redirect URLs ».
 3. Crée ton compte sur le site, puis donne-toi le rôle administrateur en exécutant dans le SQL Editor (avec ton e-mail) :
    ```sql
    insert into public.admins (user_id) select id from auth.users where email = 'ton@email.tn';
    ```
-4. Vérifie dans Storage qu'un bucket **receipts** existe et qu'il est **privé**.
+4. L'administration (`/admin.html`) a sa propre connexion : e-mail et mot de passe du compte administrateur. Elle gère plusieurs élèves à la fois (liste, recherche, validation de chaque reçu, rafraîchissement automatique toutes les 30 secondes).
+5. Vérifie dans Storage qu'un bucket **receipts** existe et qu'il est **privé**.
 
 ### 2. Tes coordonnées bancaires
 Ouvre `public/js/config.js` et remplace `holder`, `rib` et `bank` par les tiens. Ils s'affichent à l'élève dans la fenêtre d'abonnement.

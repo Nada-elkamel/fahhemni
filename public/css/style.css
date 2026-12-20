@@ -296,3 +296,17 @@ dialog input[type=tel]{font:inherit;width:100%;padding:.6em .8em;border:2px soli
 .side .toc{padding:18px 16px}
 .side .toc .item{padding-left:8px;font-size:.93rem}
 .side .toc .item[data-tab=ex] .meta{display:none}
+.myclass{margin:0 0 16px;padding:10px 14px;background:#EEF0FF;border:2px solid var(--ink);border-radius:4px;font-size:.95rem}
+.years.one{grid-template-columns:minmax(0,560px)}
+/* administration */
+.adm-login{max-width:420px;background:#fff;border:2px solid var(--text);border-radius:4px;padding:22px;margin-bottom:20px}
+.adm-login input{font:inherit;width:100%;padding:.6em .8em;border:2px solid var(--text);border-radius:4px}
+.adm-login label{display:block;font-weight:600;margin:14px 0 6px}
+.adm-login .btn{margin-top:16px}
+.adm-bar{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:16px 0 8px}
+.adm-bar .chips{margin:0}
+.adm-bar input[type=search]{font:inherit;padding:.5em .8em;border:2px solid var(--text);border-radius:4px;min-width:260px;background:#fff}
+.tw{overflow-x:auto}
+.adm table{min-width:980px}
+.adm select{font:inherit;padding:.3em .4em;border:2px solid var(--ink);border-radius:4px;background:#fff;max-width:230px}
+.who{font-size:.9rem;color:var(--muted)}

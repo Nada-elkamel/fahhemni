@@ -72,10 +72,11 @@
 FH.mount();
 document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>FH.checkout(b.dataset.plan));
 const sel={'2':'info','3':'info','4':'info'};
+let mine=null;
 function renderYears(){
  const el=document.getElementById('years');
- el.innerHTML=LEVELS.map(l=>{
-  const secs=SECTIONS.filter(s=>s.levels.includes(l.id)),sec=sel[l.id],list=TOC[l.id+'|'+sec]||[];
+ el.innerHTML=LEVELS.filter(l=>!mine||mine[0]===l.id).map(l=>{
+  const secs=SECTIONS.filter(s=>s.levels.includes(l.id)&&(!mine||mine[1]===s.id)),sec=sel[l.id],list=TOC[l.id+'|'+sec]||[];
   const grp=arr=>{const m=new Map();arr.forEach(e=>{const c=byId(e.id),g=m.get(c.chapter)||{id:c.id,chapter:c.chapter,min:0,series:0};g.min+=c.min;g.series+=c.exLevels.length;m.set(c.chapter,g)});return [...m.values()]};
   const news=grp(list.filter(e=>!e.rev)),revs=grp(list.filter(e=>e.rev));
   const hours=Math.round(news.reduce((a,g)=>a+g.min,0)/6)/10,series=news.reduce((a,g)=>a+g.series,0);
@@ -87,7 +88,7 @@ function renderYears(){
  el.querySelectorAll('.pill').forEach(b=>b.onclick=()=>{sel[b.dataset.l]=b.dataset.s;renderYears()});
 }
 renderYears();
-FH.ready.then(()=>{const p=FH.profile();if(p&&p.level&&p.section&&sel[p.level]!==undefined){sel[p.level]=p.section;renderYears()}});
+FH.ready.then(()=>{mine=FH.myClass();if(mine){sel[mine[0]]=mine[1];document.querySelector('#programmes .sec-head h2').textContent='Ton programme : '+FH.classLabel(mine[0],mine[1]);document.querySelector('#programmes .sec-head p').textContent='Voici les chapitres de ta classe. Les cours, les exercices, les fiches de révision et les simulateurs s\'ouvrent avec un abonnement.';document.getElementById('years').classList.add('one')}renderYears()});
 const ring=document.querySelector('.ring');
 new IntersectionObserver((e,o)=>e.forEach(x=>{if(x.isIntersecting){ring.classList.add('on');o.disconnect()}}),{threshold:.6}).observe(ring);
 </script></body></html>

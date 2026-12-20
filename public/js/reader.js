@@ -45,7 +45,15 @@ async function render(){
   if(st.tab==='sim')mountSim(l);
 }
 document.addEventListener('fh:plan',()=>{cache={};render()});
-FH.ready.then(()=>{const pr=FH.profile();if(!q.get('lesson')&&pr&&pr.level){st.level=pr.level;st.section=pr.section||st.section;fillSections();pickDefault()}render()});
+FH.ready.then(()=>{
+  const mc=FH.myClass();
+  if(mc){
+    st.level=mc[0];st.section=mc[1];
+    document.querySelector('.filters').innerHTML='<p class="myclass">Ta classe : <b>'+FH.classLabel(mc[0],mc[1])+'</b></p>';
+    if(!(TOC[mc.join('|')]||[]).some(e=>e.id===st.id))pickDefault();
+  }
+  render();
+});
 
 function mountSim(l){
   const S=SIMS[l.id],root=document.getElementById('sim');let fr=[],k=0,timer=null,speed=1;
