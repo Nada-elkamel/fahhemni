@@ -233,10 +233,10 @@ const FH = (() => {
   function renderToc(el, filter, current, pick, tab) {
     const list = TOC[filter.level + '|' + filter.section] || [];
     const groups = [['Au programme de la classe', list.filter(e => !e.rev)], ["Révision : cours vus les années d'avant", list.filter(e => e.rev)]].filter(g => g[1].length);
-    const row = (i, label, meta, t, k) => `<li><button class="item" data-id="${i.id}" data-tab="${t}" data-ex="${k}" ${current === i.id && k === 0 && ((t === 'cours' && (!tab || tab === 'cours')) || (t === 'ex' && tab === 'ex')) ? 'aria-current="true"' : ''}><span class="t">${label}</span><span class="dots" aria-hidden="true"></span><span class="meta">${meta}</span></button></li>`;
+    const row = (i, label, t, k) => `<li><button class="item" data-id="${i.id}" data-tab="${t}" data-ex="${k}" ${current === i.id && k === 0 && ((t === 'cours' && (!tab || tab === 'cours')) || (t === 'ex' && tab === 'ex')) ? 'aria-current="true"' : ''}><span class="t">${label}</span></button></li>`;
     el.innerHTML = groups.map(g => `<h3 class="subject">${g[0]}</h3>` + g[1].map(e => {
       const i = byId(e.id);
-      return `<div class="chap">${i.chapter}</div><ul>` + row(i, 'Cours : ' + i.title, i.min + ' min', 'cours', 0) + i.exLevels.map((x, k) => row(i, 'Série ' + (k + 1) + ' [' + x + ']', 'corrigée', 'ex', k)).join('') + '</ul>';
+      return `<div class="chap">${i.chapter}</div><ul>` + row(i, 'Cours : ' + i.title, 'cours', 0) + i.exLevels.map((x, k) => row(i, 'Série ' + (k + 1) + ' [' + x + ']', 'ex', k)).join('') + '</ul>';
     }).join('')).join('') || '<p>Aucune leçon pour ce choix.</p>';
     el.querySelectorAll('button.item').forEach(b => (b.onclick = () => pick(b.dataset.id, b.dataset.tab, +b.dataset.ex)));
   }

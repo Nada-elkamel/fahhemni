@@ -1,9 +1,9 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=Playpen+Sans:wght@400..700&family=Playpen+Sans+Arabic:wght@400..700&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css">
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=Playpen+Sans:wght@400..700&family=Playpen+Sans+Arabic:wght@400..700&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=20261220">
 <title>Fahhemni · L'informatique du lycée expliquée en darija</title><meta name="claude:search" content="Plateforme de révision d'informatique pour lycéens tunisiens. On choisit sa classe et sa section, lit des cours avec des notes en darija écrites à la main, fait des exercices corrigés et imprime des fiches. Aspect page de cahier quadrillé bleu avec marge rouge. Abonnement 30 DT par mois ou 100 DT par an, paiement simulé.">
 <meta name="description" content="Cours d'informatique du programme officiel, fiches de révision et problèmes résolus à la main avec explications en darija, de la 2ème année au Bac. 30 DT par mois ou 100 DT par an.">
 </head><body>
 <header class="site-header"><div class="wrap"><a class="logo" href="./">Fahhemni <span lang="ar">فهّمني</span></a>
-<nav class="nav" aria-label="Navigation principale"><a class="hide-s" href="#sommaire">Cours</a><a href="#tarifs">Tarifs</a><a class="hide-s" href="#paiement">Paiement</a><button class="btn small ghost" id="acct">Connexion</button></nav></div></header>
+<nav class="nav" aria-label="Navigation principale"><a class="hide-s" href="#programmes">Programmes</a><a href="#tarifs">Tarifs</a><a class="hide-s" href="#paiement">Paiement</a><button class="btn small ghost" id="acct">Connexion</button></nav></div></header>
 <main>
 <div class="wrap">
 <section class="hero">
@@ -27,6 +27,7 @@
  </article>
 </section>
 
+<a id="sommaire"></a>
 <section class="block" id="programmes">
  <div class="sec-head"><h2>Le programme de chaque année</h2><p>Choisis ta classe et ta section : tu vois les chapitres, le temps de cours et les séries corrigées. Les cours, les exercices, les fiches de révision et les simulateurs s'ouvrent avec un abonnement.</p></div>
  <div class="years" id="years"></div>
@@ -67,7 +68,7 @@
 </section>
 </div></main>
 <footer class="site-footer"><div class="wrap">Fahhemni · Révision d'informatique pour les lycéens tunisiens.</div></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/config.js"></script><script src="js/catalog.js"></script><script src="js/app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/config.js?v=20261220"></script><script src="js/catalog.js?v=20261220"></script><script src="js/app.js?v=20261220"></script>
 <script>
 FH.mount();
 document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>FH.checkout(b.dataset.plan));
@@ -79,10 +80,10 @@ function renderYears(){
   const secs=SECTIONS.filter(s=>s.levels.includes(l.id)&&(!mine||mine[1]===s.id)),sec=sel[l.id],list=TOC[l.id+'|'+sec]||[];
   const grp=arr=>{const m=new Map();arr.forEach(e=>{const c=byId(e.id),g=m.get(c.chapter)||{id:c.id,chapter:c.chapter,min:0,series:0};g.min+=c.min;g.series+=c.exLevels.length;m.set(c.chapter,g)});return [...m.values()]};
   const news=grp(list.filter(e=>!e.rev)),revs=grp(list.filter(e=>e.rev));
-  const hours=Math.round(news.reduce((a,g)=>a+g.min,0)/6)/10,series=news.reduce((a,g)=>a+g.series,0);
-  const li=c=>'<li><a href="app.html?lesson='+c.id+'"><span class="bx" aria-hidden="true"></span><span class="nm">'+c.chapter+'</span><span class="mn">'+c.min+' min</span></a></li>';
+  const series=news.reduce((a,g)=>a+g.series,0);
+  const li=c=>'<li><a href="app.html?lesson='+c.id+'"><span class="bx" aria-hidden="true"></span><span class="nm">'+c.chapter+'</span></a></li>';
   return '<article class="yrcard"><header class="cover"><h3>'+l.label+'</h3><div class="secs" role="group" aria-label="Section de '+l.label+'">'+secs.map(s=>'<button class="pill" aria-pressed="'+(s.id===sec)+'" data-l="'+l.id+'" data-s="'+s.id+'">'+s.label+'</button>').join('')+'</div></header>'
-   +'<div class="sheet-body"><p class="sum"><b>'+news.length+'</b> chapitres · <b>'+hours+' h</b> de cours · <b>'+series+'</b> séries corrigées</p><ul class="chs">'+news.map(li).join('')+'</ul>'
+   +'<div class="sheet-body"><p class="sum"><b>'+news.length+'</b> chapitres · <b>'+series+'</b> séries corrigées</p><ul class="chs">'+news.map(li).join('')+'</ul>'
    +(revs.length?'<details><summary>Révision des années précédentes ('+revs.length+' chapitres)</summary><ul class="chs">'+revs.map(li).join('')+'</ul></details>':'')+'</div></article>';
  }).join('');
  el.querySelectorAll('.pill').forEach(b=>b.onclick=()=>{sel[b.dataset.l]=b.dataset.s;renderYears()});
