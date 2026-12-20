@@ -2,7 +2,7 @@
 // La clé « publishable » est faite pour être publique : la sécurité vient des règles RLS de supabase/schema.sql.
 window.FH_CONFIG = {
   SUPABASE_URL: 'https://yveyierdupqispuwkvgb.supabase.co',
-  SUPABASE_ANON_KEY: 'sb_publishable_5rfu3GsobBZhCSQT8hUVTg_Fgq5qfoH',
+  SUPABASE_ANON_KEY: 'sb_publishable_VXshAByaR1ltHi8VeSXscw_rJdBHLiC',
   // Remplace par TES coordonnées. Le RIB s'affiche dans la fenêtre d'abonnement.
   PAYMENT: {
     holder: 'Nada El kamel',
