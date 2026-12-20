@@ -14,7 +14,7 @@ const FH = (() => {
   };
   const classOptions = () => LEVELS.flatMap(l => SECTIONS.filter(c => c.levels.includes(l.id)).map(c => `<option value="${l.id}|${c.id}">${classLabel(l.id, c.id)}</option>`)).join('');
   const isActive = () => !!(sub && new Date(sub.active_until) > new Date());
-  const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 4200); };
+  const toast = (m, ms) => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), ms || 4200); };
 
   async function refresh() {
     if (!sb) { paintHeader(); return; }
@@ -93,6 +93,7 @@ const FH = (() => {
       $('authErr').hidden = true;
     };
     $('authSwitch').onclick = () => setMode(!signup);
+    $('dAuth').addEventListener('close', () => { $('fAuth').reset(); setMode(false); $('dAuth').scrollTop = 0; });
     $('authForgot').onclick = async () => {
       const email = $('em').value.trim();
       if (!email) { showErr('authErr', "Écris ton adresse e-mail au-dessus, puis clique à nouveau."); return; }
@@ -118,8 +119,9 @@ const FH = (() => {
       const r = signup ? await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + '/app.html', data: meta } }) : await sb.auth.signInWithPassword({ email, password });
       $('authGo').disabled = false;
       if (r.error) { showErr('authErr', frErr(r.error.message)); return; }
+      if (signup && r.data.user && r.data.user.identities && r.data.user.identities.length === 0) { return showErr('authErr', 'Cette adresse a déjà un compte. Clique sur « J\'ai déjà un compte » pour te connecter, ou utilise une autre adresse.'); }
       $('dAuth').close();
-      if (signup && !r.data.session) { toast('Compte créé. Confirme ton adresse avec le lien reçu par e-mail, puis connecte-toi.'); return; }
+      if (signup && !r.data.session) { toast('Compte créé. Ouvre le lien que tu as reçu par e-mail pour confirmer ton adresse (regarde aussi les courriers indésirables), puis connecte-toi.', 9000); return; }
       await refresh(); toast('Connecté');
       const f = afterAuth; afterAuth = null; if (f) f();
     };
