@@ -101,7 +101,7 @@ const FH = (() => {
       if (error) showErr('authErr', error.message); else { $('dAuth').close(); toast('E-mail envoyé. Ouvre le lien pour choisir un nouveau mot de passe.'); }
     };
     const showErr = (id, m) => { const e = $(id); e.textContent = m; e.hidden = false; };
-    const frErr = m => /failed to fetch|networkerror|load failed/i.test(m) ? "Impossible de joindre le serveur. Vérifie ta connexion internet, désactive ton bloqueur de publicités, puis réessaie." : /Invalid login/i.test(m) ? 'E-mail ou mot de passe incorrect.' : /already registered/i.test(m) ? 'Cette adresse a déjà un compte. Connecte-toi.' : /Email not confirmed/i.test(m) ? "Confirme d'abord ton adresse avec le lien reçu par e-mail." : /at least/i.test(m) ? 'Le mot de passe doit avoir au moins 8 caractères.' : m;
+    const frErr = m => /rate limit|too many requests|over_email_send_rate_limit/i.test(m) ? "Trop d'e-mails de confirmation ont été envoyés. Attends environ une heure avant de réessayer, ou contacte-nous pour ouvrir ton compte." : /failed to fetch|networkerror|load failed/i.test(m) ? "Impossible de joindre le serveur. Vérifie ta connexion internet, désactive ton bloqueur de publicités, puis réessaie." : /Invalid login/i.test(m) ? 'E-mail ou mot de passe incorrect.' : /already registered/i.test(m) ? 'Cette adresse a déjà un compte. Connecte-toi.' : /Email not confirmed/i.test(m) ? "Confirme d'abord ton adresse avec le lien reçu par e-mail." : /at least/i.test(m) ? 'Le mot de passe doit avoir au moins 8 caractères.' : m;
     $('fAuth').onsubmit = async e => {
       e.preventDefault();
       if (!sb) { showErr('authErr', "Le site n'est pas encore configuré (public/js/config.js)."); return; }
