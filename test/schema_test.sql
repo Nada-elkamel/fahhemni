@@ -30,8 +30,8 @@ select pg_temp.expect_error($$insert into public.payments (user_id, plan, amount
 insert into public.payments (user_id, plan, amount_millimes, receipt_path) values ('00000000-0000-0000-0000-00000000000a','monthly',30000,'00000000-0000-0000-0000-00000000000a/r.png');
 select pg_temp.expect_eq((select email from public.payments), 'eleve@test.tn', 'e-mail copié depuis le compte');
 select pg_temp.expect_error($$insert into public.payments (user_id, plan, amount_millimes, receipt_path) values ('00000000-0000-0000-0000-00000000000a','monthly',30000,'00000000-0000-0000-0000-00000000000a/r2.png')$$, 'deux reçus en attente');
-update public.payments set status = 'paid';
-select pg_temp.expect_eq((select status from public.payments), 'pending', 'l''élève ne peut pas modifier son paiement');
+select pg_temp.expect_error($$update public.payments set status = 'paid'$$, 'l''élève ne peut pas modifier son paiement');
+select pg_temp.expect_eq((select status from public.payments), 'pending', 'le paiement reste en attente');
 select pg_temp.expect_error($$select public.approve_payment((select id from public.payments))$$, 'un élève ne peut pas valider');
 select pg_temp.expect_error($$insert into public.subscriptions values ('00000000-0000-0000-0000-00000000000a','annual', now() + interval '1 year', true)$$, 'un élève ne peut pas s''abonner lui-même');
 -- stockage

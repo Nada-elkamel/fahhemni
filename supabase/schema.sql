@@ -78,6 +78,14 @@ drop trigger if exists payments_fill_email on public.payments;
 create trigger payments_fill_email before insert on public.payments
   for each row execute function public.payments_fill_email();
 
+-- Droits d'accès à l'API : sans ces lignes, Supabase répond « permission denied for table ».
+-- Les règles RLS ci-dessous limitent ensuite ce que chaque élève peut vraiment lire ou écrire.
+grant usage on schema public to anon, authenticated, service_role;
+grant select on public.subscriptions to authenticated;
+grant select, insert on public.payments to authenticated;
+grant select on public.lessons to authenticated;
+grant all on public.subscriptions, public.payments, public.lessons, public.admins to service_role;
+
 -- 3. Sécurité par ligne (RLS) ---------------------------------------------
 alter table public.subscriptions enable row level security;
 alter table public.payments      enable row level security;
