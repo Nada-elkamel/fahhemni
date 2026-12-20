@@ -44,16 +44,17 @@ async function render(){
   rd.querySelectorAll('[role=tab]').forEach(b=>b.onclick=()=>{st.tab=b.dataset.t;render()});
   if(st.tab==='sim')mountSim(l);
 }
-document.addEventListener('fh:plan',()=>{cache={};render()});
-FH.ready.then(()=>{
-  const mc=FH.myClass();
+document.addEventListener('fh:plan',()=>{cache={};applyClass();render()});
+function applyClass(){
+  const mc=FH.myClass(),box=document.getElementById('myclass'),filters=document.querySelector('.filters');
+  box.hidden=!mc;filters.hidden=!!mc;
   if(mc){
+    box.innerHTML='Ta classe : <b>'+FH.classLabel(mc[0],mc[1])+'</b>';
     st.level=mc[0];st.section=mc[1];
-    document.querySelector('.filters').innerHTML='<p class="myclass">Ta classe : <b>'+FH.classLabel(mc[0],mc[1])+'</b></p>';
     if(!(TOC[mc.join('|')]||[]).some(e=>e.id===st.id))pickDefault();
   }
-  render();
-});
+}
+FH.ready.then(()=>{applyClass();render()});
 
 function mountSim(l){
   const S=SIMS[l.id],root=document.getElementById('sim');let fr=[],k=0,timer=null,speed=1;

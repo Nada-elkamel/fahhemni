@@ -19,9 +19,12 @@ insert into auth.users (id, email) values
 insert into public.admins values ('00000000-0000-0000-0000-0000000000ad');
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000c1', 'nouveau@test.tn', '{"first_name":"Sami","last_name":"Ben Ali","phone":"22123456","level":"3","section":"info"}'),
-  ('00000000-0000-0000-0000-0000000000c2', 'bizarre@test.tn', '{"first_name":"X","level":"9","section":"hack"}');
+  ('00000000-0000-0000-0000-0000000000c2', 'bizarre@test.tn', '{"first_name":"X","level":"9","section":"hack"}'),
+  ('00000000-0000-0000-0000-0000000000c3', 'impossible@test.tn', '{"first_name":"Y","level":"2","section":"eco"}');
 select pg_temp.expect_eq((select first_name || ' ' || last_name || ' ' || phone || ' ' || level || ' ' || section from public.profiles where user_id = '00000000-0000-0000-0000-0000000000c1'), 'Sami Ben Ali 22123456 3 info', 'fiche créée à l''inscription');
 select pg_temp.expect_eq((select coalesce(level, 'null') || coalesce(section, 'null') from public.profiles where user_id = '00000000-0000-0000-0000-0000000000c2'), 'nullnull', 'classe invalide ignorée, l''inscription n''échoue pas');
+select pg_temp.expect_eq((select coalesce(level, 'null') || coalesce(section, 'null') from public.profiles where user_id = '00000000-0000-0000-0000-0000000000c3'), 'nullnull', 'classe qui n''existe pas (2ème année économie) ignorée');
+select pg_temp.expect_error($$update public.profiles set level = '2', section = 'eco' where user_id = '00000000-0000-0000-0000-0000000000c1'$$, 'la base refuse une classe impossible');
 insert into public.lessons (id, content, classes) values ('l1', '{"x":1}', '{"3|info"}'), ('l2', '{"x":2}', '{"4|eco"}');
 grant execute on function pg_temp.expect_error(text,text), pg_temp.expect_eq(text,text,text) to public;
 
@@ -52,7 +55,7 @@ select pg_temp.expect_eq((select count(*)::text from public.profiles), '1', 'l''
 select pg_temp.expect_error($$update public.profiles set level = '4'$$, 'l''élève ne modifie pas sa fiche');
 reset role;
 set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000ad';
-select pg_temp.expect_eq((select count(*)::text from public.profiles), '5', 'l''admin voit toutes les fiches');
+select pg_temp.expect_eq((select count(*)::text from public.profiles), '6', 'l''admin voit toutes les fiches');
 reset role;
 
 -- ===== élève B =====

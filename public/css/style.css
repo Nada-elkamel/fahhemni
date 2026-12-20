@@ -310,3 +310,31 @@ dialog input[type=tel]{font:inherit;width:100%;padding:.6em .8em;border:2px soli
 .adm table{min-width:980px}
 .adm select{font:inherit;padding:.3em .4em;border:2px solid var(--ink);border-radius:4px;background:#fff;max-width:230px}
 .who{font-size:.9rem;color:var(--muted)}
+
+/* mobile : ces règles viennent après les réglages de bureau pour les remplacer */
+@media(max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr);gap:20px}
+  .side{position:static;max-height:none;overflow:visible}
+  .tabs button{padding:.5em .7em;font-size:.95rem}
+  .rh h1{overflow-wrap:anywhere}
+}
+.bank dl{grid-template-columns:auto minmax(0,1fr)}
+.bank dd{overflow-wrap:anywhere}
+.bank .rib{font-size:.92rem;overflow-wrap:anywhere;letter-spacing:.02em}
+.filebtn{display:inline-block;font-weight:600;border:2px solid var(--ink);color:var(--ink);background:#fff;border-radius:6px;padding:.5em 1em;cursor:pointer}
+.filebtn:hover{background:#EEF0FF}
+.filezone:focus-within .filebtn{outline:3px solid var(--ink);outline-offset:3px}
+.fname{margin-left:10px;color:var(--muted);font-size:.95rem;overflow-wrap:anywhere}
+.filezone{border:2px dashed var(--ink);border-radius:4px;padding:12px;background:#fff}
+.row-b>*{min-width:0}
+.print-col{min-width:0}
+.print-col pre{max-width:100%;overflow-x:auto}
+@media(max-width:900px){
+  .row-b{grid-template-columns:minmax(0,1fr)}
+  .sheet.tilt{transform:none}
+}
+.tocjump{display:none}
+@media(max-width:900px){
+  .tocjump{display:block;order:-2;font-weight:600;padding:8px 0}
+  .reader{order:-1}
+}

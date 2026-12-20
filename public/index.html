@@ -89,7 +89,16 @@ function renderYears(){
  el.querySelectorAll('.pill').forEach(b=>b.onclick=()=>{sel[b.dataset.l]=b.dataset.s;renderYears()});
 }
 renderYears();
-FH.ready.then(()=>{mine=FH.myClass();if(mine){sel[mine[0]]=mine[1];document.querySelector('#programmes .sec-head h2').textContent='Ton programme : '+FH.classLabel(mine[0],mine[1]);document.querySelector('#programmes .sec-head p').textContent='Voici les chapitres de ta classe. Les cours, les exercices, les fiches de révision et les simulateurs s\'ouvrent avec un abonnement.';document.getElementById('years').classList.add('one')}renderYears()});
+const heading=document.querySelector('#programmes .sec-head h2'),lead=document.querySelector('#programmes .sec-head p'),h0=heading.textContent,l0=lead.textContent;
+function applyMine(){
+  mine=FH.myClass();
+  if(mine){sel[mine[0]]=mine[1];heading.textContent='Ton programme : '+FH.classLabel(mine[0],mine[1]);lead.textContent="Voici les chapitres de ta classe. Les cours, les exercices, les fiches de révision et les simulateurs s'ouvrent avec un abonnement."}
+  else{heading.textContent=h0;lead.textContent=l0}
+  document.getElementById('years').classList.toggle('one',!!mine);
+  renderYears();
+}
+FH.ready.then(applyMine);
+document.addEventListener('fh:plan',applyMine);
 const ring=document.querySelector('.ring');
 new IntersectionObserver((e,o)=>e.forEach(x=>{if(x.isIntersecting){ring.classList.add('on');o.disconnect()}}),{threshold:.6}).observe(ring);
 </script></body></html>

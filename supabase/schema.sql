@@ -104,6 +104,15 @@ grant all on public.subscriptions, public.payments, public.lessons, public.admin
 
 alter table public.profiles add column if not exists email text;
 
+-- Classes qui existent vraiment (niveau|section). Toute autre combinaison est refusée.
+create or replace function public.valid_class(p_level text, p_section text)
+returns boolean language sql immutable as $$
+  select coalesce((p_level || '|' || p_section) in ('2|sci', '2|info', '3|sci', '3|info', '4|sci', '4|info', '4|eco'), false);
+$$;
+alter table public.profiles drop constraint if exists profiles_class_valid;
+alter table public.profiles add constraint profiles_class_valid
+  check ((level is null and section is null) or public.valid_class(level, section)) not valid;
+
 -- La fiche est créée automatiquement à l'inscription, à partir des champs du formulaire.
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
@@ -117,8 +126,8 @@ begin
     left(m->>'first_name', 60),
     left(m->>'last_name', 60),
     left(m->>'phone', 20),
-    case when m->>'level' in ('2', '3', '4') then m->>'level' end,
-    case when m->>'section' in ('sci', 'info', 'eco') then m->>'section' end
+    case when public.valid_class(m->>'level', m->>'section') then m->>'level' end,
+    case when public.valid_class(m->>'level', m->>'section') then m->>'section' end
   )
   on conflict (user_id) do nothing;
   return new;
@@ -268,7 +277,7 @@ declare cur public.profiles%rowtype;
 begin
   if auth.uid() is null then raise exception 'connexion requise'; end if;
   if coalesce(trim(p_first), '') = '' or coalesce(trim(p_last), '') = '' or p_phone !~ '^[2-579][0-9]{7}$'
-     or p_level not in ('2', '3', '4') or p_section not in ('sci', 'info', 'eco') then
+     or not public.valid_class(p_level, p_section) then
     raise exception 'informations invalides';
   end if;
   select * into cur from public.profiles where user_id = auth.uid() for update;
@@ -291,7 +300,7 @@ create or replace function public.admin_set_class(p_user uuid, p_level text, p_s
 returns void language plpgsql security definer set search_path = public as $$
 begin
   if not public.is_admin() then raise exception 'accès refusé'; end if;
-  if p_level not in ('2', '3', '4') or p_section not in ('sci', 'info', 'eco') then raise exception 'classe invalide'; end if;
+  if not public.valid_class(p_level, p_section) then raise exception 'classe invalide'; end if;
   update public.profiles set level = p_level, section = p_section where user_id = p_user;
 end;
 $$;

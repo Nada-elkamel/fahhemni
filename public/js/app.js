@@ -73,7 +73,7 @@ const FH = (() => {
 <label class="radio"><input type="radio" name="pl" value="annual" checked> <span><b>Annuel : 100 DT</b><br><small>8,33 DT par mois, 260 DT d'économie</small></span></label>
 <label class="radio"><input type="radio" name="pl" value="monthly"> <span><b>Mensuel : 30 DT</b><br><small>30 jours d'accès</small></span></label>
 <div class="bank" id="bankBox"></div>
-<label for="rcpt">Reçu du virement : photo, capture d'écran ou PDF (5 Mo maximum)</label><input type="file" id="rcpt" accept="image/jpeg,image/png,image/webp,application/pdf" required>
+<label for="rcpt">Reçu du virement : photo, capture d'écran ou PDF (5 Mo maximum)</label><div class="filezone"><input type="file" id="rcpt" class="sr" accept="image/jpeg,image/png,image/webp,application/pdf"><label class="filebtn" for="rcpt">Choisir le reçu</label><span class="fname" id="fname">Aucun fichier choisi</span></div>
 <p class="terms">Il n'y a aucun prélèvement automatique : tu fais un virement pour 30 jours (mensuel) ou 365 jours (annuel), et tu en refais un seulement si tu veux continuer. Ton accès s'ouvre dès que nous avons vérifié ton reçu.</p>
 <p class="err" id="payErr" role="alert" hidden></p>
 <div class="row"><button type="button" class="btn ghost small" data-close>Annuler</button><button class="btn small" id="payBtn">Envoyer le reçu</button></div></form></dialog>
@@ -143,6 +143,7 @@ const FH = (() => {
       $('dProf').close(); await refresh(); toast('Profil enregistré. Tu vois maintenant les cours de ta classe.');
     };
     document.querySelectorAll('input[name=pl]').forEach(r => (r.onchange = paintBank));
+    $('rcpt').onchange = () => { $('fname').textContent = $('rcpt').files[0] ? $('rcpt').files[0].name : 'Aucun fichier choisi'; };
     $('fPay').onsubmit = async e => {
       e.preventDefault();
       const plan = document.querySelector('input[name=pl]:checked').value, f = $('rcpt').files[0];
@@ -164,7 +165,7 @@ const FH = (() => {
       }
       $('payBtn').disabled = false; $('payBtn').textContent = 'Envoyer le reçu';
       if (err) return showErr('payErr', err);
-      $('dPay').close(); $('fPay').reset();
+      $('dPay').close(); $('fPay').reset(); $('fname').textContent = 'Aucun fichier choisi';
       toast("Reçu envoyé. Ton accès s'ouvrira dès que nous l'aurons vérifié.");
     };
 
@@ -234,10 +235,12 @@ const FH = (() => {
     const list = TOC[filter.level + '|' + filter.section] || [];
     const groups = [['Au programme de la classe', list.filter(e => !e.rev)], ["Révision : cours vus les années d'avant", list.filter(e => e.rev)]].filter(g => g[1].length);
     const row = (i, label, t, k) => `<li><button class="item" data-id="${i.id}" data-tab="${t}" data-ex="${k}" ${current === i.id && k === 0 && ((t === 'cours' && (!tab || tab === 'cours')) || (t === 'ex' && tab === 'ex')) ? 'aria-current="true"' : ''}><span class="t">${label}</span></button></li>`;
-    el.innerHTML = groups.map(g => `<h3 class="subject">${g[0]}</h3>` + g[1].map(e => {
-      const i = byId(e.id);
-      return `<div class="chap">${i.chapter}</div><ul>` + row(i, 'Cours : ' + i.title, 'cours', 0) + i.exLevels.map((x, k) => row(i, 'Série ' + (k + 1) + ' [' + x + ']', 'ex', k)).join('') + '</ul>';
-    }).join('')).join('') || '<p>Aucune leçon pour ce choix.</p>';
+    el.innerHTML = groups.map(g => {
+      const byChap = new Map();
+      g[1].forEach(e => { const i = byId(e.id); if (!byChap.has(i.chapter)) byChap.set(i.chapter, []); byChap.get(i.chapter).push(i); });
+      return `<h3 class="subject">${g[0]}</h3>` + [...byChap].map(([chap, items]) => `<div class="chap">${chap}</div><ul>` +
+        items.map(i => row(i, 'Cours : ' + i.title, 'cours', 0) + i.exLevels.map((x, k) => row(i, (items.length > 1 ? i.title + ' : ' : '') + 'Série ' + (k + 1) + ' [' + x + ']', 'ex', k)).join('')).join('') + '</ul>').join('');
+    }).join('') || '<p>Aucune leçon pour ce choix.</p>';
     el.querySelectorAll('button.item').forEach(b => (b.onclick = () => pick(b.dataset.id, b.dataset.tab, +b.dataset.ex)));
   }
 
