@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/build-catalog.cjs"
+    "build": "node scripts/build-catalog.cjs",
+    "test": "node test/notify-admin.test.mjs"
   }
 }

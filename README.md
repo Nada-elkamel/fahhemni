@@ -43,6 +43,19 @@ Ouvre `public/js/config.js` et remplace `holder`, `rib` et `bank` par les tiens.
 ### 4. Tester
 Crée un compte élève, envoie un faux reçu, valide-le depuis `/admin.html` avec ton compte administrateur, puis vérifie que le cours s'ouvre chez l'élève et que « Résilier » fonctionne sur un mensuel.
 
+
+## Prévenir l'administrateur par e-mail à chaque reçu
+
+Une petite fonction Supabase (`supabase/functions/notify-admin/index.ts`) envoie un e-mail à l'administrateur dès qu'un élève dépose un reçu, avec son nom, son téléphone, sa classe, l'offre et un lien vers `/admin.html`. Mise en place pas à pas : voir la réponse de l'assistant, ou les étapes suivantes.
+
+1. Supabase > Edge Functions > Deploy a new function > Via Editor : nom `notify-admin`, colle le contenu du fichier, Deploy.
+2. Edge Functions > Secrets : `ADMIN_EMAIL` (l'adresse qui reçoit), `SMTP_USER` (le Gmail d'envoi), `SMTP_PASS` (son mot de passe d'application), `WEBHOOK_SECRET` (une longue phrase secrète au choix), `SITE_URL` (facultatif).
+3. Database > Webhooks > Create a new hook : table `payments`, événement `Insert`, type « Supabase Edge Functions », fonction `notify-admin`, méthode POST, et un en-tête HTTP `x-webhook-secret` avec la même valeur que `WEBHOOK_SECRET`.
+
+## E-mails envoyés aux élèves
+
+Les modèles en français sont dans `supabase/email-templates/` (voir le README de ce dossier) : confirmation de compte, nouveau mot de passe, changement d'adresse.
+
 ## Ce qu'il faut savoir
 
 - **Pas de prélèvement automatique.** Le mensuel donne 30 jours d'accès. L'élève refait un virement pour continuer, et « Résilier » arrête les rappels de renouvellement.
