@@ -244,6 +244,24 @@ const FH = (() => {
     el.querySelectorAll('button.item').forEach(b => (b.onclick = () => pick(b.dataset.id, b.dataset.tab, +b.dataset.ex)));
   }
 
+  // Activation automatique : tant qu'un élève connecté n'est pas abonné, on vérifie régulièrement
+  // (et dès qu'il revient sur l'onglet) si l'admin a validé son reçu. Pas besoin de Ctrl+F5.
+  let checking = false;
+  async function watchActivation() {
+    if (checking || !sb || !session || admin || isActive() || document.hidden) return;
+    checking = true;
+    try {
+      const r = await sb.from('subscriptions').select('plan,active_until,renew_reminder').maybeSingle();
+      if (r.data && new Date(r.data.active_until) > new Date()) {
+        await refresh();
+        toast('Ton abonnement est activé ! Tous les cours de ta classe sont ouverts.', 8000);
+      }
+    } catch (e) { /* réseau coupé : on réessaiera */ } finally { checking = false; }
+  }
+  setInterval(watchActivation, 10000);
+  document.addEventListener('visibilitychange', watchActivation);
+  window.addEventListener('focus', watchActivation);
+
   const ready = refresh();
   return { mount, user, subscription: () => sub, fmtDate: fmt, profile: () => profile, myClass, isAdmin: () => admin, classLabel, openAuth, checkout, renderToc, toast, isActive, ready, sb, configured: () => configured };
 })();
