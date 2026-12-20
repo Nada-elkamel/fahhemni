@@ -10,8 +10,12 @@ const classLabel = (p) => (p && LEVELS[p.level] ? LEVELS[p.level] + " · " + (SE
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("méthode non autorisée", { status: 405 });
-  const secret = Deno.env.get("WEBHOOK_SECRET");
-  if (!secret || req.headers.get("x-webhook-secret") !== secret) return new Response("non autorisé", { status: 401 });
+  // Les espaces ou retours à la ligne avant et après le secret sont ignorés (erreur de copier-coller fréquente).
+  const secret = (Deno.env.get("WEBHOOK_SECRET") || "").trim();
+  const sent = (req.headers.get("x-webhook-secret") || "").trim();
+  if (!secret) return new Response("erreur : le secret WEBHOOK_SECRET n'est pas défini dans Edge Functions > Secrets", { status: 500 });
+  if (!sent) return new Response("non autorisé : l'en-tête x-webhook-secret est absent du webhook", { status: 401 });
+  if (sent !== secret) return new Response("non autorisé : la valeur de x-webhook-secret est différente de WEBHOOK_SECRET", { status: 401 });
 
   let body;
   try { body = await req.json(); } catch (e) { return new Response("corps invalide", { status: 400 }); }

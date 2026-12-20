@@ -12,13 +12,24 @@ globalThis.fetch = async (url) => {
   return new Response(JSON.stringify([{ first_name: 'Aya', last_name: 'Trabelsi', phone: '55111222', level: '4', section: 'eco' }]));
 };
 new Function('Deno', code)({ env: { get: (k) => secrets[k] }, serve: (h) => { handler = h; } });
+const H = { 'x-webhook-secret': 's3cret' };
 const call = (method, headers, body) => handler(new Request('https://fn.test/', { method, headers, body: body && JSON.stringify(body) }));
 const ev = (o = {}) => ({ type: 'INSERT', table: 'payments', record: { id: 'p1', user_id: 'u1', email: 'aya@test.tn', plan: 'annual', amount_millimes: 100000, ...o } });
-const H = { 'x-webhook-secret': 's3cret' };
 
 assert.equal((await call('GET', H)).status, 405, 'GET refusé');
-assert.equal((await call('POST', {}, ev())).status, 401, 'sans secret refusé');
-assert.equal((await call('POST', { 'x-webhook-secret': 'faux' }, ev())).status, 401, 'mauvais secret refusé');
+let rr = await call('POST', {}, ev());
+assert.equal(rr.status, 401, 'sans secret refusé'); assert.match(await rr.text(), /absent/);
+rr = await call('POST', { 'x-webhook-secret': 'faux' }, ev());
+assert.equal(rr.status, 401, 'mauvais secret refusé'); assert.match(await rr.text(), /différente/);
+assert.equal((await call('POST', { 'x-webhook-secret': '  s3cret \n' }, ev())).status, 200, 'espaces autour du secret tolérés');
+sent.length = 0;
+secrets.WEBHOOK_SECRET = ' s3cret ';
+assert.equal((await call('POST', H, ev())).status, 200, 'espaces dans le secret de la fonction tolérés');
+secrets.WEBHOOK_SECRET = '';
+rr = await call('POST', H, ev());
+assert.equal(rr.status, 500, 'secret non défini côté fonction : erreur claire'); assert.match(await rr.text(), /WEBHOOK_SECRET/);
+secrets.WEBHOOK_SECRET = 's3cret';
+sent.length = 0;
 assert.equal(sent.length, 0, 'aucun e-mail sans secret valide');
 assert.equal((await call('POST', H, { type: 'UPDATE', table: 'payments', record: {} })).status, 200);
 assert.equal((await call('POST', H, { type: 'INSERT', table: 'autre', record: {} })).status, 200);
