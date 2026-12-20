@@ -46,11 +46,11 @@ Crée un compte élève, envoie un faux reçu, valide-le depuis `/admin.html` av
 
 ## Prévenir l'administrateur par e-mail à chaque reçu
 
-Une petite fonction Supabase (`supabase/functions/notify-admin/index.ts`) envoie un e-mail à l'administrateur dès qu'un élève dépose un reçu, avec son nom, son téléphone, sa classe, l'offre et un lien vers `/admin.html`. Mise en place pas à pas : voir la réponse de l'assistant, ou les étapes suivantes.
+Une petite fonction Supabase (`supabase/functions/notify-admin/index.ts`) envoie un e-mail à l'administrateur dès qu'un élève dépose un reçu (et un e-mail à l'élève quand l'admin valide ou refuse son reçu), avec son nom, son téléphone, sa classe, l'offre et un lien vers `/admin.html`. Mise en place pas à pas : voir la réponse de l'assistant, ou les étapes suivantes.
 
 1. Supabase > Edge Functions > Deploy a new function > Via Editor : nom `notify-admin`, colle le contenu du fichier, Deploy.
 2. Edge Functions > Secrets : `ADMIN_EMAIL` (l'adresse qui reçoit), `SMTP_USER` (le Gmail d'envoi), `SMTP_PASS` (son mot de passe d'application), `WEBHOOK_SECRET` (une longue phrase secrète au choix), `SITE_URL` (facultatif).
-3. Database > Webhooks > Create a new hook : table `payments`, événement `Insert`, type « Supabase Edge Functions », fonction `notify-admin`, méthode POST, et un en-tête HTTP `x-webhook-secret` avec la même valeur que `WEBHOOK_SECRET`.
+3. Database > Webhooks > Create a new hook : table `payments`, événements `Insert` **et** `Update` (l'Update envoie l'e-mail à l'élève quand son reçu est validé ou refusé), type « Supabase Edge Functions », fonction `notify-admin`, méthode POST, et un en-tête HTTP `x-webhook-secret` avec la même valeur que `WEBHOOK_SECRET`.
 
 ## E-mails envoyés aux élèves
 

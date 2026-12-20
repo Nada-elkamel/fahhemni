@@ -53,6 +53,23 @@ globalThis.fetch = async () => new Response(JSON.stringify([{ first_name: '<scri
 sent.length = 0; await call('POST', H, ev());
 assert.ok(!sent[0].html.includes('<script>') && !sent[0].html.includes('<img'), 'HTML échappé');
 
+// e-mail à l'élève : reçu validé / refusé
+const up = (status, extra = {}) => ({ type: 'UPDATE', table: 'payments', old_record: { status: 'pending' }, record: { id: 'p1', user_id: 'u1', email: 'aya@test.tn', plan: 'monthly', status, ...extra } });
+globalThis.fetch = async () => new Response(JSON.stringify([{ first_name: 'Aya' }]));
+sent.length = 0;
+assert.equal((await call('POST', H, up('paid'))).status, 200);
+assert.equal(sent.length, 1); assert.equal(sent[0].to, 'aya@test.tn');
+assert.match(sent[0].subject, /activé/); assert.ok(sent[0].content.includes('Bonjour Aya') && sent[0].content.includes('https://site.test/app.html'));
+sent.length = 0;
+await call('POST', H, up('rejected', { admin_note: 'Montant <b>faux</b>' }));
+assert.equal(sent.length, 1); assert.match(sent[0].subject, /pas pu être validé/);
+assert.ok(sent[0].content.includes('Montant <b>faux</b>') && !sent[0].html.includes('<b>faux</b>'), 'motif échappé dans le HTML');
+sent.length = 0;
+await call('POST', H, { ...up('paid'), old_record: { status: 'paid' } });   // pas de changement de statut
+await call('POST', H, up('pending'));
+assert.equal(sent.length, 0, 'aucun e-mail sans passage de pending à paid/rejected');
+
 smtpFail = true;
+assert.equal((await call('POST', H, up('paid'))).status, 500, 'échec d\'envoi à l\'élève : erreur claire');
 assert.equal((await call('POST', H, ev())).status, 500, 'échec d\'envoi : erreur claire');
 console.log('Tous les tests de notify-admin passent');

@@ -1,5 +1,7 @@
-// Fonction Supabase (Edge Function) : envoie un e-mail à l'administrateur quand un élève dépose un reçu.
-// Elle est appelée par un « Database Webhook » sur l'insertion d'une ligne dans la table payments.
+// Fonction Supabase (Edge Function) :
+//  - INSERT sur payments : e-mail à l'administrateur (nouveau reçu à vérifier) ;
+//  - UPDATE sur payments (pending -> paid ou rejected) : e-mail à l'élève (abonnement activé ou reçu refusé).
+// Elle est appelée par un « Database Webhook » (cocher Insert ET Update) sur la table payments.
 // Secrets à définir (Edge Functions > Secrets) : ADMIN_EMAIL, SMTP_USER, SMTP_PASS, WEBHOOK_SECRET, SITE_URL (facultatif).
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 
@@ -7,6 +9,45 @@ const esc = (t) => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</
 const LEVELS = { "2": "2ème année", "3": "3ème année", "4": "Bac" };
 const SECTIONS = { sci: "Scientifiques", info: "Informatique", eco: "Économie et gestion" };
 const classLabel = (p) => (p && LEVELS[p.level] ? LEVELS[p.level] + " · " + (SECTIONS[p.section] || "") : "Non choisie");
+
+async function sendMail(to, subject, content, html) {
+  const user = Deno.env.get("SMTP_USER");
+  const client = new SMTPClient({ connection: { hostname: "smtp.gmail.com", port: 465, tls: true, auth: { username: user, password: Deno.env.get("SMTP_PASS") } } });
+  await client.send({ from: "Fahhemni <" + user + ">", to, subject, content, html });
+  await client.close();
+}
+
+// E-mail à l'élève quand l'admin a validé ou refusé son reçu.
+async function notifyStudent(rec) {
+  const site = (Deno.env.get("SITE_URL") || "https://fahhemni.elkamelnada71.workers.dev").replace(/\/$/, "");
+  const offer = rec.plan === "monthly" ? "mensuel" : "annuel";
+  let first = "";
+  try {
+    const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const headers = { apikey: key };
+    if (!String(key).startsWith("sb_")) headers.Authorization = "Bearer " + key;
+    const r = await fetch(url + "/rest/v1/profiles?user_id=eq." + encodeURIComponent(rec.user_id) + "&select=first_name", { headers });
+    const rows = await r.json();
+    first = (Array.isArray(rows) && rows[0] && rows[0].first_name) || "";
+  } catch (e) { first = ""; }
+  const hello = first ? "Bonjour " + first + "," : "Bonjour,";
+  const box = (title, body, btn) => '<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#17192B"><div style="background:#141A6B;color:#fff;padding:18px 22px;font-size:20px;font-weight:bold">' + esc(title) + "</div>" +
+    '<p style="margin:16px 0">' + esc(hello) + "</p>" + body + (btn ? '<p><a href="' + esc(site) + '/app.html" style="background:#1E2FA0;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:bold;display:inline-block">' + esc(btn) + "</a></p>" : "") +
+    '<p style="color:#4B5070;font-size:13px">Fahhemni · فهّمني</p></div>';
+  let subject, text, html;
+  if (rec.status === "paid") {
+    subject = "Ton abonnement Fahhemni est activé";
+    text = hello + "\n\nNous avons bien reçu ton virement : ton abonnement " + offer + " est activé. Tous les cours de ta classe sont ouverts.\n\nAccéder aux cours : " + site + "/app.html\n";
+    html = box("Abonnement activé", "<p>Nous avons bien reçu ton virement : ton abonnement <b>" + esc(offer) + "</b> est activé. Tous les cours, exercices corrigés et fiches de ta classe sont ouverts.</p>", "Accéder aux cours");
+  } else {
+    const why = rec.admin_note ? String(rec.admin_note) : "";
+    subject = "Ton reçu n'a pas pu être validé";
+    text = hello + "\n\nNous n'avons pas pu valider ton reçu de paiement." + (why ? "\nMotif : " + why : "") + "\n\nEnvoie un nouveau reçu depuis ton compte : " + site + "\n";
+    html = box("Reçu non validé", "<p>Nous n'avons pas pu valider ton reçu de paiement." + (why ? "<br><b>Motif :</b> " + esc(why) : "") + "</p><p>Tu peux envoyer un nouveau reçu (capture lisible du virement) depuis ton compte.</p>", "Retourner sur le site");
+  }
+  try { await sendMail(rec.email, subject, text, html); } catch (e) { return new Response("envoi impossible", { status: 500 }); }
+  return new Response("ok", { status: 200 });
+}
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("méthode non autorisée", { status: 405 });
@@ -20,7 +61,13 @@ Deno.serve(async (req) => {
   let body;
   try { body = await req.json(); } catch (e) { return new Response("corps invalide", { status: 400 }); }
   const rec = body && body.record;
-  if (!body || body.type !== "INSERT" || body.table !== "payments" || !rec) return new Response("ignoré", { status: 200 });
+  if (!body || body.table !== "payments" || !rec) return new Response("ignoré", { status: 200 });
+  const old = body.old_record || {};
+  if (body.type === "UPDATE") {
+    if (old.status === "pending" && (rec.status === "paid" || rec.status === "rejected") && rec.email) return await notifyStudent(rec);
+    return new Response("ignoré", { status: 200 });
+  }
+  if (body.type !== "INSERT") return new Response("ignoré", { status: 200 });
 
   // Coordonnées de l'élève (si la lecture échoue, l'e-mail part quand même avec les données du paiement)
   let prof = {};
@@ -48,10 +95,7 @@ Deno.serve(async (req) => {
     '<p style="color:#4B5070;font-size:13px">Compare le virement à ton relevé bancaire avant de valider.</p></div>';
 
   try {
-    const user = Deno.env.get("SMTP_USER");
-    const client = new SMTPClient({ connection: { hostname: "smtp.gmail.com", port: 465, tls: true, auth: { username: user, password: Deno.env.get("SMTP_PASS") } } });
-    await client.send({ from: "Fahhemni <" + user + ">", to: Deno.env.get("ADMIN_EMAIL"), subject: "Nouveau reçu : " + name + " (" + offer + ", " + amount + " DT)", content: text, html });
-    await client.close();
+    await sendMail(Deno.env.get("ADMIN_EMAIL"), "Nouveau reçu : " + name + " (" + offer + ", " + amount + " DT)", text, html);
   } catch (e) {
     return new Response("envoi impossible", { status: 500 });
   }
