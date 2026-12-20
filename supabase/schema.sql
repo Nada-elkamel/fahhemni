@@ -49,6 +49,17 @@ create table if not exists public.admins (
   user_id uuid primary key references auth.users(id) on delete cascade
 );
 
+-- Fiche de l'élève, remplie à l'inscription (nom, prénom, téléphone, classe)
+create table if not exists public.profiles (
+  user_id    uuid primary key references auth.users(id) on delete cascade,
+  first_name text,
+  last_name  text,
+  phone      text,
+  level      text check (level in ('2', '3', '4')),
+  section    text check (section in ('sci', 'info', 'eco')),
+  created_at timestamptz not null default now()
+);
+
 -- 2. Fonctions utilitaires ---------------------------------------------------
 create or replace function public.is_admin()
 returns boolean language sql stable security definer set search_path = public as $$
@@ -85,17 +96,49 @@ grant usage on schema public to anon, authenticated, service_role;
 grant select on public.subscriptions to authenticated;
 grant select, insert on public.payments to authenticated;
 grant select on public.lessons to authenticated;
-grant all on public.subscriptions, public.payments, public.lessons, public.admins to service_role;
+grant select on public.profiles to authenticated;
+grant all on public.subscriptions, public.payments, public.lessons, public.admins, public.profiles to service_role;
+
+-- La fiche est créée automatiquement à l'inscription, à partir des champs du formulaire.
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  m jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
+begin
+  insert into public.profiles (user_id, first_name, last_name, phone, level, section)
+  values (
+    new.id,
+    left(m->>'first_name', 60),
+    left(m->>'last_name', 60),
+    left(m->>'phone', 20),
+    case when m->>'level' in ('2', '3', '4') then m->>'level' end,
+    case when m->>'section' in ('sci', 'info', 'eco') then m->>'section' end
+  )
+  on conflict (user_id) do nothing;
+  return new;
+end;
+$$;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Comptes créés avant l'ajout des fiches : une fiche vide pour chacun
+insert into public.profiles (user_id) select id from auth.users on conflict (user_id) do nothing;
 
 -- 3. Sécurité par ligne (RLS) ---------------------------------------------
 alter table public.subscriptions enable row level security;
 alter table public.payments      enable row level security;
 alter table public.lessons       enable row level security;
 alter table public.admins        enable row level security;
+alter table public.profiles      enable row level security;
 
 drop policy if exists subs_select_own on public.subscriptions;
 create policy subs_select_own on public.subscriptions
   for select to authenticated using (user_id = auth.uid());
+
+drop policy if exists profiles_select on public.profiles;
+create policy profiles_select on public.profiles
+  for select to authenticated using (user_id = auth.uid() or public.is_admin());
 
 drop policy if exists payments_select_own on public.payments;
 create policy payments_select_own on public.payments

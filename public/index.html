@@ -28,11 +28,9 @@
 </section>
 
 <section class="block" id="programmes">
- <div class="sec-head"><h2>Choisis ta classe : voici ton programme</h2><p>Chaque chapitre contient un cours expliqué en darija, deux séries d'exercices corrigées, une fiche de révision et, selon le chapitre, un simulateur pas à pas.</p></div>
- <div class="chips" role="group" aria-label="Niveau" id="lv"></div>
- <div class="chips" role="group" aria-label="Section" id="sc"></div>
- <div class="toc" id="toc"></div>
- <div class="gate"><p><b>Pour accéder aux fiches de révision, aux cours et aux vidéos, abonne-toi.</b></p><a class="btn" href="#tarifs">Je m'abonne</a></div>
+ <div class="sec-head"><h2>Le programme de chaque année</h2><p>Choisis ta classe et ta section : tu vois les chapitres, le temps de cours et les séries corrigées. Les cours, les exercices, les fiches de révision et les simulateurs s'ouvrent avec un abonnement.</p></div>
+ <div class="years" id="years"></div>
+ <div class="gate"><p><b>Pour accéder aux fiches de révision, aux cours et aux simulateurs, abonne-toi.</b></p><a class="btn" href="#tarifs">Je m'abonne</a></div>
 </section>
 
 <section class="block" id="tarifs">
@@ -73,18 +71,23 @@
 <script>
 FH.mount();
 document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>FH.checkout(b.dataset.plan));
-let f={level:'3',section:'info'};
-const lv=document.getElementById('lv'),sc=document.getElementById('sc'),toc=document.getElementById('toc');
-function paint(){
- lv.innerHTML=LEVELS.map(l=>'<button class="chip" aria-pressed="'+(l.id===f.level)+'" data-l="'+l.id+'">'+l.label+'</button>').join('');
- const secs=SECTIONS.filter(s=>s.levels.includes(f.level));
- if(!secs.some(s=>s.id===f.section))f.section=secs[0].id;
- sc.innerHTML=secs.map(s=>'<button class="chip" aria-pressed="'+(s.id===f.section)+'" data-s="'+s.id+'">'+s.label+'</button>').join('');
- lv.querySelectorAll('button').forEach(b=>b.onclick=()=>{f.level=b.dataset.l;paint()});
- sc.querySelectorAll('button').forEach(b=>b.onclick=()=>{f.section=b.dataset.s;paint()});
- FH.renderToc(toc,f,null,id=>location.href='app.html?lesson='+id);
+const sel={'2':'info','3':'info','4':'info'};
+function renderYears(){
+ const el=document.getElementById('years');
+ el.innerHTML=LEVELS.map(l=>{
+  const secs=SECTIONS.filter(s=>s.levels.includes(l.id)),sec=sel[l.id],list=TOC[l.id+'|'+sec]||[];
+  const grp=arr=>{const m=new Map();arr.forEach(e=>{const c=byId(e.id),g=m.get(c.chapter)||{id:c.id,chapter:c.chapter,min:0,series:0};g.min+=c.min;g.series+=c.exLevels.length;m.set(c.chapter,g)});return [...m.values()]};
+  const news=grp(list.filter(e=>!e.rev)),revs=grp(list.filter(e=>e.rev));
+  const hours=Math.round(news.reduce((a,g)=>a+g.min,0)/6)/10,series=news.reduce((a,g)=>a+g.series,0);
+  const li=c=>'<li><a href="app.html?lesson='+c.id+'"><span class="bx" aria-hidden="true"></span><span class="nm">'+c.chapter+'</span><span class="mn">'+c.min+' min</span></a></li>';
+  return '<article class="yrcard"><header class="cover"><h3>'+l.label+'</h3><div class="secs" role="group" aria-label="Section de '+l.label+'">'+secs.map(s=>'<button class="pill" aria-pressed="'+(s.id===sec)+'" data-l="'+l.id+'" data-s="'+s.id+'">'+s.label+'</button>').join('')+'</div></header>'
+   +'<div class="sheet-body"><p class="sum"><b>'+news.length+'</b> chapitres · <b>'+hours+' h</b> de cours · <b>'+series+'</b> séries corrigées</p><ul class="chs">'+news.map(li).join('')+'</ul>'
+   +(revs.length?'<details><summary>Révision des années précédentes ('+revs.length+' chapitres)</summary><ul class="chs">'+revs.map(li).join('')+'</ul></details>':'')+'</div></article>';
+ }).join('');
+ el.querySelectorAll('.pill').forEach(b=>b.onclick=()=>{sel[b.dataset.l]=b.dataset.s;renderYears()});
 }
-paint();
+renderYears();
+FH.ready.then(()=>{const p=FH.profile();if(p&&p.level&&p.section&&sel[p.level]!==undefined){sel[p.level]=p.section;renderYears()}});
 const ring=document.querySelector('.ring');
 new IntersectionObserver((e,o)=>e.forEach(x=>{if(x.isIntersecting){ring.classList.add('on');o.disconnect()}}),{threshold:.6}).observe(ring);
 </script></body></html>

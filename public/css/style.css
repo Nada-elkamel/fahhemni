@@ -267,3 +267,32 @@ dialog input[type=file]{width:100%;font:inherit;padding:.5em;border:2px dashed v
 .adm th{background:#EEF0FF}
 .adm .acts{display:flex;gap:8px;flex-wrap:wrap}
 .adm .st{font-weight:700}.adm .st.paid{color:#1F7A4D}.adm .st.rejected{color:var(--red)}
+/* programmes par année (accueil) */
+.years{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-items:start}
+@media(max-width:1000px){.years{grid-template-columns:1fr}}
+.yrcard{border:2px solid var(--text);border-radius:4px;overflow:hidden;background:#fff;box-shadow:8px 8px 0 rgba(30,47,160,.18)}
+.cover{background:var(--ink-deep);color:#fff;padding:18px 20px 16px}
+.cover h3{font-family:var(--hand);font-size:1.6rem;color:#fff;margin-bottom:12px}
+.secs{display:flex;gap:8px;flex-wrap:wrap}
+.pill{font:inherit;font-weight:600;font-size:.9rem;border:2px solid #fff;background:transparent;color:#fff;border-radius:99px;padding:.15em .85em;cursor:pointer}
+.pill[aria-pressed=true]{background:var(--hi);color:var(--ink-deep);border-color:var(--hi)}
+.sheet-body{padding:14px 18px 18px;background-image:linear-gradient(var(--rule-2) 1px,transparent 1px);background-size:100% 32px}
+.sum{margin:0 0 10px;font-size:.95rem;color:var(--muted)}
+.chs{list-style:none;margin:0;padding:0}
+.chs a{display:flex;gap:10px;align-items:baseline;text-decoration:none;color:var(--text);padding:5px 0;line-height:1.35;font-size:.98rem}
+.chs a:hover .nm{color:var(--ink);text-decoration:underline}
+.bx{flex:none;width:12px;height:12px;border:2px solid var(--ink);border-radius:3px;transform:translateY(2px)}
+.nm{flex:1}.mn{color:var(--muted);font-size:.85rem;white-space:nowrap}
+.yrcard details{margin-top:12px}.yrcard summary{cursor:pointer;font-weight:650;color:var(--ink)}
+/* espace de cours : le sommaire laisse plus de place aux onglets */
+.app{grid-template-columns:minmax(230px,290px) minmax(0,1fr);gap:28px}
+.tabs{overflow:visible;flex-wrap:wrap;gap:2px}
+.tabs button{padding:.55em .95em}
+/* inscription */
+dialog{max-height:92vh;overflow:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+dialog select{font:inherit;width:100%;padding:.6em .8em;border:2px solid var(--text);border-radius:4px;background:#fff}
+dialog input[type=tel]{font:inherit;width:100%;padding:.6em .8em;border:2px solid var(--text);border-radius:4px}
+.side .toc{padding:18px 16px}
+.side .toc .item{padding-left:8px;font-size:.93rem}
+.side .toc .item[data-tab=ex] .meta{display:none}

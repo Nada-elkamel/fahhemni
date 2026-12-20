@@ -4,10 +4,15 @@ const FH = (() => {
   const configured = !!(window.supabase && cfg.SUPABASE_URL && !/VOTRE/.test(cfg.SUPABASE_URL) && cfg.SUPABASE_ANON_KEY && !/VOTRE/.test(cfg.SUPABASE_ANON_KEY));
   const sb = configured ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
   const PLANS = { monthly: { label: 'Mensuel', price: 30 }, annual: { label: 'Annuel', price: 100 } };
-  let session = null, sub = null;
+  let session = null, sub = null, profile = null;
   const $ = id => document.getElementById(id);
   const fmt = t => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   const user = () => (session ? session.user : null);
+  const classLabel = (level, section) => {
+    const l = LEVELS.find(x => x.id === level), c = SECTIONS.find(x => x.id === section);
+    return l ? l.label + (c ? ' · ' + c.label : '') : '';
+  };
+  const classOptions = () => LEVELS.flatMap(l => SECTIONS.filter(c => c.levels.includes(l.id)).map(c => `<option value="${l.id}|${c.id}">${classLabel(l.id, c.id)}</option>`)).join('');
   const isActive = () => !!(sub && new Date(sub.active_until) > new Date());
   const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 4200); };
 
@@ -15,8 +20,10 @@ const FH = (() => {
     if (!sb) { paintHeader(); return; }
     const { data } = await sb.auth.getSession();
     session = data.session;
-    sub = null;
+    sub = null; profile = null;
     if (session) {
+      const pr = await sb.from('profiles').select('first_name,last_name,phone,level,section').maybeSingle();
+      profile = pr.data || null;
       const r = await sb.from('subscriptions').select('plan,active_until,renew_reminder').maybeSingle();
       sub = r.data || null;
     }
@@ -41,6 +48,11 @@ const FH = (() => {
     document.body.insertAdjacentHTML('beforeend', `
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="dAuth"><form method="dialog" id="fAuth"><h2 id="authTitle">Connexion</h2>
+<div id="suFields" hidden>
+<div class="two"><div><label for="fn">Prénom</label><input id="fn" type="text" autocomplete="given-name" maxlength="60"></div><div><label for="ln">Nom</label><input id="ln" type="text" autocomplete="family-name" maxlength="60"></div></div>
+<label for="ph">Numéro de téléphone</label><input id="ph" type="tel" inputmode="numeric" autocomplete="tel" placeholder="22 123 456" maxlength="20">
+<label for="cl">Classe dans laquelle tu t'inscris</label><select id="cl"><option value="">Choisis ta classe</option>${classOptions()}</select>
+</div>
 <label for="em">Adresse e-mail</label><input id="em" type="email" required autocomplete="email" placeholder="prenom@exemple.com">
 <label for="pw">Mot de passe</label><input id="pw" type="password" required minlength="8" autocomplete="current-password" placeholder="8 caractères minimum">
 <p class="err" id="authErr" role="alert" hidden></p>
@@ -67,6 +79,8 @@ const FH = (() => {
       $('authGo').textContent = s ? 'Créer mon compte' : 'Se connecter';
       $('authSwitch').textContent = s ? 'J\'ai déjà un compte' : 'Pas encore de compte ? Créer un compte';
       $('pw').autocomplete = s ? 'new-password' : 'current-password';
+      $('suFields').hidden = !s;
+      ['fn', 'ln', 'ph', 'cl'].forEach(id => ($(id).required = s));
       $('authErr').hidden = true;
     };
     $('authSwitch').onclick = () => setMode(!signup);
@@ -83,7 +97,16 @@ const FH = (() => {
       if (!sb) { showErr('authErr', "Le site n'est pas encore configuré (public/js/config.js)."); return; }
       $('authErr').hidden = true; $('authGo').disabled = true;
       const email = $('em').value.trim(), password = $('pw').value;
-      const r = signup ? await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + '/app.html' } }) : await sb.auth.signInWithPassword({ email, password });
+      let meta = null;
+      if (signup) {
+        const first = $('fn').value.trim(), last = $('ln').value.trim(), cls = $('cl').value;
+        const phone = $('ph').value.replace(/[\s.-]/g, '').replace(/^(\+216|00216|216)/, '');
+        if (!first || !last) { $('authGo').disabled = false; return showErr('authErr', 'Écris ton prénom et ton nom.'); }
+        if (!/^[2-579]\d{7}$/.test(phone)) { $('authGo').disabled = false; return showErr('authErr', 'Écris un numéro de téléphone tunisien à 8 chiffres, par exemple 22 123 456.'); }
+        if (!cls) { $('authGo').disabled = false; return showErr('authErr', 'Choisis ta classe.'); }
+        meta = { first_name: first, last_name: last, phone, level: cls.split('|')[0], section: cls.split('|')[1] };
+      }
+      const r = signup ? await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + '/app.html', data: meta } }) : await sb.auth.signInWithPassword({ email, password });
       $('authGo').disabled = false;
       if (r.error) { showErr('authErr', frErr(r.error.message)); return; }
       $('dAuth').close();
@@ -156,7 +179,7 @@ const FH = (() => {
     $('dAuth').showModal();
   }
   async function openAccount() {
-    $('accInfo').textContent = user().email;
+    $('accInfo').textContent = [profile && profile.first_name ? (profile.first_name + ' ' + (profile.last_name || '')).trim() : null, profile && profile.level ? classLabel(profile.level, profile.section) : null, user().email].filter(Boolean).join(' · ');
     let t = "Pas d'abonnement actif.";
     if (sub) {
       const live = isActive();
@@ -195,5 +218,5 @@ const FH = (() => {
   }
 
   const ready = refresh();
-  return { mount, user, openAuth, checkout, renderToc, toast, isActive, ready, sb, configured: () => configured };
+  return { mount, user, profile: () => profile, openAuth, checkout, renderToc, toast, isActive, ready, sb, configured: () => configured };
 })();

@@ -4,9 +4,9 @@ Plateforme de cours d'informatique pour lycéens tunisiens (2ème année au Bac)
 
 ## Comment ça marche
 
-1. L'élève crée un compte, choisit son offre et voit ton RIB.
+1. L'élève crée un compte en donnant son prénom, son nom, son numéro de téléphone, sa classe (année et section) et son e-mail, puis choisit son offre et voit ton RIB.
 2. Il fait le virement, puis envoie la photo ou la capture d'écran du reçu sur le site.
-3. Tu ouvres `/admin.html`, tu vois le reçu et tu cliques sur **Valider** ou **Refuser** (avec un motif).
+3. Tu ouvres `/admin.html`, tu vois le nom, le téléphone, la classe et le reçu de l'élève, et tu cliques sur **Valider** ou **Refuser** (avec un motif).
 4. À la validation, son accès s'ouvre pour 30 ou 365 jours. Si son abonnement est encore actif, la durée s'ajoute à la fin.
 
 Aucune clé secrète et aucune fonction serveur : le site est entièrement statique, et Supabase fait le reste.
@@ -16,7 +16,7 @@ Aucune clé secrète et aucune fonction serveur : le site est entièrement stati
 | Site | Cloudflare Pages (ou GitHub Pages) | `public/` |
 | Comptes, base de données, reçus, protection du contenu | Supabase | `supabase/schema.sql`, `supabase/seed_lessons.sql` |
 
-Le contenu des cours n'est **pas** dans le site public : il est dans la table `lessons` de Supabase. Une règle de sécurité (RLS) ne le renvoie qu'aux élèves dont l'abonnement est actif. Un élève ne peut ni se déclarer payé, ni voir les reçus des autres.
+Le contenu des cours n'est **pas** dans le site public : il est dans la table `lessons` de Supabase. Une règle de sécurité (RLS) ne le renvoie qu'aux élèves dont l'abonnement est actif. Un élève ne peut ni se déclarer payé, ni voir les reçus ou les fiches des autres.
 
 ## Mise en ligne
 

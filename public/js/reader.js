@@ -45,7 +45,7 @@ async function render(){
   if(st.tab==='sim')mountSim(l);
 }
 document.addEventListener('fh:plan',()=>{cache={};render()});
-FH.ready.then(()=>render());
+FH.ready.then(()=>{const pr=FH.profile();if(!q.get('lesson')&&pr&&pr.level){st.level=pr.level;st.section=pr.section||st.section;fillSections();pickDefault()}render()});
 
 function mountSim(l){
   const S=SIMS[l.id],root=document.getElementById('sim');let fr=[],k=0,timer=null,speed=1;

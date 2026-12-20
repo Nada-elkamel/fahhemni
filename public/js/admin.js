@@ -12,16 +12,19 @@ async function load() {
   if (adm.error) { $a('msg').textContent = "Impossible de vérifier ton rôle (" + adm.error.message + "). Exécute supabase/schema.sql dans Supabase."; return; }
   if (!adm.data) { $a('msg').innerHTML = 'Accès réservé aux administrateurs. Ton compte (' + esc(FH.user().email) + ") n'est pas dans la liste : exécute dans Supabase, SQL Editor, la commande <code>insert into public.admins (user_id) select id from auth.users where email = '" + esc(FH.user().email) + "';</code>"; return; }
   $a('flt').hidden = false;
-  let q = sb.from('payments').select('id,email,plan,amount_millimes,status,receipt_path,created_at,admin_note').order('created_at', { ascending: false }).limit(100);
+  let q = sb.from('payments').select('id,user_id,email,plan,amount_millimes,status,receipt_path,created_at,admin_note').order('created_at', { ascending: false }).limit(100);
   if (filter === 'pending') q = q.eq('status', 'pending');
   const r = await q;
   if (r.error) { $a('msg').textContent = 'Erreur de chargement : ' + r.error.message; return; }
   const rows = r.data;
   $a('msg').textContent = rows.length ? '' : (filter === 'pending' ? 'Aucun reçu en attente.' : 'Aucun paiement.');
+  const pr = await sb.from('profiles').select('user_id,first_name,last_name,phone,level,section').in('user_id', [...new Set(rows.map(p => p.user_id))]);
+  const prof = Object.fromEntries((pr.data || []).map(x => [x.user_id, x]));
+  const cls = x => { const l = LEVELS.find(y => y.id === (x && x.level)), c = SECTIONS.find(y => y.id === (x && x.section)); return l ? l.label + (c ? ' · ' + c.label : '') : '—'; };
   const urls = {};
   await Promise.all(rows.map(async p => { const s = await sb.storage.from('receipts').createSignedUrl(p.receipt_path, 600); urls[p.id] = s.data ? s.data.signedUrl : null; }));
-  $a('list').innerHTML = rows.length ? `<table><thead><tr><th>Date</th><th>Élève</th><th>Offre</th><th>Montant</th><th>Reçu</th><th>Statut</th><th></th></tr></thead><tbody>${rows.map(p => `<tr>
-    <td>${dt(p.created_at)}</td><td>${esc(p.email)}</td><td>${p.plan === 'monthly' ? 'Mensuel' : 'Annuel'}</td><td>${p.amount_millimes / 1000} DT</td>
+  $a('list').innerHTML = rows.length ? `<table><thead><tr><th>Date</th><th>Élève</th><th>Classe</th><th>Offre</th><th>Montant</th><th>Reçu</th><th>Statut</th><th></th></tr></thead><tbody>${rows.map(p => `<tr>
+    <td>${dt(p.created_at)}</td><td><b>${esc(((prof[p.user_id] || {}).first_name || '') + ' ' + ((prof[p.user_id] || {}).last_name || ''))}</b><br>${esc(p.email)}<br><small>${esc((prof[p.user_id] || {}).phone || '')}</small></td><td>${esc(cls(prof[p.user_id]))}</td><td>${p.plan === 'monthly' ? 'Mensuel' : 'Annuel'}</td><td>${p.amount_millimes / 1000} DT</td>
     <td>${urls[p.id] ? `<a href="${esc(urls[p.id])}" target="_blank" rel="noopener">Voir le reçu</a>` : '—'}</td>
     <td><span class="st ${p.status}">${{ pending: 'En attente', paid: 'Validé', rejected: 'Refusé', failed: 'Échoué' }[p.status] || p.status}</span>${p.admin_note ? '<br><small>' + esc(p.admin_note) + '</small>' : ''}</td>
     <td>${p.status === 'pending' ? `<div class="acts"><button class="btn small" data-ok="${p.id}">Valider</button><button class="btn small ghost" data-no="${p.id}">Refuser</button></div>` : ''}</td></tr>`).join('')}</tbody></table>` : '';
