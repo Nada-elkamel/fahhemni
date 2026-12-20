@@ -27,7 +27,8 @@ select pg_temp.expect_error($$insert into public.payments (user_id, plan, amount
 select pg_temp.expect_error($$insert into public.payments (user_id, plan, amount_millimes, receipt_path) values ('00000000-0000-0000-0000-00000000000a','annual',100000,'00000000-0000-0000-0000-00000000000b/r.png')$$, 'reçu dans le dossier d''un autre');
 select pg_temp.expect_error($$insert into public.payments (user_id, plan, amount_millimes, receipt_path) values ('00000000-0000-0000-0000-00000000000b','annual',100000,'00000000-0000-0000-0000-00000000000b/r.png')$$, 'paiement au nom d''un autre');
 select pg_temp.expect_error($$insert into public.payments (user_id, plan, amount_millimes, receipt_path, status) values ('00000000-0000-0000-0000-00000000000a','annual',100000,'00000000-0000-0000-0000-00000000000a/r.png','paid')$$, 'se déclarer payé');
-insert into public.payments (user_id, plan, amount_millimes, receipt_path) values ('00000000-0000-0000-0000-00000000000a','monthly',30000,'00000000-0000-0000-0000-00000000000a/r.png');
+insert into public.payments (plan, amount_millimes, receipt_path) values ('monthly',30000,'00000000-0000-0000-0000-00000000000a/r.png');
+select pg_temp.expect_eq((select user_id::text from public.payments), '00000000-0000-0000-0000-00000000000a', 'user_id rempli automatiquement avec le compte connecté');
 select pg_temp.expect_eq((select email from public.payments), 'eleve@test.tn', 'e-mail copié depuis le compte');
 select pg_temp.expect_error($$insert into public.payments (user_id, plan, amount_millimes, receipt_path) values ('00000000-0000-0000-0000-00000000000a','monthly',30000,'00000000-0000-0000-0000-00000000000a/r2.png')$$, 'deux reçus en attente');
 select pg_temp.expect_error($$update public.payments set status = 'paid'$$, 'l''élève ne peut pas modifier son paiement');

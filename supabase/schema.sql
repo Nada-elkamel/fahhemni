@@ -22,6 +22,7 @@ create table if not exists public.payments (
   created_at      timestamptz not null default now(),
   paid_at         timestamptz
 );
+alter table public.payments alter column user_id set default auth.uid();
 -- Remise à niveau depuis une ancienne version (Konnect / Flouci)
 alter table public.payments add column if not exists email        text;
 alter table public.payments add column if not exists receipt_path text;

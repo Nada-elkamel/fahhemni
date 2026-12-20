@@ -111,7 +111,7 @@ const FH = (() => {
       const up = await sb.storage.from('receipts').upload(path, f, { contentType: f.type, upsert: false });
       let err = up.error ? "Le reçu n'a pas pu être envoyé. Réessaie. (détail : " + up.error.message + ')' : null;
       if (!err) {
-        const ins = await sb.from('payments').insert({ plan, amount_millimes: PLANS[plan].price * 1000, receipt_path: path, status: 'pending' });
+        const ins = await sb.from('payments').insert({ user_id: user().id, plan, amount_millimes: PLANS[plan].price * 1000, receipt_path: path, status: 'pending' });
         if (ins.error) {
           await sb.storage.from('receipts').remove([path]);
           err = /duplicate|payments_one_pending/i.test(ins.error.message) ? 'Tu as déjà un reçu en cours de vérification.' : "L'envoi a échoué. Réessaie. (détail : " + ins.error.message + ')';
