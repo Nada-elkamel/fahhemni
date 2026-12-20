@@ -19,7 +19,7 @@ async function ctxWith(db,session){const ctx=await b.newContext({viewport:{width
  await ctx.route('**/@supabase/supabase-js@2',r=>r.fulfill({contentType:'text/javascript',body:STUB}));
  await ctx.route('**/js/config.js**',r=>r.fulfill({contentType:'text/javascript',body:"window.FH_CONFIG={SUPABASE_URL:'https://abc.supabase.co',SUPABASE_ANON_KEY:'k',PAYMENT:{holder:'N',rib:'0330',bank:'B'}}"}));
  return ctx}
-const URL='http://localhost:8775/';
+const URL='http://localhost:8776/';
 // 1. pas de titre de chapitre en double
 let ctx=await ctxWith(mk(null,null),null);let p=await ctx.newPage();p.on('pageerror',e=>console.log('PAGEERR',e.message));
 await p.goto(URL+'app.html?lesson=info-operations');await p.waitForTimeout(600);

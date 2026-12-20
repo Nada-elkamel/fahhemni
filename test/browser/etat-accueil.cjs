@@ -1,0 +1,37 @@
+const {chromium}=require('playwright');
+const STUB=`window.supabase={createClient:()=>{const g=()=>JSON.parse(localStorage['sb-main']||'{}'),P=()=>JSON.parse(localStorage.db||'{}');
+const q=t=>{const o={select:()=>o,eq:()=>o,order:()=>o,limit:()=>o,maybeSingle:async()=>({data:g().user?(t==='profiles'?P().profile:t==='subscriptions'?P().sub:null):null})};return o};
+return{auth:{getSession:async()=>({data:{session:g().user?{user:{id:'u1',email:g().user},access_token:'t'}:null}}),signInWithPassword:async({email})=>{localStorage['sb-main']=JSON.stringify({user:email});return{data:{},error:null}},signOut:async()=>{localStorage['sb-main']='{}'},onAuthStateChange:()=>{}},from:q,rpc:async()=>({data:false}),storage:{from:()=>({})}}}};`;
+const ACTIVE={plan:'annual',active_until:new Date(Date.now()+3e10).toISOString(),renew_reminder:false};
+const EXPIRED={plan:'monthly',active_until:new Date(Date.now()-864e5).toISOString(),renew_reminder:true};
+(async()=>{const b=await chromium.launch();const R=[];const ok=(c,m)=>{R.push(c);console.log(c?'OK  ':'FAIL',m)};
+async function page(sub,logged){const ctx=await b.newContext({viewport:{width:1360,height:900}});
+ await ctx.addInitScript(([sub,logged])=>{if(!localStorage.db){localStorage.db=JSON.stringify({profile:{first_name:'A',last_name:'B',phone:'22123456',level:'3',section:'info'},sub});if(logged)localStorage['sb-main']=JSON.stringify({user:'e@t.tn'})}},[sub,logged]);
+ await ctx.route('**/@supabase/supabase-js@2',r=>r.fulfill({contentType:'text/javascript',body:STUB}));
+ await ctx.route('**/js/config.js**',r=>r.fulfill({contentType:'text/javascript',body:"window.FH_CONFIG={SUPABASE_URL:'https://abc.supabase.co',SUPABASE_ANON_KEY:'k'}"}));
+ const p=await ctx.newPage();p.on('pageerror',e=>console.log('PAGEERR',e.message));await p.goto('http://localhost:8776/index.html');await p.waitForTimeout(700);return [p,ctx]}
+let [p,ctx]=await page(ACTIVE,true);
+ok(!(await p.locator('.gate').isVisible()),'abonné : la barre jaune a disparu');
+ok((await p.textContent('.hero .cta .btn:not(.ghost)'))==='Accéder aux cours','abonné : bouton « Accéder aux cours »');
+ok((await p.getAttribute('.hero .cta .btn:not(.ghost)','href'))==='app.html','abonné : le bouton mène à l\'espace de cours');
+ok((await p.textContent('.hero .small-note')).includes('Abonnement actif jusqu'),'abonné : date de fin affichée');
+ok(!(await p.textContent('.hero .lead')).includes('réservés aux'),'abonné : plus de « réservés aux abonnés »');
+ok((await p.textContent('#tarifs h2'))==='Prolonger ton abonnement','abonné : section tarifs = prolonger');
+ok((await p.textContent('.hero .cta .ghost'))==='Prolonger mon abonnement','abonné : bouton secondaire = prolonger');
+// déconnexion : retour à l'état visiteur
+await p.click('#acct');await p.click('#out');await p.waitForTimeout(700);
+ok(await p.locator('.gate').isVisible(),'après déconnexion : barre jaune de retour');
+ok((await p.textContent('.hero .cta .btn:not(.ghost)'))==='Oui, je choisis ma classe','après déconnexion : bouton d\'origine');
+ok((await p.getAttribute('.hero .cta .btn:not(.ghost)','href'))==='#programmes','après déconnexion : lien d\'origine');
+ok((await p.textContent('.hero .small-note'))==='30 DT par mois ou 100 DT par an.','après déconnexion : note d\'origine');
+await ctx.close();
+[p,ctx]=await page(EXPIRED,true);
+ok(await p.locator('.gate').isVisible()&&(await p.textContent('.hero .cta .btn:not(.ghost)'))==='Oui, je choisis ma classe','abonnement terminé : comme un non-abonné');
+await ctx.close();
+[p,ctx]=await page(null,true);
+ok(await p.locator('.gate').isVisible(),'connecté sans abonnement : barre jaune visible');
+await ctx.close();
+[p,ctx]=await page(null,false);
+ok(await p.locator('.gate').isVisible()&&(await p.locator('#years article').count())===3,'visiteur : barre jaune et trois cartes');
+await p.screenshot({path:'state_visitor.png'});await ctx.close();
+console.log(R.every(Boolean)?'TOUT PASSE':'ÉCHECS');await b.close()})();

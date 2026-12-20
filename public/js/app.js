@@ -245,5 +245,5 @@ const FH = (() => {
   }
 
   const ready = refresh();
-  return { mount, user, profile: () => profile, myClass, isAdmin: () => admin, classLabel, openAuth, checkout, renderToc, toast, isActive, ready, sb, configured: () => configured };
+  return { mount, user, subscription: () => sub, fmtDate: fmt, profile: () => profile, myClass, isAdmin: () => admin, classLabel, openAuth, checkout, renderToc, toast, isActive, ready, sb, configured: () => configured };
 })();

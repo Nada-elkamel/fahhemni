@@ -97,8 +97,26 @@ function applyMine(){
   document.getElementById('years').classList.toggle('one',!!mine);
   renderYears();
 }
-FH.ready.then(applyMine);
-document.addEventListener('fh:plan',applyMine);
+const $q=s=>document.querySelector(s);
+const cta1=$q('.hero .cta .btn:not(.ghost)'),cta2=$q('.hero .cta .ghost'),hl=$q('.hero .lead'),note=$q('.hero .small-note'),gate=$q('.gate'),tarifsH=$q('#tarifs .sec-head h2'),tarifsP=$q('#tarifs .sec-head p');
+const o={c1:cta1.textContent,h1:cta1.getAttribute('href'),c2:cta2.textContent,lead:hl.textContent,note:note.textContent,tH:tarifsH.textContent,tP:tarifsP.textContent};
+function applyState(){
+  const on=FH.isActive()||FH.isAdmin();
+  gate.hidden=on;
+  if(on){
+    const s=FH.subscription();
+    cta1.textContent='Accéder aux cours';cta1.setAttribute('href','app.html');
+    cta2.textContent='Prolonger mon abonnement';
+    hl.textContent="Tes cours en darija, tes exercices corrigés, tes fiches de révision et tes simulateurs pas à pas sont ouverts. Bon travail !";
+    note.textContent=s&&!FH.isAdmin()?"Abonnement actif jusqu'au "+FH.fmtDate(s.active_until)+'.':'';
+    tarifsH.textContent='Prolonger ton abonnement';tarifsP.textContent="Fais un nouveau virement pour ajouter 30 ou 365 jours à la fin de ton abonnement actuel.";
+    $q('#programmes .sec-head p').textContent="Clique sur un chapitre pour l'ouvrir.";
+  }else{
+    cta1.textContent=o.c1;cta1.setAttribute('href',o.h1);cta2.textContent=o.c2;hl.textContent=o.lead;note.textContent=o.note;tarifsH.textContent=o.tH;tarifsP.textContent=o.tP;
+  }
+}
+FH.ready.then(()=>{applyMine();applyState()});
+document.addEventListener('fh:plan',()=>{applyMine();applyState()});
 const ring=document.querySelector('.ring');
 new IntersectionObserver((e,o)=>e.forEach(x=>{if(x.isIntersecting){ring.classList.add('on');o.disconnect()}}),{threshold:.6}).observe(ring);
 </script></body></html>
