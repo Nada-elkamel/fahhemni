@@ -4,7 +4,7 @@ const SIMS={};
 const range=(a,b)=>Array.from({length:Math.max(0,b-a+1)},(_,k)=>a+k);
 
 SIMS['info-tri-bulles']={title:'Le tri à bulles en action',inputs:[{id:'T',label:'T =',def:'5 9 8 2 1',parse:t=>nums(t)}],
-code:['Répéter','   echange ← faux','   Pour i de 1 à n-1 faire','      Si T[i] > T[i+1] alors','         aux ← T[i]','         T[i] ← T[i+1]','         T[i+1] ← aux','         echange ← vrai','      Fin Si','   Fin Pour','Jusqu\'à (echange = faux)'],
+code:['Répéter','   echange ← faux','   Pour i de 0 à n-2 faire','      Si T[i] > T[i+1] alors','         aux ← T[i]','         T[i] ← T[i+1]','         T[i+1] ← aux','         echange ← vrai','      Fin Si','   Fin Pour','Jusqu\'à (echange = faux)'],
 gen:([A])=>{const T=A.slice(),n=T.length,fr=[];let cmp=0,swp=0,p=0,ech;
  const S=(line,o)=>fr.push(Object.assign({a:T.slice(),line,stats:{'Comparaisons':cmp,'Permutations':swp}},o));
  const dn=k=>range(n-k,n-1).filter(x=>x>=0);
@@ -14,57 +14,57 @@ gen:([A])=>{const T=A.slice(),n=T.length,fr=[];let cmp=0,swp=0,p=0,ech;
   for(let i=0;i<n-1;i++){
    cmp++;const mk={hi:{[i]:'cmp',[i+1]:'cmp'},lab:{[i]:'i',[i+1]:'i+1'},done:dn(p-1)};
    const sw=T[i]>T[i+1];
-   S(3,{...mk,vars:{n,i:i+1,echange:ech?'vrai':'faux'},fr:`T[${i+1}] = ${T[i]} > T[${i+2}] = ${T[i+1]} ? ${sw?'Oui':'Non'}`,ar:sw?`${T[i]} أكبر من ${T[i+1]}: لازم نبدّلو.`:`${T[i]} ≤ ${T[i+1]}: ما نبدّلو شي.`});
+   S(3,{...mk,vars:{n,i,echange:ech?'vrai':'faux'},fr:`T[${i}] = ${T[i]} > T[${i+1}] = ${T[i+1]} ? ${sw?'Oui':'Non'}`,ar:sw?`${T[i]} أكبر من ${T[i+1]}: لازم نبدّلو.`:`${T[i]} ≤ ${T[i+1]}: ما نبدّلو شي.`});
    if(sw){const aux=T[i];
-    S(4,{...mk,vars:{n,i:i+1,aux,echange:'faux'},ar:`نحفظو ${aux} في aux باش ما نخسروهاش.`,fr:'aux ← T[i]'});
-    T[i]=T[i+1];S(5,{...mk,vars:{n,i:i+1,aux,echange:'faux'},ar:`نحطو ${T[i]} في الكاسة اللي قبل.`,fr:'T[i] ← T[i+1]'});
-    T[i+1]=aux;swp++;ech=true;S(6,{...mk,vars:{n,i:i+1,aux,echange:'faux'},ar:`ونحطو aux في الكاسة الأخرى. تبادلو بلاصتهم.`,fr:'T[i+1] ← aux'});
-    S(7,{...mk,vars:{n,i:i+1,aux,echange:'vrai'},ar:'نسجّلو أنو صار تبديل: echange = vrai.',fr:'echange ← vrai'});}
+    S(4,{...mk,vars:{n,i,aux,echange:'faux'},ar:`نحفظو ${aux} في aux باش ما نخسروهاش.`,fr:'aux ← T[i]'});
+    T[i]=T[i+1];S(5,{...mk,vars:{n,i,aux,echange:'faux'},ar:`نحطو ${T[i]} في الكاسة اللي قبل.`,fr:'T[i] ← T[i+1]'});
+    T[i+1]=aux;swp++;ech=true;S(6,{...mk,vars:{n,i,aux,echange:'faux'},ar:`ونحطو aux في الكاسة الأخرى. تبادلو بلاصتهم.`,fr:'T[i+1] ← aux'});
+    S(7,{...mk,vars:{n,i,aux,echange:'vrai'},ar:'نسجّلو أنو صار تبديل: echange = vrai.',fr:'echange ← vrai'});}
   }
   S(10,{done:dn(p),vars:{n,echange:ech?'vrai':'faux'},ar:ech?`صار تبديل، يعني نعاودو دورة. الأكبر وصل لآخر التابلو.`:'ما صارش حتى تبديل: التابلو مرتب!',fr:ech?'echange = vrai : on recommence':'echange = faux : fin'});
  }while(ech);
  S(10,{done:range(0,n-1),vars:{n,echange:'faux'},ar:'التابلو مرتب. صافي!',fr:'Tableau trié'});return fr}};
 
 SIMS['info-tri-selection']={title:'Le tri par sélection en action',inputs:[{id:'T',label:'T =',def:'4 3 1 2 5',parse:t=>nums(t)}],
-code:['Pour i de 1 à n-1 faire','   pmin ← i','   Pour j de i+1 à n faire','      Si T[j] < T[pmin] alors','         pmin ← j','      Fin Si','   Fin Pour','   Si pmin ≠ i alors','      échanger T[i] et T[pmin]','   Fin Si','Fin Pour'],
+code:['Pour i de 0 à n-2 faire','   pmin ← i','   Pour j de i+1 à n-1 faire','      Si T[j] < T[pmin] alors','         pmin ← j','      Fin Si','   Fin Pour','   Si pmin ≠ i alors','      échanger T[i] et T[pmin]','   Fin Si','Fin Pour'],
 gen:([A])=>{const T=A.slice(),n=T.length,fr=[];let cmp=0,swp=0;
  const S=(line,o)=>fr.push(Object.assign({a:T.slice(),line,stats:{'Comparaisons':cmp,'Permutations':swp}},o));
- S(0,{vars:{n},ar:'في كل دورة نلقاو أصغر قيمة ونحطوها في بلاصتها.',fr:'On cherche le minimum de T[i..n].'});
+ S(0,{vars:{n},ar:'في كل دورة نلقاو أصغر قيمة ونحطوها في بلاصتها.',fr:'On cherche le minimum de T[i..n-1].'});
  for(let i=0;i<n-1;i++){let pm=i;const dn=range(0,i-1);
-  S(1,{done:dn,hi:{[i]:'cmp'},lab:{[i]:'i,pmin'},vars:{n,i:i+1,pmin:pm+1},ar:`نفرضو أن أصغر قيمة هي T[${i+1}] = ${T[i]}.`,fr:'pmin ← i'});
+  S(1,{done:dn,hi:{[i]:'cmp'},lab:{[i]:'i,pmin'},vars:{n,i,pmin:pm},ar:`نفرضو أن أصغر قيمة هي T[${i}] = ${T[i]}.`,fr:'pmin ← i'});
   for(let j=i+1;j<n;j++){cmp++;const less=T[j]<T[pm];
-   S(3,{done:dn,hi:{[pm]:'min',[j]:'cmp'},lab:{[pm]:'pmin',[j]:'j'},vars:{n,i:i+1,j:j+1,pmin:pm+1},fr:`T[${j+1}] = ${T[j]} < T[pmin] = ${T[pm]} ? ${less?'Oui':'Non'}`,ar:less?`${T[j]} أصغر من ${T[pm]}: هذي أصغر قيمة جديدة.`:`${T[j]} موش أصغر من ${T[pm]}: ما نبدّلو pmin.`});
-   if(less){pm=j;S(4,{done:dn,hi:{[pm]:'min'},lab:{[pm]:'pmin'},vars:{n,i:i+1,j:j+1,pmin:pm+1},ar:`pmin ولّى ${pm+1}.`,fr:'pmin ← j'})}}
-  if(pm!==i){const m=T[pm];T[pm]=T[i];T[i]=m;swp++;S(8,{done:range(0,i),hi:{[i]:'cmp',[pm]:'cmp'},vars:{n,i:i+1,pmin:pm+1},ar:`نبدّلو T[${i+1}] مع T[${pm+1}]. ${T[i]} وصل لبلاصتو النهائية.`,fr:'échanger T[i] et T[pmin]'})}
-  else S(7,{done:range(0,i),vars:{n,i:i+1,pmin:pm+1},ar:`T[${i+1}] هو الأصغر أصلا، ما نبدّلو شي.`,fr:'pmin = i : rien à échanger'});}
+   S(3,{done:dn,hi:{[pm]:'min',[j]:'cmp'},lab:{[pm]:'pmin',[j]:'j'},vars:{n,i,j,pmin:pm},fr:`T[${j}] = ${T[j]} < T[pmin] = ${T[pm]} ? ${less?'Oui':'Non'}`,ar:less?`${T[j]} أصغر من ${T[pm]}: هذي أصغر قيمة جديدة.`:`${T[j]} موش أصغر من ${T[pm]}: ما نبدّلو pmin.`});
+   if(less){pm=j;S(4,{done:dn,hi:{[pm]:'min'},lab:{[pm]:'pmin'},vars:{n,i,j,pmin:pm},ar:`pmin ولّى ${pm}.`,fr:'pmin ← j'})}}
+  if(pm!==i){const m=T[pm];T[pm]=T[i];T[i]=m;swp++;S(8,{done:range(0,i),hi:{[i]:'cmp',[pm]:'cmp'},vars:{n,i,pmin:pm},ar:`نبدّلو T[${i}] مع T[${pm}]. ${T[i]} وصل لبلاصتو النهائية.`,fr:'échanger T[i] et T[pmin]'})}
+  else S(7,{done:range(0,i),vars:{n,i,pmin:pm},ar:`T[${i}] هو الأصغر أصلا، ما نبدّلو شي.`,fr:'pmin = i : rien à échanger'});}
  S(10,{done:range(0,n-1),ar:'التابلو مرتب. صافي!',fr:'Tableau trié'});return fr}};
 
 SIMS['info-tri-insertion']={title:'Le tri par insertion en action',inputs:[{id:'T',label:'T =',def:'5 2 4 6 1',parse:t=>nums(t)}],
-code:['Pour i de 2 à n faire','   x ← T[i]','   j ← i - 1','   Tant que (j >= 1) ET (T[j] > x) faire','      T[j+1] ← T[j]','      j ← j - 1','   Fin Tant que','   T[j+1] ← x','Fin Pour'],
+code:['Pour i de 1 à n-1 faire','   x ← T[i]','   j ← i - 1','   Tant que (j >= 0) ET (T[j] > x) faire','      T[j+1] ← T[j]','      j ← j - 1','   Fin Tant que','   T[j+1] ← x','Fin Pour'],
 gen:([A])=>{const T=A.slice(),n=T.length,fr=[];let cmp=0,swp=0;
  const S=(line,o)=>fr.push(Object.assign({a:T.slice(),line,stats:{'Comparaisons':cmp,'Décalages':swp}},o));
  S(0,{vars:{n},done:[0],ar:'الجزء اللي على اليسار مرتب. كل مرة نزيدو عنصر في بلاصتو.',fr:'La partie gauche est déjà triée.'});
  for(let i=1;i<n;i++){const x=T[i];let j=i-1;const dn=range(0,i-1);
-  S(1,{done:dn,hi:{[i]:'min'},lab:{[i]:'x'},vars:{n,i:i+1,x},ar:`ناخذو x = ${x} ونفتّشو على بلاصتو.`,fr:'x ← T[i]'});
+  S(1,{done:dn,hi:{[i]:'min'},lab:{[i]:'x'},vars:{n,i,x},ar:`ناخذو x = ${x} ونفتّشو على بلاصتو.`,fr:'x ← T[i]'});
   while(true){cmp++;const go=j>=0&&T[j]>x;
-   S(3,{done:dn,hi:j>=0?{[j]:'cmp'}:{},lab:j>=0?{[j]:'j'}:{},vars:{n,i:i+1,j:j+1,x},fr:j>=0?`T[${j+1}] = ${T[j]} > x = ${x} ? ${go?'Oui':'Non'}`:'j = 0 : on est au début',ar:go?`${T[j]} أكبر من ${x}: نزحزحوه لليمين.`:(j>=0?`${T[j]} ≤ ${x}: لقينا البلاصة.`:'وصلنا لبداية التابلو.')});
+   S(3,{done:dn,hi:j>=0?{[j]:'cmp'}:{},lab:j>=0?{[j]:'j'}:{},vars:{n,i,j,x},fr:j>=0?`T[${j}] = ${T[j]} > x = ${x} ? ${go?'Oui':'Non'}`:'j = -1 : on est au début',ar:go?`${T[j]} أكبر من ${x}: نزحزحوه لليمين.`:(j>=0?`${T[j]} ≤ ${x}: لقينا البلاصة.`:'وصلنا لبداية التابلو.')});
    if(!go)break;
-   T[j+1]=T[j];swp++;S(4,{done:dn,hi:{[j+1]:'cmp'},vars:{n,i:i+1,j:j+1,x},ar:`نحطو ${T[j]} في الكاسة اللي بعدو.`,fr:'T[j+1] ← T[j]'});j--;}
-  T[j+1]=x;S(7,{done:range(0,i),hi:{[j+1]:'min'},vars:{n,i:i+1,j:j+1,x},ar:`نحطو x = ${x} في البلاصة متاعو: T[${j+2}].`,fr:'T[j+1] ← x'});}
+   T[j+1]=T[j];swp++;S(4,{done:dn,hi:{[j+1]:'cmp'},vars:{n,i,j,x},ar:`نحطو ${T[j]} في الكاسة اللي بعدو.`,fr:'T[j+1] ← T[j]'});j--;}
+  T[j+1]=x;S(7,{done:range(0,i),hi:{[j+1]:'min'},vars:{n,i,j,x},ar:`نحطو x = ${x} في البلاصة متاعو: T[${j+1}].`,fr:'T[j+1] ← x'});}
  S(8,{done:range(0,n-1),ar:'التابلو مرتب. صافي!',fr:'Tableau trié'});return fr}};
 
 SIMS['info-recherche']={title:'La recherche dichotomique en action',inputs:[{id:'T',label:'T =',def:'3 8 12 17 25 31 40',parse:t=>nums(t).sort((a,b)=>a-b)},{id:'x',label:'x =',def:'25',parse:t=>nums(t,1)}],
-code:['d ← 1 ; f ← n ; trouve ← faux','Tant que (d <= f) ET (trouve = faux) faire','   m ← (d + f) div 2','   Si T[m] = x alors','      trouve ← vrai','   Sinon','      Si x < T[m] alors f ← m - 1','      Sinon d ← m + 1','Fin Tant que'],
+code:['d ← 0 ; f ← n - 1 ; trouve ← faux','Tant que (d <= f) ET (trouve = faux) faire','   m ← (d + f) div 2','   Si T[m] = x alors','      trouve ← vrai','   Sinon','      Si x < T[m] alors f ← m - 1','      Sinon d ← m + 1','Fin Tant que'],
 gen:([A,X])=>{const T=A.slice(),n=T.length,x=X[0],fr=[];let cmp=0,d=0,f=n-1,found=false;
  const S=(line,o)=>fr.push(Object.assign({a:T.slice(),line,stats:{'Comparaisons':cmp}},o));
  const dim=()=>range(0,n-1).filter(k=>k<d||k>f);
- S(0,{lab:{[d]:'d',[f]:'f'},vars:{d:d+1,f:f+1,x},ar:`نقلبو على ${x}. التابلو مرتب، يعني نقسّمو المجال على 2.`,fr:'La dichotomie exige un tableau trié.'});
+ S(0,{lab:{[d]:'d',[f]:'f'},vars:{d,f,x},ar:`نقلبو على ${x}. التابلو مرتب، يعني نقسّمو المجال على 2.`,fr:'La dichotomie exige un tableau trié.'});
  while(d<=f&&!found){const m=Math.floor((d+f)/2);cmp++;
-  S(2,{dim:dim(),hi:{[m]:'cmp'},lab:{[d]:'d',[f]:'f',[m]:'m'},vars:{d:d+1,f:f+1,m:m+1,x},ar:`نشدّو الوسط: m = (${d+1} + ${f+1}) div 2 = ${m+1}.`,fr:'m ← (d + f) div 2'});
-  if(T[m]===x){found=true;S(4,{dim:dim(),hi:{[m]:'min'},lab:{[m]:'m'},vars:{d:d+1,f:f+1,m:m+1,x},ar:`T[${m+1}] = ${x}: لقيناه!`,fr:'trouve ← vrai'})}
-  else if(x<T[m]){S(6,{dim:dim(),hi:{[m]:'cmp'},lab:{[m]:'m'},vars:{d:d+1,f:f+1,m:m+1,x},ar:`${x} أصغر من ${T[m]}: نكمّلو في الجيهة اليسرى.`,fr:'f ← m - 1'});f=m-1}
-  else{S(7,{dim:dim(),hi:{[m]:'cmp'},lab:{[m]:'m'},vars:{d:d+1,f:f+1,m:m+1,x},ar:`${x} أكبر من ${T[m]}: نكمّلو في الجيهة اليمنى.`,fr:'d ← m + 1'});d=m+1}}
- if(!found)S(8,{dim:range(0,n-1),vars:{d:d+1,f:f+1,x},ar:`d فات f: ${x} موش موجود في التابلو.`,fr:'trouve = faux'});
+  S(2,{dim:dim(),hi:{[m]:'cmp'},lab:{[d]:'d',[f]:'f',[m]:'m'},vars:{d,f,m,x},ar:`نشدّو الوسط: m = (${d} + ${f}) div 2 = ${m}.`,fr:'m ← (d + f) div 2'});
+  if(T[m]===x){found=true;S(4,{dim:dim(),hi:{[m]:'min'},lab:{[m]:'m'},vars:{d,f,m,x},ar:`T[${m}] = ${x}: لقيناه!`,fr:'trouve ← vrai'})}
+  else if(x<T[m]){S(6,{dim:dim(),hi:{[m]:'cmp'},lab:{[m]:'m'},vars:{d,f,m,x},ar:`${x} أصغر من ${T[m]}: نكمّلو في الجيهة اليسرى.`,fr:'f ← m - 1'});f=m-1}
+  else{S(7,{dim:dim(),hi:{[m]:'cmp'},lab:{[m]:'m'},vars:{d,f,m,x},ar:`${x} أكبر من ${T[m]}: نكمّلو في الجيهة اليمنى.`,fr:'d ← m + 1'});d=m+1}}
+ if(!found)S(8,{dim:range(0,n-1),vars:{d,f,x},ar:`d فات f: ${x} موش موجود في التابلو.`,fr:'trouve = faux'});
  return fr}};
 
 SIMS['info-arith']={title:'L\'algorithme d\'Euclide en action',inputs:[{id:'ab',label:'a, b =',def:'48 18',parse:t=>nums(t,2,100000)}],
@@ -109,14 +109,14 @@ gen:([[n]])=>{let s=0;const fr=[];const L=range(1,n);
  S(4,{done:range(0,n-1),vars:{n,s},ar:`النتيجة: ${s}.`,fr:`Écrire(${s})`});return fr}};
 
 SIMS['info-tableaux']={title:'Somme et maximum d\'un tableau',inputs:[{id:'T',label:'T =',def:'12 7 31 4 19',parse:t=>nums(t)}],
-code:['s ← 0','max ← T[1]','Pour i de 1 à n faire','   s ← s + T[i]','   Si T[i] > max alors','      max ← T[i]','   Fin Si','Fin Pour'],
+code:['s ← 0','max ← T[0]','Pour i de 0 à n-1 faire','   s ← s + T[i]','   Si T[i] > max alors','      max ← T[i]','   Fin Si','Fin Pour'],
 gen:([A])=>{const T=A.slice(),n=T.length,fr=[];let s=0,mx=T[0];
  const S=(line,o)=>fr.push(Object.assign({a:T,line},o));
- S(1,{vars:{s,max:mx},ar:'نبداو بـ s = 0 وmax = أول قيمة.',fr:'s ← 0 ; max ← T[1]'});
+ S(1,{vars:{s,max:mx},ar:'نبداو بـ s = 0 وmax = أول قيمة.',fr:'s ← 0 ; max ← T[0]'});
  for(let i=0;i<n;i++){const mk={hi:{[i]:'cmp'},lab:{[i]:'i'},done:range(0,i-1)};
-  s+=T[i];S(3,{...mk,vars:{i:i+1,s,max:mx},ar:`نزيدو T[${i+1}] = ${T[i]}: s = ${s}.`,fr:'s ← s + T[i]'});
-  const g=T[i]>mx;S(4,{...mk,vars:{i:i+1,s,max:mx},ar:g?`${T[i]} أكبر من max = ${mx}.`:`${T[i]} موش أكبر من max = ${mx}.`,fr:`T[i] > max ? ${g?'Oui':'Non'}`});
-  if(g){mx=T[i];S(5,{...mk,vars:{i:i+1,s,max:mx},ar:`max ولّى ${mx}.`,fr:'max ← T[i]'})}}
+  s+=T[i];S(3,{...mk,vars:{i,s,max:mx},ar:`نزيدو T[${i}] = ${T[i]}: s = ${s}.`,fr:'s ← s + T[i]'});
+  const g=T[i]>mx;S(4,{...mk,vars:{i,s,max:mx},ar:g?`${T[i]} أكبر من max = ${mx}.`:`${T[i]} موش أكبر من max = ${mx}.`,fr:`T[i] > max ? ${g?'Oui':'Non'}`});
+  if(g){mx=T[i];S(5,{...mk,vars:{i,s,max:mx},ar:`max ولّى ${mx}.`,fr:'max ← T[i]'})}}
  S(7,{done:range(0,n-1),vars:{s,max:mx},ar:`المجموع = ${s} والأكبر = ${mx}.`,fr:'Fin'});return fr}};
 
 SIMS['info-tant-que']={title:'Somme des chiffres en action',inputs:[{id:'n',label:'n =',def:'4372',parse:t=>nums(t,1,100000).map(x=>Math.max(x,1))}],

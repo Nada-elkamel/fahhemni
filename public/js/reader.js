@@ -1,4 +1,5 @@
 FH.mount();
+const escH=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const q=new URLSearchParams(location.search);
 const st={level:'3',section:'info',id:null,tab:'cours'};
 const first=byId(q.get('lesson'))||byId('info-tableaux');
@@ -27,7 +28,7 @@ async function render(){
   if(!l){rd.innerHTML=`<div class="empty"><h2>Les leçons de cette section arrivent</h2><p>Choisis une autre classe ou une autre section dans le sommaire. Les chapitres marqués « bientôt » seront publiés au fil de l'année.</p></div>`;return}
   const ok=FH.isActive();
   const head=`<div class="rh"><div class="crumb">Informatique · ${meta.chapter}</div><h1>${meta.title}</h1></div>`;
-  if(!ok){rd.innerHTML=head+`<div class="lock"><h2>Ce chapitre est réservé aux abonnés</h2><p>Il contient ${meta.nBlocks} blocs de cours avec leurs notes en darija, ${meta.exLevels.length} séries d'exercices corrigées, une fiche de révision imprimable et, selon le chapitre, un simulateur pas à pas.</p><p>L'abonnement annuel coûte 100 DT, soit 8,33 DT par mois. Le mensuel coûte 30 DT pour 30 jours.</p><p style="display:flex;gap:12px;flex-wrap:wrap;margin:0"><button class="btn" id="b1">S'abonner pour 100 DT par an</button><button class="btn ghost" id="b2">30 DT par mois</button></p></div>`;
+  if(!ok){rd.innerHTML=head+`<div class="lock"><h2>Ce chapitre est réservé aux abonnés</h2><p>Il contient ${meta.nBlocks} blocs de cours avec leurs notes en darija, ${meta.exLevels.length} exercices corrigés (en algorithme et en Python), une fiche de révision imprimable et, selon le chapitre, un simulateur pas à pas.</p><p>L'abonnement annuel coûte 100 DT, soit 8,33 DT par mois. Le mensuel coûte 30 DT pour 30 jours.</p><p style="display:flex;gap:12px;flex-wrap:wrap;margin:0"><button class="btn" id="b1">S'abonner pour 100 DT par an</button><button class="btn ghost" id="b2">30 DT par mois</button></p></div>`;
     document.getElementById('b1').onclick=()=>FH.checkout('annual');document.getElementById('b2').onclick=()=>FH.checkout('monthly');return}
   rd.innerHTML=head+'<p class="empty">Chargement du cours…</p>';
   const c=await loadContent(st.id);
@@ -37,11 +38,15 @@ async function render(){
   const tabs=[['cours','Cours expliqué'],['ex','Exercices corrigés'],...(SIMS[l.id]?[['sim','Pas à pas']]:[]),['fiche','Fiche de révision']];
   let body;
   if(st.tab==='cours')body=l.blocks.concat(l.py?[{h:'Le même en Python',py:l.py}]:[]).map(b=>`<div class="row-b"><div class="print-col"><h3>${b.h}</h3>${b.py?'<pre>'+b.py.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</pre>':b.html}</div><div class="margin-col">${noteHtml(b.py?{t:'idea',text:'هذا نفس الخوارزمية، كان بالكلمات متاع Python. في Python الindices يبداو من 0.'}:b.note)}</div></div>`).join('');
-  else if(st.tab==='ex')body=l.ex.map((e,i)=>`<article class="exo" id="ex${i}"><h3>Série ${i+1} <span class="tag pro">${e.lvl}</span></h3><div class="print-col">${e.q}</div><details><summary>Voir la correction</summary><div class="print-col">${e.a}</div></details></article>`).join('');
+  else if(st.tab==='ex')body=l.ex.map((e,i)=>{
+    const dual=e.algo||e.py;
+    const corr=dual?`<div class="ctabs"><button type="button" aria-pressed="true" data-p="a">${escH(e.t1||'Algorithme')}</button><button type="button" aria-pressed="false" data-p="p">${escH(e.t2||'Python')}</button></div><pre class="cpane" data-p="a">${escH(e.algo||'')}</pre><pre class="cpane" data-p="p" hidden>${escH(e.py||'')}</pre>`:`<div>${e.a||''}</div>`;
+    return `<article class="exo" id="ex${i}"><h3>Exercice ${i+1} <span class="tag pro">${escH(e.lvl)}</span></h3><div class="print-col">${e.q}</div><details><summary>Voir la correction</summary><div class="print-col corr">${corr}</div></details></article>`}).join('');
   else if(st.tab==='sim')body='<div id="sim"></div>';
   else body=ficheHtml(l);
   rd.innerHTML=head+`<div class="tabs" role="tablist">${tabs.map(t=>`<button role="tab" aria-selected="${st.tab===t[0]}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>`+body;
   rd.querySelectorAll('[role=tab]').forEach(b=>b.onclick=()=>{st.tab=b.dataset.t;render()});
+  rd.querySelectorAll('.ctabs button').forEach(b=>b.onclick=()=>{const box=b.closest('.corr');box.querySelectorAll('.ctabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));box.querySelectorAll('.cpane').forEach(pn=>pn.hidden=pn.dataset.p!==b.dataset.p)});
   if(st.tab==='sim')mountSim(l);
 }
 document.addEventListener('fh:plan',()=>{cache={};applyClass();render()});
@@ -69,7 +74,7 @@ function mountSim(l){
   function paint(){
     const f=fr[k];if(!f)return;
     let h='';
-    if(f.a){const all=f.done===true;h+='<div class="cells2">'+f.a.map((v,i)=>{const c=[(f.hi||{})[i]||'',(Array.isArray(f.done)&&f.done.includes(i))||all?'done':'',(f.dim||[]).includes(i)?'dim':''].join(' ');return `<div class="sc ${c}"><span class="mk">${(f.lab||{})[i]||''}</span><b>${v}</b><i>T[${i+1}]</i></div>`}).join('')+'</div>'}
+    if(f.a){const all=f.done===true;h+='<div class="cells2">'+f.a.map((v,i)=>{const c=[(f.hi||{})[i]||'',(Array.isArray(f.done)&&f.done.includes(i))||all?'done':'',(f.dim||[]).includes(i)?'dim':''].join(' ');return `<div class="sc ${c}"><span class="mk">${(f.lab||{})[i]||''}</span><b>${v}</b><i>T[${i}]</i></div>`}).join('')+'</div>'}
     if(f.list)h+=`<div class="lst"><em>${f.listLabel||''}</em>${f.list.map(v=>`<span class="sc done"><b>${v}</b></span>`).join('')}</div>`;
     if(f.vars)h+='<div class="vrs">'+Object.entries(f.vars).map(([a,b])=>`<span class="vr"><i>${a}</i> ${b}</span>`).join('')+'</div>';
     h+=`<p class="note sm" dir="rtl" lang="ar">${esc(f.ar||'')}</p><p class="frm">${esc(f.fr||'')}</p>`;

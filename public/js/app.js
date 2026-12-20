@@ -239,7 +239,7 @@ const FH = (() => {
       const byChap = new Map();
       g[1].forEach(e => { const i = byId(e.id); if (!byChap.has(i.chapter)) byChap.set(i.chapter, []); byChap.get(i.chapter).push(i); });
       return `<h3 class="subject">${g[0]}</h3>` + [...byChap].map(([chap, items]) => `<div class="chap">${chap}</div><ul>` +
-        items.map(i => row(i, 'Cours : ' + i.title, 'cours', 0) + i.exLevels.map((x, k) => row(i, (items.length > 1 ? i.title + ' : ' : '') + 'Série ' + (k + 1) + ' [' + x + ']', 'ex', k)).join('')).join('') + '</ul>').join('');
+        items.map(i => row(i, 'Cours : ' + i.title, 'cours', 0) + row(i, 'Exercices corrigés (' + i.exLevels.length + ')', 'ex', 0)).join('') + '</ul>').join('');
     }).join('') || '<p>Aucune leçon pour ce choix.</p>';
     el.querySelectorAll('button.item').forEach(b => (b.onclick = () => pick(b.dataset.id, b.dataset.tab, +b.dataset.ex)));
   }

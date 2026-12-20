@@ -38,7 +38,7 @@
  <div class="sec-head"><h2>Pour accéder aux fiches de révision, abonne-toi</h2><p>Paiement par virement bancaire : tu envoies la photo du reçu sur le site et ton accès s'ouvre dès que nous l'avons vérifié. Aucun prélèvement automatique.</p></div>
  <div class="plans">
   <article class="plan"><h3>Mensuel</h3><div class="price">30 DT <small>/ mois</small></div><p class="sub">30 jours d'accès, sans engagement.</p>
-   <ul><li>Tous les cours d'informatique de ta classe</li><li>Explications en darija</li><li>Exercices corrigés, niveaux Débutant et Maîtrise</li><li>Fiches de révision à imprimer</li><li>Simulateurs pas à pas</li></ul>
+   <ul><li>Tous les cours d'informatique de ta classe</li><li>Explications en darija</li><li>4 exercices corrigés par chapitre, en algorithme et en Python</li><li>Fiches de révision à imprimer</li><li>Simulateurs pas à pas</li></ul>
    <button class="btn ghost" data-plan="monthly">Choisir le mensuel</button></article>
   <article class="plan year"><h3>Annuel</h3><div class="price"><svg class="ring" viewBox="0 0 220 90" preserveAspectRatio="none" aria-hidden="true"><path d="M30 14 C90 -2 200 6 212 44 C222 80 110 92 40 78 C-4 66 -2 30 40 16"/></svg>100 DT <small>/ an</small></div><p class="sub">Soit 8,33 DT par mois. Tu économises 260 DT.</p>
    <ul><li>Tout ce qui est dans le mensuel</li><li>Un seul paiement pour 12 mois</li><li>Idéal de la rentrée jusqu'au Bac</li></ul>
@@ -83,7 +83,7 @@ function renderYears(){
   const series=news.reduce((a,g)=>a+g.series,0);
   const li=c=>'<li><a href="app.html?lesson='+c.id+'"><span class="bx" aria-hidden="true"></span><span class="nm">'+c.chapter+'</span></a></li>';
   return '<article class="yrcard"><header class="cover"><h3>'+l.label+'</h3><div class="secs" role="group" aria-label="Section de '+l.label+'">'+secs.map(s=>'<button class="pill" aria-pressed="'+(s.id===sec)+'" data-l="'+l.id+'" data-s="'+s.id+'">'+s.label+'</button>').join('')+'</div></header>'
-   +'<div class="sheet-body"><p class="sum"><b>'+news.length+'</b> chapitres · <b>'+series+'</b> séries corrigées</p><ul class="chs">'+news.map(li).join('')+'</ul>'
+   +'<div class="sheet-body"><p class="sum"><b>'+news.length+'</b> chapitres · <b>'+series+'</b> exercices corrigés</p><ul class="chs">'+news.map(li).join('')+'</ul>'
    +(revs.length?'<details><summary>Révision des années précédentes ('+revs.length+' chapitres)</summary><ul class="chs">'+revs.map(li).join('')+'</ul></details>':'')+'</div></article>';
  }).join('');
  el.querySelectorAll('.pill').forEach(b=>b.onclick=()=>{sel[b.dataset.l]=b.dataset.s;renderYears()});

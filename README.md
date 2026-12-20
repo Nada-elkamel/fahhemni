@@ -16,14 +16,14 @@ Aucune clé secrète et aucune fonction serveur : le site est entièrement stati
 | Rôle | Service | Où dans le dépôt |
 |---|---|---|
 | Site | Cloudflare Pages (ou GitHub Pages) | `public/` |
-| Comptes, base de données, reçus, protection du contenu | Supabase | `supabase/schema.sql`, `supabase/seed_lessons.sql` |
+| Comptes, base de données, reçus, protection du contenu | Supabase | `supabase/schema.sql`, `supabase/seed_part_1..4.sql` |
 
 Le contenu des cours n'est **pas** dans le site public : il est dans la table `lessons` de Supabase. Une règle de sécurité (RLS) ne le renvoie qu'aux élèves dont l'abonnement est actif. Un élève ne peut ni se déclarer payé, ni voir les reçus ou les fiches des autres.
 
 ## Mise en ligne
 
 ### 1. Supabase
-1. SQL Editor : exécute `supabase/schema.sql`, puis `supabase/seed_lessons.sql`. Le premier peut être relancé sans danger. **Réexécute les deux à chaque mise à jour du dépôt** : le second associe chaque cours à ses classes.
+1. SQL Editor : exécute `supabase/schema.sql`, puis `supabase/seed_part_1..4.sql`. Le premier peut être relancé sans danger. **Réexécute les deux à chaque mise à jour du dépôt** : le second associe chaque cours à ses classes.
 2. Authentication > URL Configuration : mets l'adresse de ton site dans « Site URL » et ajoute `https://TON-SITE/app.html` dans « Redirect URLs ».
 3. Crée ton compte sur le site, puis donne-toi le rôle administrateur en exécutant dans le SQL Editor (avec ton e-mail) :
    ```sql
@@ -74,7 +74,7 @@ Le contenu source est dans `src/content/`. Après chaque modification :
 node scripts/build-catalog.cjs
 ```
 
-Puis exécute à nouveau `supabase/seed_lessons.sql` dans Supabase (il met à jour les cours existants) et déploie `public/js/catalog.js`.
+Puis exécute à nouveau `supabase/seed_part_1..4.sql` dans Supabase (il met à jour les cours existants) et déploie `public/js/catalog.js`.
 
 ## Tests des règles de sécurité
 
@@ -85,3 +85,13 @@ psql -v ON_ERROR_STOP=1 -f test/supabase_stub.sql -f supabase/schema.sql -f test
 ```
 
 Le test vérifie notamment : prix imposé, reçu rangé dans le dossier de l'élève, impossibilité de se déclarer payé ou de s'abonner soi-même, un seul reçu en attente, validation réservée aux administrateurs, durée ajoutée en cas de prolongation.
+
+## Vérifier les corrigés
+
+Chaque chapitre a 4 exercices corrigés (algorithme + Python). Le script exécute réellement chaque correction Python (ou SQL via SQLite) :
+
+```bash
+PYTHON=python3 node scripts/verify-exercises.cjs          # tous les chapitres
+PYTHON=python3 node scripts/verify-exercises.cjs info-pour # un chapitre
+```
+(pandas et matplotlib sont nécessaires pour les chapitres Bac Économie.)

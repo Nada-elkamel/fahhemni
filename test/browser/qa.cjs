@@ -1,5 +1,5 @@
 const {chromium}=require('playwright');const fs=require('fs');
-const seed=fs.readFileSync('/home/user/fahhemni-repo/supabase/seed_lessons.sql','utf8');
+const seed=[1,2,3,4].map(k=>fs.readFileSync('/home/user/fahhemni-repo/supabase/seed_part_'+k+'.sql','utf8')).join('\n');
 const arith=JSON.parse(seed.match(/values \('info-arith', \$fh\$(.*?)\$fh\$::jsonb/s)[1]);
 const STUB=`window.__log=[];window.supabase={createClient:(u,k,o)=>{const key=(o&&o.auth&&o.auth.storageKey)||'sb-main';
 const g=()=>JSON.parse(localStorage[key]||'{}'),s=v=>localStorage[key]=JSON.stringify(v);const P=()=>JSON.parse(localStorage.db||'{}');

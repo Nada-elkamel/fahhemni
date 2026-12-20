@@ -1,12 +1,15 @@
-// Génère le catalogue public (public/js/catalog.js) et le contenu protégé (supabase/seed_lessons.sql)
-// à partir des fichiers de src/content. À relancer après chaque modification du contenu :  node scripts/build-catalog.js
+// Génère le catalogue public (public/js/catalog.js) et le contenu protégé (supabase/seed_part_*.sql)
+// à partir des fichiers de src/content. À relancer après chaque modification du contenu :  node scripts/build-catalog.cjs
 const fs = require('fs');
 const path = require('path');
 const root = path.join(__dirname, '..');
-const code = ['data.js', 'curriculum.js', 'curriculum2.js']
-  .map(f => fs.readFileSync(path.join(root, 'src/content', f), 'utf8'))
-  .join('\n');
-const M = new Function(code + ';return {LESSONS,TOC,LEVELS,SECTIONS};')();
+const chapDir = path.join(root, 'src/content/chapters');
+const files = ['data.js', 'curriculum.js', 'curriculum2.js'].map(f => path.join(root, 'src/content', f))
+  .concat(fs.readdirSync(chapDir).filter(f => f.endsWith('.js')).sort().map(f => path.join(chapDir, f)));
+const code = files.map(f => fs.readFileSync(f, 'utf8')).join('\n');
+const M = new Function(code + ';return {LESSONS,TOC,LEVELS,SECTIONS,CHAPTERS};')();
+module.exports = { M };
+if (require.main !== module) return;
 
 const catalog = M.LESSONS.map(l => ({
   id: l.id,
@@ -20,7 +23,7 @@ const catalog = M.LESSONS.map(l => ({
 const locate = `function locate(id){let r=null;for(const k in TOC){const e=TOC[k].find(x=>x.id===id);if(!e)continue;if(!r||(r.rev&&!e.rev)||(r.rev===!!e.rev&&k.endsWith('|info')&&!r.k.endsWith('|info')))r={k,rev:!!e.rev}}return r?r.k.split('|'):['3','info']}`;
 
 const js = [
-  '// Fichier généré par scripts/build-catalog.js. Ne pas modifier à la main.',
+  '// Fichier généré par scripts/build-catalog.cjs. Ne pas modifier à la main.',
   '// Il ne contient que les titres et la structure du programme : le contenu des cours est dans Supabase.',
   'const LEVELS=' + JSON.stringify(M.LEVELS) + ';',
   'const SECTIONS=' + JSON.stringify(M.SECTIONS) + ';',
@@ -32,14 +35,31 @@ const js = [
 ].join('\n');
 fs.writeFileSync(path.join(root, 'public/js/catalog.js'), js);
 
+// Contenu protégé : un fichier SQL par groupe de cours (le copier-coller reste léger). Les champs de test ne sont jamais publiés.
+const clean = e => {
+  const o = { lvl: e.lvl, q: e.q };
+  for (const k of ['algo', 'py', 'a', 't1', 't2']) if (e[k] != null) o[k] = e[k];
+  return o;
+};
 const tag = '$fh$';
-let sql = '-- Fichier généré par scripts/build-catalog.js : contenu des cours (lisible seulement par les abonnés, voir schema.sql).\n';
-for (const l of M.LESSONS) {
-  const content = JSON.stringify({ blocks: l.blocks, fiche: l.fiche, ex: l.ex, py: l.py || null });
+const stmts = M.LESSONS.map(l => {
+  const content = JSON.stringify({ blocks: l.blocks, fiche: l.fiche, ex: l.ex.map(clean), py: l.py || null });
   if (content.includes(tag)) throw new Error('Séquence interdite dans ' + l.id);
   const classes = Object.keys(M.TOC).filter(k => M.TOC[k].some(e => e.id === l.id));
-  sql += "insert into public.lessons (id, content, classes) values ('" + l.id + "', " + tag + content + tag + "::jsonb, array['" + classes.join("','") + "'])\n";
-  sql += 'on conflict (id) do update set content = excluded.content, classes = excluded.classes;\n';
+  return "insert into public.lessons (id, content, classes) values ('" + l.id + "', " + tag + content + tag + "::jsonb, array['" + classes.join("','") + "'])\n" +
+    'on conflict (id) do update set content = excluded.content, classes = excluded.classes;\n';
+});
+const PARTS = 4;
+const per = Math.ceil(stmts.length / PARTS);
+for (const f of fs.readdirSync(path.join(root, 'supabase'))) if (/^seed_(part_\d+|lessons)\.sql$/.test(f)) fs.unlinkSync(path.join(root, 'supabase', f));
+for (let p = 0; p < PARTS; p++) {
+  let sql = '-- Fichier généré par scripts/build-catalog.cjs : contenu des cours, partie ' + (p + 1) + ' sur ' + PARTS + '. À exécuter dans Supabase > SQL Editor (les 4 parties, dans l\'ordre).\n';
+  sql += stmts.slice(p * per, (p + 1) * per).join('');
+  if (p === PARTS - 1) {
+    sql += '-- Supprime les cours qui ne font plus partie du programme\n';
+    sql += "delete from public.lessons where id not in (" + M.LESSONS.map(l => "'" + l.id + "'").join(', ') + ');\n';
+  }
+  fs.writeFileSync(path.join(root, 'supabase/seed_part_' + (p + 1) + '.sql'), sql);
 }
-fs.writeFileSync(path.join(root, 'supabase/seed_lessons.sql'), sql);
-console.log(catalog.length + ' leçons ; catalog.js ' + js.length + ' octets ; seed ' + sql.length + ' octets');
+const sizes = fs.readdirSync(path.join(root, 'supabase')).filter(f => f.startsWith('seed_part_')).map(f => f + ' ' + Math.round(fs.statSync(path.join(root, 'supabase', f)).size / 1024) + ' Ko');
+console.log(catalog.length + ' leçons ; catalog.js ' + js.length + ' octets ; ' + sizes.join(', '));

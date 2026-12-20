@@ -1,5 +1,5 @@
 const {chromium}=require('playwright');const fs=require('fs');
-const seed=fs.readFileSync('/home/user/fahhemni-repo/supabase/seed_lessons.sql','utf8');
+const seed=[1,2,3,4].map(k=>fs.readFileSync('/home/user/fahhemni-repo/supabase/seed_part_'+k+'.sql','utf8')).join('\n');
 const LESS={};for(const m of seed.matchAll(/values \('([a-z0-9-]+)', \$fh\$(.*?)\$fh\$::jsonb/gs))LESS[m[1]]=JSON.parse(m[2]);
 const cat=fs.readFileSync('/home/user/fahhemni-repo/public/js/catalog.js','utf8');
 const TOC=new Function(cat+';return TOC;')();
@@ -29,7 +29,7 @@ for(const cls of Object.keys(TOC)){
    if(t==='sim'){await p.click('#sp');await p.waitForTimeout(1700);await p.click('#s2');}
   }
   const exo=await p.locator('#reader [data-t=ex]').count();
-  if(exo){await p.click('#reader [data-t=ex]');const n=await p.locator('.exo').count();if(n!==2){console.log('FAIL',cls,id,'séries:',n);fails++}}
+  if(exo){await p.click('#reader [data-t=ex]');const n=await p.locator('.exo').count();if(n!==4){console.log('FAIL',cls,id,'séries:',n);fails++}}
  }
 }
 const uniq=[...new Set(errs)];if(uniq.length){console.log('ERREURS JS:',uniq.slice(0,5));fails+=uniq.length}
