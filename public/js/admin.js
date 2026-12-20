@@ -9,7 +9,8 @@ async function load() {
   const sb = FH.sb;
   if (!sb || !FH.user()) { $a('msg').textContent = 'Connecte-toi avec ton compte administrateur.'; return; }
   const adm = await sb.rpc('is_admin');
-  if (!adm.data) { $a('msg').textContent = 'Accès réservé aux administrateurs.'; return; }
+  if (adm.error) { $a('msg').textContent = "Impossible de vérifier ton rôle (" + adm.error.message + "). Exécute supabase/schema.sql dans Supabase."; return; }
+  if (!adm.data) { $a('msg').innerHTML = 'Accès réservé aux administrateurs. Ton compte (' + esc(FH.user().email) + ") n'est pas dans la liste : exécute dans Supabase, SQL Editor, la commande <code>insert into public.admins (user_id) select id from auth.users where email = '" + esc(FH.user().email) + "';</code>"; return; }
   $a('flt').hidden = false;
   let q = sb.from('payments').select('id,email,plan,amount_millimes,status,receipt_path,created_at,admin_note').order('created_at', { ascending: false }).limit(100);
   if (filter === 'pending') q = q.eq('status', 'pending');
