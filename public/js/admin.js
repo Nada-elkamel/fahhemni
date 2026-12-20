@@ -39,7 +39,7 @@ $('login').onsubmit = async e => {
   if (r.error) { $('aerr').textContent = /Invalid login/i.test(r.error.message) ? 'E-mail ou mot de passe incorrect.' : r.error.message; $('aerr').hidden = false; return; }
   $('ap').value = ''; start();
 };
-$('out').onclick = async () => { await sb.auth.signOut(); clearInterval(timer); start(); };
+$('out').onclick = async () => { await sb.auth.signOut(); clearInterval(timer); location.href = './'; };
 $('q').oninput = () => filterRows();
 
 function drawTabs() {

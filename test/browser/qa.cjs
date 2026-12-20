@@ -19,25 +19,28 @@ async function ctxWith(db,session){const ctx=await b.newContext({viewport:{width
  await ctx.route('**/@supabase/supabase-js@2',r=>r.fulfill({contentType:'text/javascript',body:STUB}));
  await ctx.route('**/js/config.js**',r=>r.fulfill({contentType:'text/javascript',body:"window.FH_CONFIG={SUPABASE_URL:'https://abc.supabase.co',SUPABASE_ANON_KEY:'k',PAYMENT:{holder:'N',rib:'0330',bank:'B'}}"}));
  return ctx}
-const URL='http://localhost:8776/';
+const BASE='http://localhost:8776/';
 // 1. pas de titre de chapitre en double
 let ctx=await ctxWith(mk(null,null),null);let p=await ctx.newPage();p.on('pageerror',e=>console.log('PAGEERR',e.message));
-await p.goto(URL+'app.html?lesson=info-operations');await p.waitForTimeout(600);
+await p.goto(BASE+'app.html?lesson=info-operations');await p.waitForTimeout(600);
 let chaps=await p.$$eval('#toc .chap',e=>e.map(x=>x.textContent));
 ok(new Set(chaps).size===chaps.length,'sommaire : aucun titre de chapitre en double ('+chaps.length+' titres)');
 await ctx.close();
 // 2/3/4. élève 3ème sciences, lien vers une révision
 ctx=await ctxWith(mk({first_name:'El kamel',last_name:'Nada',phone:'26155654',level:'3',section:'sci'},SUB),{user:'sami@test.tn',id:'u1'});p=await ctx.newPage();p.on('pageerror',e=>console.log('PAGEERR',e.message));
-await p.goto(URL+'app.html?lesson=info-pour');await p.waitForTimeout(800);
+await p.goto(BASE+'app.html?lesson=info-pour');await p.waitForTimeout(800);
 ok(await p.locator('#myclass').isVisible(),'élève 3ème Sc : "Ta classe" affiché');
 ok(!(await p.locator('#fl').isVisible()),'élève : sélecteurs de classe cachés');
 ok((await p.textContent('#myclass')).includes('3ème année · Scientifiques'),'élève : bonne classe');
 ok(!(await p.textContent('#toc')).includes('Les matrices'),'élève 3ème Sc : pas les chapitres de 3ème Info');
-// déconnexion depuis la page de cours
-await p.click('#acct');await p.click('#out');await p.waitForTimeout(700);
-ok(!(await p.locator('#myclass').isVisible()),'après déconnexion : "Ta classe" disparaît');
-ok(await p.locator('#fl').isVisible(),'après déconnexion : sélecteurs de classe de retour');
+// déconnexion depuis la page de cours : retour à l'accueil
+await p.click('#acct');await p.click('#out');await p.waitForURL(u=>new URL(u).pathname==='/'||new URL(u).pathname==='/index.html',{timeout:8000}).catch(()=>{});
+ok(['/','/index.html'].includes(new URL(p.url()).pathname),'déconnexion depuis un cours : retour à la page d\'accueil');
 ok((await p.textContent('#acct'))==='Connexion','après déconnexion : bouton Connexion');
+ok(await p.locator('#years article').count()===3,'après déconnexion : accueil de visiteur (trois cartes)');
+// visiteur sur la page de cours : toutes les classes accessibles
+await p.goto(BASE+'app.html?lesson=info-pour');await p.waitForTimeout(700);
+ok(!(await p.locator('#myclass').isVisible())&&await p.locator('#fl').isVisible(),'visiteur : sélecteurs de classe visibles');
 await p.selectOption('#fl','4');await p.waitForTimeout(300);
 ok((await p.textContent('#toc')).includes('Le tri à bulles'),'visiteur : peut parcourir les autres classes');
 // reconnexion sans recharger
@@ -47,9 +50,9 @@ ok(!(await p.textContent('#toc')).includes('Le tri à bulles'),'après reconnexi
 await ctx.close();
 // 5. accueil connecté / déconnecté
 ctx=await ctxWith(mk({first_name:'A',last_name:'B',phone:'22123456',level:'4',section:'eco'},SUB),{user:'eco@test.tn',id:'u1'});p=await ctx.newPage();p.on('pageerror',e=>console.log('PAGEERR',e.message));
-await p.goto(URL+'index.html');await p.waitForTimeout(700);
+await p.goto(BASE+'index.html');await p.waitForTimeout(700);
 ok(await p.locator('#years article').count()===1,'accueil connecté : une carte');
-await p.click('#acct');await p.click('#out');await p.waitForTimeout(700);
+await p.click('#acct');await p.click('#out');await p.waitForTimeout(900);
 ok(await p.locator('#years article').count()===3,'accueil après déconnexion : trois cartes');
 ok((await p.textContent('#programmes h2')).includes('Le programme de chaque année'),'accueil après déconnexion : titre d\'origine');
 await p.click('#acct');await p.fill('#em','eco@test.tn');await p.fill('#pw','motdepasse1');await p.click('#authGo');await p.waitForTimeout(900);
@@ -61,13 +64,19 @@ ctx=await ctxWith({profile:{first_name:XSS,last_name:XSS,phone:'22123456',level:
  pay:[{id:'p1',user_id:'u2',email:XSS+'@a.tn',plan:'annual',amount_millimes:100000,status:'pending',receipt_path:'u2/1.png',created_at:new Date().toISOString(),admin_note:XSS}],
  profiles:[{user_id:'u2',first_name:XSS,last_name:XSS,phone:XSS,email:XSS,level:'4',section:'eco',created_at:new Date().toISOString()}],subs:[]},{user:'admin@test.tn',id:'adm'});
 p=await ctx.newPage();p.on('pageerror',e=>console.log('PAGEERR',e.message));
-await p.goto(URL+'index.html');await p.waitForTimeout(500);await p.click('#acct');await p.waitForTimeout(300);
+await p.goto(BASE+'index.html');await p.waitForTimeout(500);await p.click('#acct');await p.waitForTimeout(300);
 ok(await p.evaluate(()=>window.__x===undefined),'XSS : nom affiché dans « Mon compte » sans exécution');
-await p.goto(URL+'admin.html');await p.evaluate(()=>{localStorage['fahhemni-admin-auth']=JSON.stringify({user:'admin@test.tn',id:'adm'})});await p.reload();await p.waitForTimeout(800);
+await p.goto(BASE+'admin.html');await p.evaluate(()=>{localStorage['fahhemni-admin-auth']=JSON.stringify({user:'admin@test.tn',id:'adm'})});await p.reload();await p.waitForTimeout(800);
 ok(await p.locator('tbody tr').count()===1,'admin : ligne affichée');
 ok(await p.evaluate(()=>window.__x===undefined&&!document.querySelector('tbody img')),'XSS : tableau admin sans exécution');
 await p.click('[data-t=students]');await p.waitForTimeout(500);
 ok(await p.evaluate(()=>window.__x===undefined&&!document.querySelector('tbody img')),'XSS : liste des élèves sans exécution');
+await ctx.close();
+// déconnexion de l'administrateur : retour à l'accueil
+ctx=await ctxWith({profile:null,sub:null,pay:[],profiles:[],subs:[]},null);p=await ctx.newPage();p.on('pageerror',e=>console.log('PAGEERR',e.message));
+await p.goto(BASE+'admin.html');await p.evaluate(()=>{localStorage['fahhemni-admin-auth']=JSON.stringify({user:'admin@test.tn',id:'adm'})});await p.reload();await p.waitForTimeout(700);
+await p.click('#out');await p.waitForURL(u=>['/','/index.html'].includes(new URL(u).pathname),{timeout:8000}).catch(()=>{});
+ok(['/','/index.html'].includes(new URL(p.url()).pathname),'administrateur : déconnexion = retour à l\'accueil');
 await ctx.close();
 console.log(R.every(Boolean)?'TOUT PASSE':'DES ÉCHECS ('+R.filter(x=>!x).length+')');
 await b.close()})();

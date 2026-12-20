@@ -181,7 +181,7 @@ const FH = (() => {
       await refresh(); toast("Abonnement résilié. Accès jusqu'au " + fmt(sub.active_until));
     };
     $('resume').onclick = async () => { await sb.rpc('set_reminder', { enabled: true }); $('dAcc').close(); await refresh(); toast('Rappel de renouvellement réactivé'); };
-    $('out').onclick = async () => { await sb.auth.signOut(); $('dAcc').close(); await refresh(); toast('Déconnecté'); };
+    $('out').onclick = async () => { await sb.auth.signOut(); $('dAcc').close(); location.href = './'; };
 
     if (sb) sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') $('dPw').showModal(); });
   }
