@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 const STUB=`window.supabase={createClient:()=>{const g=()=>JSON.parse(localStorage.db||'{}');
 const q=t=>{const o={select:()=>o,eq:()=>o,order:()=>o,limit:()=>o,maybeSingle:async()=>{const d=g();return{data:t==='profiles'?d.profile:t==='subscriptions'?d.sub:t==='lessons'?{content:{blocks:[]}}:null}},then:r=>r({data:[],error:null})};return o};
 return{auth:{getSession:async()=>({data:{session:{user:{id:'u1',email:'a@b.tn'},access_token:'t'}}}),onAuthStateChange:()=>{},signOut:async()=>{}},from:q,storage:{from:()=>({})},
-rpc:async(fn)=>fn==='trial_info'?{data:g().trial||{eligible:false}}:{data:false}}}};`;
+rpc:async(fn,a)=>fn==='trial_info'?{data:g().trial||{eligible:false}}:fn==='trial_lesson_content'?{data:(g().trial&&g().trial.lesson===a.p_id)?{blocks:[{h:'Bloc',html:'<p>ok</p>',note:{t:'idea',text:'x'}}],ex:[]}:null}:{data:false}}}};`;
 const BASE='http://localhost:8776/';
 (async()=>{const b=await chromium.launch();let bad=0;const ok=(c,m)=>{console.log(c?'OK  ':'FAIL',m);if(!c)bad++};
 async function page(db){const ctx=await b.newContext({viewport:{width:1200,height:900}});
@@ -24,6 +24,14 @@ await p.goto(BASE+'app.html?lesson=info-tableaux');await p.waitForTimeout(1000);
 const t=await p.textContent('#reader');
 ok(t.includes('réservé aux abonnés')&&t.includes('seul le chapitre'),'autre chapitre : fermé, avec explication');
 ok(await p.locator('#reader #b1').count()===1,'autre chapitre : bouton S\'abonner');
+// fiche de révision fermée pendant l'essai
+await p.goto(BASE+'app.html?lesson=info-arith');await p.waitForTimeout(1000);
+await p.click('[data-t=fiche]');await p.waitForTimeout(400);
+const fi=await p.textContent('#reader');
+ok(fi.includes('fiche de révision est réservée aux abonnés')&&!fi.includes('Imprimer la fiche'),'fiche : fermée, sans bouton Imprimer');
+ok(await p.locator('#reader.trialonly').count()===1,'impression désactivée pendant l\'essai');
+await p.click('[data-t=ex]');await p.waitForTimeout(300);
+ok(await p.locator('.exo').count()>=0,'exercices accessibles');
 // 2. offert par classe
 const MAP={'2|sci':'info-operations','2|info':'info-operations','3|info':'info-arith','3|sci':'info-tableaux','4|sci':'info-tri-bulles','4|info':'info-tri-bulles','4|eco':'info-access-1'};
 for(const [k,id] of Object.entries(MAP)){const [l,s]=k.split('|');

@@ -365,3 +365,6 @@ dialog input[type=tel]{font:inherit;width:100%;padding:.6em .8em;border:2px soli
 .howref ul{margin:0 0 8px;padding-left:20px}
 
 .free{display:inline-block;margin-left:8px;background:#DDF5E0;color:#17692B;border:1px solid #17692B;border-radius:10px;padding:0 8px;font-size:.72rem;font-weight:700;vertical-align:middle}
+
+/* Essai gratuit : pas d'impression du chapitre offert (la fiche et l'impression sont réservées aux abonnés) */
+@media print{.reader.trialonly{display:none!important}body:has(.reader.trialonly)::before{content:"L'impression est réservée aux abonnés.";display:block;font:700 18px Arial,sans-serif;padding:24px}}

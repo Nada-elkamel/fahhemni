@@ -214,12 +214,6 @@ create policy lessons_subscribers on public.lessons
           and (p.level || '|' || p.section) = any (lessons.classes)
       )
     )
-    -- essai gratuit : seulement le chapitre offert de sa classe, pendant 3 jours
-    or exists (
-      select 1 from public.profiles p
-      where p.user_id = auth.uid() and p.trial_eligible and p.trial_ends_at > now()
-        and lessons.id = public.trial_lesson(p.level, p.section)
-    )
   );
 
 -- 4. Stockage des reçus (privé) -------------------------------------------
@@ -443,3 +437,17 @@ begin
 exception when others then
   raise notice 'pg_cron indisponible (%): active-le dans Database > Extensions, puis relance ce fichier.', sqlerrm;
 end $$;
+
+-- Pendant l'essai, le chapitre offert se lit par cette fonction (et non directement dans la table) :
+-- la fiche de révision est retirée du contenu renvoyé, elle reste réservée aux abonnés.
+create or replace function public.trial_lesson_content(p_id text)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select l.content - 'fiche'
+    from public.lessons l
+    join public.profiles p on p.user_id = auth.uid()
+   where l.id = p_id
+     and p.trial_eligible and p.trial_ends_at > now()
+     and l.id = public.trial_lesson(p.level, p.section)
+$$;
+revoke all on function public.trial_lesson_content(text) from public, anon;
+grant execute on function public.trial_lesson_content(text) to authenticated;

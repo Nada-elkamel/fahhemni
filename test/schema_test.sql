@@ -141,7 +141,7 @@ set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-000
 select pg_temp.expect_eq((select public.session_status('bbbbbbbbbbbbbbbbbbbb')), 'none', 'la session d''un élève n''affecte pas un autre');
 reset role;
 -- ===== essai gratuit de 3 jours =====
-insert into public.lessons (id, content, classes) values ('info-arith', '{"x":3}', '{"3|info"}'), ('info-tableaux', '{"x":4}', '{"3|info"}') on conflict (id) do nothing;
+insert into public.lessons (id, content, classes) values ('info-arith', '{"blocks":[],"fiche":{"points":["secret"]}}', '{"3|info"}'), ('info-tableaux', '{"blocks":[],"fiche":{}}', '{"3|info"}') on conflict (id) do nothing;
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000c4', 'meme-tel@test.tn', '{"first_name":"Z","last_name":"Z","phone":"22123456","level":"3","section":"info"}'),
   ('00000000-0000-0000-0000-0000000000c5', 'mauvais-tel@test.tn', '{"first_name":"Z","last_name":"Z","phone":"123","level":"3","section":"info"}');
@@ -154,8 +154,11 @@ select pg_temp.expect_eq(public.trial_lesson('3','info') || ',' || public.trial_
 set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c1';
 select pg_temp.expect_eq((select count(*)::text from public.lessons), '0', 'avant le démarrage de l''essai : aucun cours');
 select pg_temp.expect_eq((select public.trial_info()->>'lesson'), 'info-arith', 'trial_info : chapitre offert');
-select pg_temp.expect_eq((select count(*)::text from public.lessons), '1', 'essai : un seul chapitre visible');
-select pg_temp.expect_eq((select id from public.lessons), 'info-arith', 'essai : le bon chapitre');
+select pg_temp.expect_eq((select count(*)::text from public.lessons), '0', 'essai : la table des cours reste fermée (accès par la fonction)');
+select pg_temp.expect_eq((select (public.trial_lesson_content('info-arith') is not null)::text), 'true', 'essai : le chapitre offert est lisible');
+select pg_temp.expect_eq((select (public.trial_lesson_content('info-arith') ? 'fiche')::text), 'false', 'essai : la fiche de révision est retirée');
+select pg_temp.expect_eq((select (public.trial_lesson_content('info-arith') ? 'blocks')::text), 'true', 'essai : cours et exercices présents');
+select pg_temp.expect_eq((select (public.trial_lesson_content('info-tableaux') is null)::text), 'true', 'essai : les autres chapitres restent fermés');
 select pg_temp.expect_error($$update public.profiles set trial_ends_at = now() + interval '99 days'$$, 'l''élève ne peut pas prolonger son essai');
 reset role;
 select pg_temp.expect_eq((select round(extract(epoch from (trial_ends_at - now())) / 86400)::text from public.profiles where user_id = '00000000-0000-0000-0000-0000000000c1'), '3', 'l''essai dure 3 jours');
@@ -166,6 +169,7 @@ reset role;
 update public.profiles set trial_ends_at = now() - interval '1 hour' where user_id = '00000000-0000-0000-0000-0000000000c1';
 set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c1';
 select pg_temp.expect_eq((select count(*)::text from public.lessons), '0', 'essai terminé : plus aucun cours');
+select pg_temp.expect_eq((select (public.trial_lesson_content('info-arith') is null)::text), 'true', 'essai terminé : le chapitre offert est fermé');
 reset role;
 -- e-mail de fin d'essai : une seule fois, jamais à un abonné
 select pg_temp.expect_eq((select public.notify_trial_end()::text), '0', 'sans réglages : rien n''est envoyé');

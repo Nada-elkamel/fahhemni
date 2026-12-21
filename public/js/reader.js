@@ -15,6 +15,11 @@ function ficheHtml(l){const f=l.fiche;return `<article class="fiche" id="fiche">
 let cache={};
 async function loadContent(id){
   if(cache[id])return cache[id];
+  if(!FH.isActive()&&!FH.isAdmin()){ // essai gratuit : lecture par une fonction qui retire la fiche de révision
+    const t=await FH.sb.rpc('trial_lesson_content',{p_id:id});
+    if(t.error||!t.data)return null;
+    cache[id]=t.data;return cache[id];
+  }
   const r=await FH.sb.from('lessons').select('content').eq('id',id).maybeSingle();
   if(r.error||!r.data)return null;
   cache[id]=r.data.content;return cache[id];
@@ -35,7 +40,9 @@ async function render(){
   if(st.id!==meta.id)return;
   if(!c){rd.innerHTML=head+'<div class="empty"><h2>Le cours ne se charge pas</h2><p>Vérifie ta connexion, puis recharge la page. Si ton abonnement vient d\'être activé, patiente une minute.</p></div>';return}
   Object.assign(l,{blocks:c.blocks,ex:c.ex,fiche:c.fiche,py:c.py});
-  const tabs=[['cours','Cours expliqué'],['ex','Exercices corrigés'],...(SIMS[l.id]?[['sim','Pas à pas']]:[]),['fiche','Fiche de révision']];
+  const trialOnly=!FH.isActive()&&!FH.isAdmin();
+  rd.classList.toggle('trialonly',trialOnly);
+  const tabs=[['cours','Cours expliqué'],['ex','Exercices corrigés'],...(SIMS[l.id]?[['sim','Pas à pas']]:[]),['fiche',trialOnly?'Fiche de révision 🔒':'Fiche de révision']];
   let body;
   if(st.tab==='cours')body=l.blocks.concat(l.py?[{h:'Le même en Python',py:l.py}]:[]).map(b=>`<div class="row-b"><div class="print-col"><h3>${b.h}</h3>${b.py?'<pre>'+b.py.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</pre>':b.html}</div><div class="margin-col">${noteHtml(b.py?{t:'idea',text:'هذا نفس الخوارزمية، كان بالكلمات متاع Python. في Python الindices يبداو من 0.'}:b.note)}</div></div>`).join('');
   else if(st.tab==='ex')body=l.ex.map((e,i)=>{
@@ -43,8 +50,9 @@ async function render(){
     const corr=dual?`<div class="ctabs"><button type="button" aria-pressed="true" data-p="a">${escH(e.t1||'Algorithme')}</button><button type="button" aria-pressed="false" data-p="p">${escH(e.t2||'Python')}</button></div><pre class="cpane" data-p="a">${escH(e.algo||'')}</pre><pre class="cpane" data-p="p" hidden>${escH(e.py||'')}</pre>`:`<div>${e.a||''}</div>`;
     return `<article class="exo" id="ex${i}"><h3>Exercice ${i+1} <span class="tag pro">${escH(e.lvl)}</span></h3><div class="print-col">${e.q}</div><details><summary>Voir la correction</summary><div class="print-col corr">${corr}</div></details></article>`}).join('');
   else if(st.tab==='sim')body='<div id="sim"></div>';
-  else body=ficheHtml(l);
+  else body=trialOnly?`<div class="lock"><h2>La fiche de révision est réservée aux abonnés</h2><p>Pendant l'essai gratuit, tu peux lire le cours et faire les exercices corrigés de ce chapitre. La fiche de révision imprimable s'ouvre avec l'abonnement.</p><p style="display:flex;gap:12px;flex-wrap:wrap;margin:0"><button class="btn" id="fb1">S'abonner pour 100 DT par an</button><button class="btn ghost" id="fb2">30 DT par mois</button></p></div>`:ficheHtml(l);
   rd.innerHTML=head+`<div class="tabs" role="tablist">${tabs.map(t=>`<button role="tab" aria-selected="${st.tab===t[0]}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>`+body;
+  if(trialOnly&&st.tab==='fiche'){const a=document.getElementById('fb1'),c=document.getElementById('fb2');if(a)a.onclick=()=>FH.checkout('annual');if(c)c.onclick=()=>FH.checkout('monthly')}
   rd.querySelectorAll('[role=tab]').forEach(b=>b.onclick=()=>{st.tab=b.dataset.t;render()});
   rd.querySelectorAll('.ctabs button').forEach(b=>b.onclick=()=>{const box=b.closest('.corr');box.querySelectorAll('.ctabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));box.querySelectorAll('.cpane').forEach(pn=>pn.hidden=pn.dataset.p!==b.dataset.p)});
   if(st.tab==='sim')mountSim(l);
