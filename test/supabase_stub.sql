@@ -13,3 +13,9 @@ grant usage on schema auth, storage, public to anon, authenticated, service_role
 grant all on all tables in schema storage to authenticated, service_role;
 grant execute on function auth.uid() to anon, authenticated, service_role;
 grant execute on function storage.foldername(text) to anon, authenticated, service_role;
+
+-- Faux pg_net : on enregistre les appels HTTP au lieu de les envoyer
+create schema if not exists net;
+create table if not exists net.calls (url text, headers jsonb, body jsonb);
+create or replace function net.http_post(url text, headers jsonb default '{}', body jsonb default '{}') returns bigint language sql as
+$$ insert into net.calls values (url, headers, body); select 1::bigint $$;

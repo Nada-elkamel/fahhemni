@@ -1,5 +1,6 @@
 // Fonction Supabase (Edge Function) :
 //  - INSERT sur payments : e-mail à l'administrateur (nouveau reçu à vérifier) ;
+//  - TRIAL_END (appelé par la base via pg_cron) : e-mail à l'élève quand son essai gratuit de 3 jours est terminé ;
 //  - UPDATE sur payments (pending -> paid ou rejected) : e-mail à l'élève (abonnement activé ou reçu refusé).
 // Elle est appelée par un « Database Webhook » (cocher Insert ET Update) sur la table payments.
 // Secrets à définir (Edge Functions > Secrets) : ADMIN_EMAIL, SMTP_USER, SMTP_PASS, WEBHOOK_SECRET, SITE_URL (facultatif).
@@ -15,6 +16,21 @@ async function sendMail(to, subject, content, html) {
   const client = new SMTPClient({ connection: { hostname: "smtp.gmail.com", port: 465, tls: true, auth: { username: user, password: Deno.env.get("SMTP_PASS") } } });
   await client.send({ from: "Fahhemni <" + user + ">", to, subject, content, html });
   await client.close();
+}
+
+// E-mail à l'élève quand son essai gratuit est terminé.
+async function notifyTrialEnd(rec) {
+  const site = (Deno.env.get("SITE_URL") || "https://fahhemni.elkamelnada71.workers.dev").replace(/\/$/, "");
+  const hello = rec.first_name ? "Bonjour " + rec.first_name + "," : "Bonjour,";
+  const subject = "Ton essai gratuit Fahhemni est terminé";
+  const text = hello + "\n\nTon essai gratuit de 3 jours est terminé : le chapitre offert est maintenant fermé.\n\nPour continuer avec tous les cours, exercices corrigés et fiches de ta classe :\n- 30 DT pour 1 mois, ou\n- 100 DT pour 1 an (8,33 DT par mois).\n\nS'abonner : " + site + "/#tarifs\n";
+  const html = '<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#17192B"><div style="background:#141A6B;color:#fff;padding:18px 22px;font-size:20px;font-weight:bold">Ton essai gratuit est terminé</div>' +
+    '<p style="margin:16px 0">' + esc(hello) + "</p><p>Ton essai gratuit de 3 jours est terminé : le chapitre offert est maintenant fermé.</p>" +
+    "<p>Pour continuer avec <b>tous les cours, exercices corrigés et fiches</b> de ta classe :</p><ul><li><b>30 DT</b> pour 1 mois</li><li><b>100 DT</b> pour 1 an (8,33 DT par mois)</li></ul>" +
+    '<p><a href="' + esc(site) + '/#tarifs" style="background:#1E2FA0;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:bold;display:inline-block">Voir les tarifs</a></p>' +
+    '<p style="color:#4B5070;font-size:13px">Fahhemni · فهّمني</p></div>';
+  try { await sendMail(rec.email, subject, text, html); } catch (e) { return new Response("envoi impossible", { status: 500 }); }
+  return new Response("ok", { status: 200 });
 }
 
 // E-mail à l'élève quand l'admin a validé ou refusé son reçu.
@@ -61,6 +77,7 @@ Deno.serve(async (req) => {
   let body;
   try { body = await req.json(); } catch (e) { return new Response("corps invalide", { status: 400 }); }
   const rec = body && body.record;
+  if (body && body.type === "TRIAL_END" && rec && rec.email) return await notifyTrialEnd(rec);
   if (!body || body.table !== "payments" || !rec) return new Response("ignoré", { status: 200 });
   const old = body.old_record || {};
   if (body.type === "UPDATE") {

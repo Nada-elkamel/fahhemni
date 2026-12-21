@@ -140,4 +140,47 @@ reset role;
 set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
 select pg_temp.expect_eq((select public.session_status('bbbbbbbbbbbbbbbbbbbb')), 'none', 'la session d''un élève n''affecte pas un autre');
 reset role;
+-- ===== essai gratuit de 3 jours =====
+insert into public.lessons (id, content, classes) values ('info-arith', '{"x":3}', '{"3|info"}'), ('info-tableaux', '{"x":4}', '{"3|info"}') on conflict (id) do nothing;
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000000c4', 'meme-tel@test.tn', '{"first_name":"Z","last_name":"Z","phone":"22123456","level":"3","section":"info"}'),
+  ('00000000-0000-0000-0000-0000000000c5', 'mauvais-tel@test.tn', '{"first_name":"Z","last_name":"Z","phone":"123","level":"3","section":"info"}');
+select pg_temp.expect_eq((select trial_eligible::text from public.profiles where user_id = '00000000-0000-0000-0000-0000000000c1'), 'true', 'nouvel élève : essai autorisé');
+select pg_temp.expect_eq((select trial_eligible::text from public.profiles where user_id = '00000000-0000-0000-0000-0000000000c4'), 'false', 'même téléphone : pas de second essai');
+select pg_temp.expect_eq((select trial_eligible::text from public.profiles where user_id = '00000000-0000-0000-0000-0000000000c5'), 'false', 'téléphone invalide : pas d''essai');
+select pg_temp.expect_eq((select trial_eligible::text from public.profiles where user_id = '00000000-0000-0000-0000-0000000000c3'), 'false', 'classe invalide : pas d''essai');
+select pg_temp.expect_eq((select trial_eligible::text from public.profiles where user_id = '00000000-0000-0000-0000-00000000000a'), 'false', 'ancien compte : pas d''essai');
+select pg_temp.expect_eq(public.trial_lesson('3','info') || ',' || public.trial_lesson('3','sci') || ',' || public.trial_lesson('2','sci') || ',' || public.trial_lesson('4','eco') || ',' || public.trial_lesson('4','info'), 'info-arith,info-tableaux,info-operations,info-access-1,info-tri-bulles', 'chapitre offert par classe');
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c1';
+select pg_temp.expect_eq((select count(*)::text from public.lessons), '0', 'avant le démarrage de l''essai : aucun cours');
+select pg_temp.expect_eq((select public.trial_info()->>'lesson'), 'info-arith', 'trial_info : chapitre offert');
+select pg_temp.expect_eq((select count(*)::text from public.lessons), '1', 'essai : un seul chapitre visible');
+select pg_temp.expect_eq((select id from public.lessons), 'info-arith', 'essai : le bon chapitre');
+select pg_temp.expect_error($$update public.profiles set trial_ends_at = now() + interval '99 days'$$, 'l''élève ne peut pas prolonger son essai');
+reset role;
+select pg_temp.expect_eq((select round(extract(epoch from (trial_ends_at - now())) / 86400)::text from public.profiles where user_id = '00000000-0000-0000-0000-0000000000c1'), '3', 'l''essai dure 3 jours');
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select pg_temp.expect_eq((select public.trial_info()->>'eligible'), 'false', 'ancien compte : trial_info non éligible');
+reset role;
+-- fin de l'essai
+update public.profiles set trial_ends_at = now() - interval '1 hour' where user_id = '00000000-0000-0000-0000-0000000000c1';
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c1';
+select pg_temp.expect_eq((select count(*)::text from public.lessons), '0', 'essai terminé : plus aucun cours');
+reset role;
+-- e-mail de fin d'essai : une seule fois, jamais à un abonné
+select pg_temp.expect_eq((select public.notify_trial_end()::text), '0', 'sans réglages : rien n''est envoyé');
+select pg_temp.expect_eq((select trial_end_notified::text from public.profiles where user_id = '00000000-0000-0000-0000-0000000000c1'), 'false', 'sans réglages : l''élève sera relancé plus tard');
+insert into public.app_settings values ('notify_url', 'https://fn.test/'), ('webhook_secret', 's3cret') on conflict (key) do update set value = excluded.value;
+select pg_temp.expect_eq((select public.notify_trial_end()::text), '1', 'un e-mail de fin d''essai envoyé');
+select pg_temp.expect_eq((select public.notify_trial_end()::text), '0', 'pas de second e-mail');
+select pg_temp.expect_eq((select body->'record'->>'email' || ',' || (body->>'type') || ',' || (headers->>'x-webhook-secret') from net.calls), 'nouveau@test.tn,TRIAL_END,s3cret', 'contenu de l''appel');
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c1';
+select pg_temp.expect_error($$select * from public.app_settings$$, 'réglages illisibles depuis l''API');
+select pg_temp.expect_error($$select public.notify_trial_end()$$, 'notify_trial_end non appelable par un élève');
+reset role;
+-- un élève déjà abonné ne reçoit pas l'e-mail
+insert into auth.users (id, email, raw_user_meta_data) values ('00000000-0000-0000-0000-0000000000c6', 'abonne@test.tn', '{"first_name":"A","last_name":"A","phone":"55111999","level":"3","section":"info"}');
+update public.profiles set trial_ends_at = now() - interval '1 hour' where user_id = '00000000-0000-0000-0000-0000000000c6';
+insert into public.subscriptions (user_id, plan, active_until) values ('00000000-0000-0000-0000-0000000000c6', 'annual', now() + interval '300 days');
+select pg_temp.expect_eq((select public.notify_trial_end()::text), '0', 'abonné : pas d''e-mail de fin d''essai');
 \echo TOUS LES TESTS SQL PASSENT

@@ -95,3 +95,20 @@ PYTHON=python3 node scripts/verify-exercises.cjs          # tous les chapitres
 PYTHON=python3 node scripts/verify-exercises.cjs info-pour # un chapitre
 ```
 (pandas et matplotlib sont nécessaires pour les chapitres Bac Économie.)
+
+## Essai gratuit de 3 jours
+
+Un chapitre est offert par classe pendant 3 jours (l'essai démarre à la première visite connectée) : 2ème Sc et Info → *Opérations élémentaires*, 3ème Info → *Algorithmes arithmétiques*, 3ème Sc → *Tableaux à une dimension*, Bac Sc et Info → *Tri à bulles*, Bac Éco → *Concepts et création d'une base de données*. Un seul essai par numéro de téléphone ; les comptes créés avant l'option n'y ont pas droit. Les règles sont dans `supabase/schema.sql` (`trial_lesson`, `trial_info`, politique RLS des leçons).
+
+L'e-mail « essai terminé » part d'une tâche `pg_cron` (toutes les 15 minutes) qui appelle la fonction `notify-admin`. Mise en place, une seule fois :
+
+1. Supabase → Database → Extensions : active **pg_cron** (et **pg_net**, déjà utilisé par les webhooks), puis relance `supabase/schema.sql`.
+2. SQL Editor (remplace les deux valeurs ; ne les partage avec personne) :
+
+```sql
+insert into public.app_settings (key, value) values
+  ('notify_url', 'https://VOTRE-PROJET.supabase.co/functions/v1/NOM-DE-LA-FONCTION'),
+  ('webhook_secret', 'LA-MEME-VALEUR-QUE-WEBHOOK_SECRET')
+on conflict (key) do update set value = excluded.value;
+```
+3. Redéploie la fonction avec le code de `supabase/functions/notify-admin/index.ts`.

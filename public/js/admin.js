@@ -95,16 +95,17 @@ async function load() {
 
 async function loadStudents() {
   const [pr, su] = await Promise.all([
-    sb.from('profiles').select('user_id,first_name,last_name,phone,email,level,section,created_at').order('created_at', { ascending: false }).limit(2000),
+    sb.from('profiles').select('user_id,first_name,last_name,phone,email,level,section,created_at,trial_eligible,trial_ends_at').order('created_at', { ascending: false }).limit(2000),
     sb.from('subscriptions').select('user_id,plan,active_until').limit(2000),
   ]);
   if (pr.error) { $('list').innerHTML = ''; $('count').textContent = 'Erreur de chargement : ' + pr.error.message; return; }
   const subs = Object.fromEntries((su.data || []).map(x => [x.user_id, x]));
-  $('list').innerHTML = `<table><thead><tr><th>Inscrit le</th><th>Prénom</th><th>Nom</th><th>Téléphone</th><th>E-mail</th><th>Classe</th><th>Abonnement</th></tr></thead><tbody>${pr.data.map(x => {
+  $('list').innerHTML = `<table><thead><tr><th>Inscrit le</th><th>Prénom</th><th>Nom</th><th>Téléphone</th><th>E-mail</th><th>Classe</th><th>Essai gratuit</th><th>Abonnement</th></tr></thead><tbody>${pr.data.map(x => {
     const s = subs[x.user_id], live = s && new Date(s.active_until) > new Date();
     const search = [x.first_name, x.last_name, x.phone, x.email, clsLabel(x.level, x.section)].join(' ').toLowerCase();
     return `<tr data-s="${esc(search)}"><td>${d(x.created_at)}</td><td>${esc(x.first_name) || '—'}</td><td>${esc(x.last_name) || '—'}</td><td>${esc(x.phone) || '—'}</td><td>${esc(x.email)}</td>
     <td><select data-cls="${x.user_id}" aria-label="Classe">${classOptions(x.level && x.section ? x.level + '|' + x.section : '')}</select></td>
+    <td>${x.trial_ends_at ? (new Date(x.trial_ends_at) > new Date() ? `<span class="st pending">En cours</span><br><small>jusqu'au ${d(x.trial_ends_at)}</small>` : `<span class="st rejected">Terminé</span><br><small>le ${d(x.trial_ends_at)}</small>`) : (x.trial_eligible ? '<small>pas encore commencé</small>' : '—')}</td>
     <td>${s ? `<span class="st ${live ? 'paid' : 'rejected'}">${live ? 'Actif' : 'Terminé'}</span><br><small>${s.plan === 'monthly' ? 'Mensuel' : 'Annuel'} · jusqu'au ${d(s.active_until)}</small>` : 'Aucun'}</td></tr>`;
   }).join('')}</tbody></table>`;
   document.querySelectorAll('[data-cls]').forEach(sel => (sel.onchange = async () => {

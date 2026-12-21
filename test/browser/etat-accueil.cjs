@@ -23,7 +23,7 @@ await p.click('#acct');await p.click('#out');await p.waitForTimeout(700);
 ok(await p.locator('.gate').isVisible(),'après déconnexion : barre jaune de retour');
 ok((await p.textContent('.hero .cta .btn:not(.ghost)'))==='Oui, je choisis ma classe','après déconnexion : bouton d\'origine');
 ok((await p.getAttribute('.hero .cta .btn:not(.ghost)','href'))==='#programmes','après déconnexion : lien d\'origine');
-ok((await p.textContent('.hero .small-note'))==='30 DT par mois ou 100 DT par an.','après déconnexion : note d\'origine');
+ok((await p.textContent('.hero .small-note'))==="3 jours d'essai gratuit avec un chapitre offert, puis 30 DT par mois ou 100 DT par an.",'après déconnexion : note d\'origine');
 await ctx.close();
 [p,ctx]=await page(EXPIRED,true);
 ok(await p.locator('.gate').isVisible()&&(await p.textContent('.hero .cta .btn:not(.ghost)'))==='Oui, je choisis ma classe','abonnement terminé : comme un non-abonné');

@@ -63,6 +63,11 @@ create table if not exists public.profiles (
   created_at timestamptz not null default now()
 );
 
+-- Essai gratuit de 3 jours (un chapitre offert par classe). Les comptes créés avant cette option n'y ont pas droit.
+alter table public.profiles add column if not exists trial_eligible boolean not null default false;
+alter table public.profiles add column if not exists trial_ends_at timestamptz;
+alter table public.profiles add column if not exists trial_end_notified boolean not null default false;
+
 -- 2. Fonctions utilitaires ---------------------------------------------------
 create or replace function public.is_admin()
 returns boolean language sql stable security definer set search_path = public as $$
@@ -80,6 +85,20 @@ returns boolean language sql stable security definer set search_path = public as
 $$;
 revoke all on function public.has_access() from public, anon;
 grant execute on function public.has_access() to authenticated;
+
+-- Chapitre offert pendant l'essai, selon la classe
+create or replace function public.trial_lesson(p_level text, p_section text)
+returns text language sql immutable as $$
+  select case p_level || '|' || p_section
+    when '2|sci'  then 'info-operations'
+    when '2|info' then 'info-operations'
+    when '3|info' then 'info-arith'
+    when '3|sci'  then 'info-tableaux'
+    when '4|sci'  then 'info-tri-bulles'
+    when '4|info' then 'info-tri-bulles'
+    when '4|eco'  then 'info-access-1'
+  end
+$$;
 
 -- Référence de virement : un code court et stable par élève (ex. FH-3A9C1), à écrire dans le motif du virement.
 alter table public.payments add column if not exists reference text;
@@ -126,7 +145,7 @@ returns trigger language plpgsql security definer set search_path = public as $$
 declare
   m jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
 begin
-  insert into public.profiles (user_id, email, first_name, last_name, phone, level, section)
+  insert into public.profiles (user_id, email, first_name, last_name, phone, level, section, trial_eligible)
   values (
     new.id,
     new.email,
@@ -134,7 +153,11 @@ begin
     left(m->>'last_name', 60),
     left(m->>'phone', 20),
     case when public.valid_class(m->>'level', m->>'section') then m->>'level' end,
-    case when public.valid_class(m->>'level', m->>'section') then m->>'section' end
+    case when public.valid_class(m->>'level', m->>'section') then m->>'section' end,
+    -- un seul essai par numéro de téléphone, et seulement si la classe est choisie
+    public.valid_class(m->>'level', m->>'section')
+      and coalesce(m->>'phone', '') ~ '^[2-579][0-9]{7}$'
+      and not exists (select 1 from public.profiles o where o.phone = left(m->>'phone', 20))
   )
   on conflict (user_id) do nothing;
   return new;
@@ -190,6 +213,12 @@ create policy lessons_subscribers on public.lessons
         where p.user_id = auth.uid() and p.level is not null and p.section is not null
           and (p.level || '|' || p.section) = any (lessons.classes)
       )
+    )
+    -- essai gratuit : seulement le chapitre offert de sa classe, pendant 3 jours
+    or exists (
+      select 1 from public.profiles p
+      where p.user_id = auth.uid() and p.trial_eligible and p.trial_ends_at > now()
+        and lessons.id = public.trial_lesson(p.level, p.section)
     )
   );
 
@@ -350,3 +379,67 @@ returns text language sql security definer set search_path = public as $$
 $$;
 revoke all on function public.session_status(text) from public, anon;
 grant execute on function public.session_status(text) to authenticated;
+
+-- 10. Essai gratuit de 3 jours -----------------------------------------------
+-- L'essai démarre à la première visite connectée (donc après confirmation de l'e-mail) et dure 3 jours.
+create or replace function public.trial_info()
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare p public.profiles%rowtype;
+begin
+  select * into p from public.profiles where user_id = auth.uid();
+  if not found or not p.trial_eligible or p.level is null or p.section is null then
+    return jsonb_build_object('eligible', false);
+  end if;
+  if p.trial_ends_at is null then
+    update public.profiles set trial_ends_at = now() + interval '3 days' where user_id = auth.uid() returning trial_ends_at into p.trial_ends_at;
+  end if;
+  return jsonb_build_object('eligible', true, 'lesson', public.trial_lesson(p.level, p.section), 'ends_at', p.trial_ends_at);
+end;
+$$;
+revoke all on function public.trial_info() from public, anon;
+grant execute on function public.trial_info() to authenticated;
+
+-- Réglages privés (illisibles depuis l'API) : adresse de la fonction d'e-mail et secret du webhook.
+create table if not exists public.app_settings (key text primary key, value text not null);
+alter table public.app_settings enable row level security;
+revoke all on public.app_settings from anon, authenticated;
+grant all on public.app_settings to service_role;
+
+-- Envoie (une seule fois) l'e-mail de fin d'essai aux élèves non abonnés. Appelée toutes les 15 minutes par pg_cron.
+create or replace function public.notify_trial_end()
+returns integer language plpgsql security definer set search_path = public as $$
+declare
+  r record; n integer := 0;
+  u text := (select value from public.app_settings where key = 'notify_url');
+  k text := (select value from public.app_settings where key = 'webhook_secret');
+begin
+  for r in
+    select p.user_id, p.email, p.first_name, p.level, p.section,
+           exists (select 1 from public.subscriptions s where s.user_id = p.user_id and s.active_until > now()) as subscribed
+      from public.profiles p
+     where p.trial_eligible and p.trial_ends_at < now() and not p.trial_end_notified and p.email is not null
+  loop
+    if not r.subscribed then
+      if u is null or k is null then return n; end if;   -- réglages absents : on réessaiera plus tard
+      perform net.http_post(
+        url := u,
+        headers := jsonb_build_object('Content-Type', 'application/json', 'x-webhook-secret', k),
+        body := jsonb_build_object('type', 'TRIAL_END', 'table', 'trial',
+                  'record', jsonb_build_object('user_id', r.user_id, 'email', r.email, 'first_name', r.first_name, 'lesson', public.trial_lesson(r.level, r.section))));
+      n := n + 1;
+    end if;
+    update public.profiles set trial_end_notified = true where user_id = r.user_id;
+  end loop;
+  return n;
+end;
+$$;
+revoke all on function public.notify_trial_end() from public, anon, authenticated;
+
+-- Planification toutes les 15 minutes (nécessite l'extension pg_cron : Database > Extensions > pg_cron)
+do $$
+begin
+  create extension if not exists pg_cron;
+  perform cron.schedule('fahhemni-trial-end', '*/15 * * * *', 'select public.notify_trial_end()');
+exception when others then
+  raise notice 'pg_cron indisponible (%): active-le dans Database > Extensions, puis relance ce fichier.', sqlerrm;
+end $$;

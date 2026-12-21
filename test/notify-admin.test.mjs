@@ -69,6 +69,15 @@ await call('POST', H, { ...up('paid'), old_record: { status: 'paid' } });   // p
 await call('POST', H, up('pending'));
 assert.equal(sent.length, 0, 'aucun e-mail sans passage de pending à paid/rejected');
 
+// e-mail de fin d'essai gratuit
+sent.length = 0;
+assert.equal((await call('POST', H, { type: 'TRIAL_END', table: 'trial', record: { email: 'aya@test.tn', first_name: 'Aya' } })).status, 200);
+assert.equal(sent.length, 1); assert.equal(sent[0].to, 'aya@test.tn');
+assert.match(sent[0].subject, /essai gratuit/); assert.ok(sent[0].content.includes('Bonjour Aya') && sent[0].content.includes('30 DT') && sent[0].content.includes('100 DT') && sent[0].content.includes('https://site.test/#tarifs'));
+sent.length = 0;
+assert.equal((await call('POST', {}, { type: 'TRIAL_END', table: 'trial', record: { email: 'x@y.tn' } })).status, 401);
+assert.equal(sent.length, 0, 'fin d\'essai : secret obligatoire');
+
 smtpFail = true;
 assert.equal((await call('POST', H, up('paid'))).status, 500, 'échec d\'envoi à l\'élève : erreur claire');
 assert.equal((await call('POST', H, ev())).status, 500, 'échec d\'envoi : erreur claire');

@@ -21,8 +21,8 @@ const p=await ctx.newPage();p.on('pageerror',e=>console.log('PAGEERR',e.message)
 await p.goto('http://localhost:8769/index.html');await p.evaluate(()=>localStorage['sb-main']=JSON.stringify({user:'sami@test.tn',id:'u1'}));await p.reload();await p.waitForTimeout(600);
 ok(await p.locator('#years article').count()===1,'accueil : une seule carte pour un élève connecté');
 ok((await p.textContent('#programmes h2')).includes('3ème année · Informatique'),'titre : sa classe');
-await p.goto('http://localhost:8769/app.html?lesson=info-tri-insertion');await p.waitForTimeout(700);
-ok((await p.textContent('.filters')).includes('3ème année · Informatique'),'app : classe verrouillée');
+await p.goto('http://localhost:8769/app.html?lesson=info-tri-insertion');await p.waitForTimeout(1500);
+ok((await p.textContent('#myclass')).includes('3ème année · Informatique'),'app : classe verrouillée');
 ok(!(await p.textContent('#toc')).includes('Le tri par insertion'),'app : un chapitre d\'une autre classe n\'est pas listé');
 ok((await p.textContent('#reader h1')).length>0&&!(await p.textContent('#reader h1')).includes('insertion'),'app : lien vers une autre classe ramené à sa classe');
 // même navigateur : session admin séparée

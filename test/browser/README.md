@@ -8,6 +8,8 @@ cd public && python3 -m http.server 8775 &
 node test/browser/qa.cjs      # connexion, déconnexion, classe de l'élève, protection contre l'injection de code
 node test/browser/sweep.cjs   # ouvre chaque cours et chaque onglet dans chaque classe
 node test/browser/session-unique.cjs  # session unique, référence de virement
+node test/browser/essai-gratuit.cjs  # essai gratuit de 3 jours
+node test/browser/fin-abonnement.cjs  # fermeture des cours à la fin de l'abonnement
 node test/browser/admin.cjs   # administration : reçus, élèves, changement de classe
 ```
 

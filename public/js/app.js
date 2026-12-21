@@ -13,8 +13,11 @@ const FH = (() => {
     return l ? l.label + (c ? ' · ' + c.label : '') : '';
   };
   const classOptions = () => LEVELS.flatMap(l => SECTIONS.filter(c => c.levels.includes(l.id)).map(c => `<option value="${l.id}|${c.id}">${classLabel(l.id, c.id)}</option>`)).join('');
+  let trial = null; // { lesson, ends_at } si l'élève a droit à l'essai gratuit
+  const trialOn = () => !!(trial && new Date(trial.ends_at) > new Date());
+  const canRead = id => isActive() || admin || (trialOn() && trial.lesson === id);
   const isActive = () => !!(sub && new Date(sub.active_until) > new Date());
-  const toast = (m, ms) => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), ms || 4200); };
+  const toast = (m, ms, n = 0) => { const t = $('toast'); if (!t) { if (n < 20) setTimeout(() => toast(m, ms, n + 1), 250); return; } t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), ms || 4200); };
 
   // Une seule session active par compte : se connecter ailleurs déconnecte l'ancien appareil.
   const TK = 'fh-session-token';
@@ -46,7 +49,7 @@ const FH = (() => {
     if (!sb) { paintHeader(); return; }
     const { data } = await sb.auth.getSession();
     session = data.session;
-    sub = null; profile = null; admin = false;
+    sub = null; profile = null; admin = false; trial = null;
     if (session) {
       const pr = await sb.from('profiles').select('first_name,last_name,phone,level,section').maybeSingle();
       profile = pr.data || null;
@@ -55,9 +58,16 @@ const FH = (() => {
       if (!admin && !(await sessionStillMine())) { await sb.auth.signOut({ scope: 'local' }); localStorage.removeItem(TK); session = null; profile = null; paintHeader(); document.dispatchEvent(new Event('fh:plan')); toast('Ton compte vient de se connecter sur un autre appareil : tu as été déconnecté ici. Un compte est personnel (un seul appareil à la fois).', 12000); return; }
       const r = await sb.from('subscriptions').select('plan,active_until,renew_reminder').maybeSingle();
       sub = r.data || null;
+      if (!admin && profile && profile.level) {
+        try { const t = await sb.rpc('trial_info'); if (t && t.data && t.data.eligible && t.data.ends_at) trial = { lesson: t.data.lesson, ends_at: t.data.ends_at }; } catch (e) { trial = null; }
+      }
     }
     paintHeader();
     document.dispatchEvent(new Event('fh:plan'));
+    if (session && trial && !trialOn() && !isActive() && localStorage.getItem('fh-trial-alert') !== trial.ends_at) {
+      localStorage.setItem('fh-trial-alert', trial.ends_at);
+      toast("Ton essai gratuit de 3 jours est terminé. Abonne-toi pour continuer : 30 DT par mois ou 100 DT par an.", 12000);
+    }
     if (session && !admin && !(profile && profile.level) && !profAsked && $('dProf')) { profAsked = true; openProfile(); }
   }
 
@@ -72,6 +82,16 @@ const FH = (() => {
       bar.innerHTML = `<span>Ton abonnement mensuel se termine ${left === 0 ? "aujourd'hui" : 'dans ' + left + ' jour' + (left > 1 ? 's' : '')}. Pour continuer, envoie un nouveau virement de 30 DT.</span> <button class="btn small light" id="renewgo">Renouveler</button>`;
       $('renewgo').onclick = () => checkout('monthly');
     } else if (bar) bar.remove();
+    // Essai gratuit : décompte et rappel du chapitre offert
+    let tb = $('trialbar');
+    if (!isActive() && trialOn()) {
+      const ms = new Date(trial.ends_at) - new Date(), d = Math.floor(ms / 864e5), h = Math.floor((ms % 864e5) / 36e5);
+      const left2 = d > 0 ? d + ' jour' + (d > 1 ? 's' : '') + (h ? ' ' + h + ' h' : '') : (h > 0 ? h + ' h' : "moins d'une heure");
+      const t = byId(trial.lesson);
+      if (!tb) { tb = document.createElement('div'); tb.id = 'trialbar'; tb.className = 'renewbar'; document.querySelector('.site-header').after(tb); }
+      tb.innerHTML = `<span>Essai gratuit : il te reste <b>${left2}</b>. Seul le chapitre « ${t ? t.title : 'offert'} » est ouvert. Abonne-toi pour débloquer tous les cours.</span> <button class="btn small light" id="trialgo">S'abonner</button>`;
+      $('trialgo').onclick = () => checkout('annual');
+    } else if (tb) tb.remove();
   }
 
   function mount() {
@@ -275,7 +295,7 @@ ${b.d17 ? `<p class="meth"><b>B. D17</b></p><dl><dt>Numéro</dt><dd class="rib">
   function renderToc(el, filter, current, pick, tab) {
     const list = TOC[filter.level + '|' + filter.section] || [];
     const groups = [['Au programme de la classe', list.filter(e => !e.rev)], ["Révision : cours vus les années d'avant", list.filter(e => e.rev)]].filter(g => g[1].length);
-    const row = (i, label, t, k) => `<li><button class="item" data-id="${i.id}" data-tab="${t}" data-ex="${k}" ${current === i.id && k === 0 && ((t === 'cours' && (!tab || tab === 'cours')) || (t === 'ex' && tab === 'ex')) ? 'aria-current="true"' : ''}><span class="t">${label}</span></button></li>`;
+    const row = (i, label, t, k) => `<li><button class="item" data-id="${i.id}" data-tab="${t}" data-ex="${k}" ${current === i.id && k === 0 && ((t === 'cours' && (!tab || tab === 'cours')) || (t === 'ex' && tab === 'ex')) ? 'aria-current="true"' : ''}><span class="t">${label}</span>${trialOn() && !isActive() && trial.lesson === i.id && t === 'cours' ? '<span class="free">Essai gratuit</span>' : ''}</button></li>`;
     el.innerHTML = groups.map(g => {
       const byChap = new Map();
       g[1].forEach(e => { const i = byId(e.id); if (!byChap.has(i.chapter)) byChap.set(i.chapter, []); byChap.get(i.chapter).push(i); });
@@ -304,8 +324,16 @@ ${b.d17 ? `<p class="meth"><b>B. D17</b></p><dl><dt>Numéro</dt><dd class="rib">
     if (!(await sessionStillMine())) await kickedOut();
   }
   // Fin d'abonnement : si la date de fin passe pendant que la page est ouverte, l'accès se ferme tout de suite.
-  let wasActive = false;
+  let wasActive = false, wasTrial = false;
   function watchExpiry() {
+    const nowTrial = trialOn() && !isActive();
+    if (nowTrial) paintHeader();                       // décompte
+    if (wasTrial && !nowTrial && !isActive()) {
+      paintHeader(); document.dispatchEvent(new Event('fh:plan'));
+      if (trial) localStorage.setItem('fh-trial-alert', trial.ends_at);
+      toast("Ton essai gratuit de 3 jours est terminé : le chapitre offert est fermé. Abonne-toi pour continuer (30 DT par mois ou 100 DT par an).", 12000);
+    }
+    wasTrial = nowTrial;
     const now = isActive();
     if (wasActive && !now) {
       paintHeader(); document.dispatchEvent(new Event('fh:plan'));
@@ -314,7 +342,7 @@ ${b.d17 ? `<p class="meth"><b>B. D17</b></p><dl><dt>Numéro</dt><dd class="rib">
     wasActive = now;
   }
   setInterval(watchExpiry, 15000);
-  document.addEventListener('fh:plan', () => { wasActive = isActive(); });
+  document.addEventListener('fh:plan', () => { wasActive = isActive(); wasTrial = trialOn() && !isActive(); });
   setInterval(watchActivation, 10000);
   setInterval(watchSession, 20000);
   document.addEventListener('visibilitychange', watchSession);
@@ -323,5 +351,5 @@ ${b.d17 ? `<p class="meth"><b>B. D17</b></p><dl><dt>Numéro</dt><dd class="rib">
   window.addEventListener('focus', watchActivation);
 
   const ready = refresh();
-  return { mount, user, subscription: () => sub, fmtDate: fmt, profile: () => profile, myClass, isAdmin: () => admin, classLabel, openAuth, checkout, renderToc, toast, isActive, ready, sb, configured: () => configured };
+  return { mount, user, canRead, trial: () => trial, trialOn, subscription: () => sub, fmtDate: fmt, profile: () => profile, myClass, isAdmin: () => admin, classLabel, openAuth, checkout, renderToc, toast, isActive, ready, sb, configured: () => configured };
 })();
