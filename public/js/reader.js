@@ -26,7 +26,7 @@ async function render(){
   const meta=byId(st.id);
   const l=meta;
   if(!l){rd.innerHTML=`<div class="empty"><h2>Les leçons de cette section arrivent</h2><p>Choisis une autre classe ou une autre section dans le sommaire. Les chapitres marqués « bientôt » seront publiés au fil de l'année.</p></div>`;return}
-  const ok=FH.isActive();
+  const ok=FH.isActive();watermark();
   const head=`<div class="rh"><div class="crumb">Informatique · ${meta.chapter}</div><h1>${meta.title}</h1></div>`;
   if(!ok){rd.innerHTML=head+`<div class="lock"><h2>Ce chapitre est réservé aux abonnés</h2><p>Il contient ${meta.nBlocks} blocs de cours avec leurs notes en darija, ${meta.exLevels.length} exercices corrigés (en algorithme et en Python), une fiche de révision imprimable et, selon le chapitre, un simulateur pas à pas.</p><p>L'abonnement annuel coûte 100 DT, soit 8,33 DT par mois. Le mensuel coûte 30 DT pour 30 jours.</p><p style="display:flex;gap:12px;flex-wrap:wrap;margin:0"><button class="btn" id="b1">S'abonner pour 100 DT par an</button><button class="btn ghost" id="b2">30 DT par mois</button></p></div>`;
     document.getElementById('b1').onclick=()=>FH.checkout('annual');document.getElementById('b2').onclick=()=>FH.checkout('monthly');return}
@@ -48,6 +48,13 @@ async function render(){
   rd.querySelectorAll('[role=tab]').forEach(b=>b.onclick=()=>{st.tab=b.dataset.t;render()});
   rd.querySelectorAll('.ctabs button').forEach(b=>b.onclick=()=>{const box=b.closest('.corr');box.querySelectorAll('.ctabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));box.querySelectorAll('.cpane').forEach(pn=>pn.hidden=pn.dataset.p!==b.dataset.p)});
   if(st.tab==='sim')mountSim(l);
+}
+function watermark(){
+  const t=FH.watermarkText();
+  if(!t||!FH.isActive()){rd.classList.remove('wm');rd.style.removeProperty('--wm');return}
+  const e=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="360" height="200"><text x="180" y="100" text-anchor="middle" transform="rotate(-24 180 100)" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#1E2FA0" fill-opacity="0.075">${e} · fahhemni</text></svg>`;
+  rd.style.setProperty('--wm',`url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`);rd.classList.add('wm');
 }
 document.addEventListener('fh:plan',()=>{cache={};applyClass();render()});
 function applyClass(){

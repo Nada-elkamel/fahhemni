@@ -16,6 +16,32 @@ const FH = (() => {
   const isActive = () => !!(sub && new Date(sub.active_until) > new Date());
   const toast = (m, ms) => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), ms || 4200); };
 
+  // Une seule session active par compte : se connecter ailleurs déconnecte l'ancien appareil.
+  const TK = 'fh-session-token';
+  const newToken = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''));
+  async function claimSession() {
+    const t = newToken();
+    const r = await sb.rpc('claim_session', { p_token: t });
+    if (!r || !r.error) localStorage.setItem(TK, t);
+  }
+  // true si la session est valide (ou si on ne peut pas savoir) ; false si un autre appareil a pris la place
+  async function sessionStillMine() {
+    const t = localStorage.getItem(TK);
+    if (!t) { try { await claimSession(); } catch (e) { /* hors ligne */ } return true; }
+    try {
+      const r = await sb.rpc('session_status', { p_token: t });
+      if (r && r.data === 'other') return false;
+      if (r && r.data === 'none') await claimSession();
+    } catch (e) { /* réseau coupé : on réessaiera */ }
+    return true;
+  }
+  async function kickedOut() {
+    localStorage.removeItem(TK);
+    await sb.auth.signOut({ scope: 'local' });
+    await refresh();
+    toast('Ton compte vient de se connecter sur un autre appareil : tu as été déconnecté ici. Un compte est personnel (un seul appareil à la fois).', 12000);
+  }
+
   async function refresh() {
     if (!sb) { paintHeader(); return; }
     const { data } = await sb.auth.getSession();
@@ -26,6 +52,7 @@ const FH = (() => {
       profile = pr.data || null;
       const ad = await sb.rpc('is_admin');
       admin = !!ad.data;
+      if (!admin && !(await sessionStillMine())) { await sb.auth.signOut({ scope: 'local' }); localStorage.removeItem(TK); session = null; profile = null; paintHeader(); document.dispatchEvent(new Event('fh:plan')); toast('Ton compte vient de se connecter sur un autre appareil : tu as été déconnecté ici. Un compte est personnel (un seul appareil à la fois).', 12000); return; }
       const r = await sb.from('subscriptions').select('plan,active_until,renew_reminder').maybeSingle();
       sub = r.data || null;
     }
@@ -122,6 +149,7 @@ const FH = (() => {
       if (signup && r.data.user && r.data.user.identities && r.data.user.identities.length === 0) { return showErr('authErr', 'Cette adresse a déjà un compte. Clique sur « J\'ai déjà un compte » pour te connecter, ou utilise une autre adresse.'); }
       $('dAuth').close();
       if (signup && !r.data.session) { toast('Compte créé. Ouvre le lien que tu as reçu par e-mail pour confirmer ton adresse (regarde aussi les courriers indésirables), puis connecte-toi.', 9000); return; }
+      if (r.data && r.data.session) { try { await claimSession(); } catch (e) { /* vérifié au prochain chargement */ } }
       await refresh(); toast('Connecté');
       const f = afterAuth; afterAuth = null; if (f) f();
     };
@@ -181,17 +209,18 @@ const FH = (() => {
       await refresh(); toast("Abonnement résilié. Accès jusqu'au " + fmt(sub.active_until));
     };
     $('resume').onclick = async () => { await sb.rpc('set_reminder', { enabled: true }); $('dAcc').close(); await refresh(); toast('Rappel de renouvellement réactivé'); };
-    $('out').onclick = async () => { await sb.auth.signOut(); $('dAcc').close(); location.href = './'; };
+    $('out').onclick = async () => { localStorage.removeItem(TK); await sb.auth.signOut(); $('dAcc').close(); location.href = './'; };
 
     if (sb) sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') $('dPw').showModal(); });
   }
 
+  let payRef = '';
   const bank = () => Object.assign({ rib: '', holder: '', bank: '', whatsapp: '' }, cfg.PAYMENT || {});
   function paintBank() {
     const plan = document.querySelector('input[name=pl]:checked').value, b = bank();
     const set = !!b.rib && !/VOTRE/i.test(b.rib);
     $('bankBox').innerHTML = set
-      ? `<p><b>1. Fais un virement de ${PLANS[plan].price} DT</b> vers :</p><dl><dt>Bénéficiaire</dt><dd>${b.holder}</dd><dt>RIB</dt><dd class="rib">${b.rib}</dd>${b.bank ? `<dt>Banque</dt><dd>${b.bank}</dd>` : ''}</dl><p>Écris ton adresse e-mail dans le motif du virement.</p><p><b>2. Envoie le reçu</b> ci-dessous.</p>`
+      ? `<p><b>1. Fais un virement de ${PLANS[plan].price} DT</b> vers :</p><dl><dt>Bénéficiaire</dt><dd>${b.holder}</dd><dt>RIB</dt><dd class="rib">${b.rib}</dd>${b.bank ? `<dt>Banque</dt><dd>${b.bank}</dd>` : ''}</dl><p>Écris cette référence dans le <b>motif du virement</b> : <b class="ref">${payRef || '…'}</b></p><p><b>2. Envoie le reçu</b> ci-dessous.</p>`
       : `<p class="err">Le RIB n'est pas encore renseigné dans public/js/config.js.</p>`;
     $('payBtn').disabled = !set;
   }
@@ -228,7 +257,9 @@ const FH = (() => {
     const r = await sb.from('payments').select('status').eq('status', 'pending').maybeSingle();
     if (r.data) { toast('Ton reçu est déjà en cours de vérification. Tu seras averti dès que ton accès sera ouvert.'); return; }
     const radio = document.querySelector(`input[name=pl][value=${type || 'annual'}]`);
-    radio.checked = true; paintBank(); $('dPay').showModal();
+    radio.checked = true;
+    try { const q = await sb.rpc('my_payment_ref'); payRef = q.data || ''; } catch (e) { payRef = ''; }
+    paintBank(); $('dPay').showModal();
   }
 
   function renderToc(el, filter, current, pick, tab) {
@@ -258,10 +289,17 @@ const FH = (() => {
       }
     } catch (e) { /* réseau coupé : on réessaiera */ } finally { checking = false; }
   }
+  async function watchSession() {
+    if (!sb || !session || admin || document.hidden || !localStorage.getItem(TK)) return;
+    if (!(await sessionStillMine())) await kickedOut();
+  }
   setInterval(watchActivation, 10000);
+  setInterval(watchSession, 20000);
+  document.addEventListener('visibilitychange', watchSession);
+  window.addEventListener('focus', watchSession);
   document.addEventListener('visibilitychange', watchActivation);
   window.addEventListener('focus', watchActivation);
 
   const ready = refresh();
-  return { mount, user, subscription: () => sub, fmtDate: fmt, profile: () => profile, myClass, isAdmin: () => admin, classLabel, openAuth, checkout, renderToc, toast, isActive, ready, sb, configured: () => configured };
+  return { mount, user, watermarkText: () => (!session || admin ? '' : ((((profile && profile.first_name) || '') + ' ' + ((profile && profile.last_name) || '')).trim() + (profile && profile.phone ? ' · ' + profile.phone : '')).trim() || user().email),  subscription: () => sub, fmtDate: fmt, profile: () => profile, myClass, isAdmin: () => admin, classLabel, openAuth, checkout, renderToc, toast, isActive, ready, sb, configured: () => configured };
 })();

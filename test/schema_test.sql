@@ -115,4 +115,29 @@ select pg_temp.expect_eq((select status || ':' || admin_note from public.payment
 set role anon;
 select pg_temp.expect_error($$select * from public.lessons$$, 'un visiteur anonyme n''accède à rien');
 reset role;
+-- ===== référence de virement =====
+select pg_temp.expect_eq((select count(*)::text from public.payments where reference is null), '0', 'chaque paiement a une référence');
+select pg_temp.expect_eq((select reference from public.payments where receipt_path like '%r4.png'), public.payment_ref('00000000-0000-0000-0000-00000000000a'), 'la référence dépend de l''élève');
+select pg_temp.expect_eq((select (public.payment_ref('00000000-0000-0000-0000-00000000000a') ~ '^FH-[0-9A-F]{5}$')::text), 'true', 'format FH-XXXXX');
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select pg_temp.expect_eq((select public.my_payment_ref()), public.payment_ref('00000000-0000-0000-0000-00000000000a'), 'my_payment_ref donne la référence de l''élève connecté');
+reset role;
+set role anon;
+select pg_temp.expect_error($$select public.my_payment_ref()$$, 'un visiteur ne peut pas lire une référence');
+reset role;
+
+-- ===== une seule session active =====
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select pg_temp.expect_eq((select public.session_status('aaaaaaaaaaaaaaaaaaaa')), 'none', 'aucune session enregistrée');
+select public.claim_session('aaaaaaaaaaaaaaaaaaaa');
+select pg_temp.expect_eq((select public.session_status('aaaaaaaaaaaaaaaaaaaa')), 'ok', 'appareil A : session valide');
+select public.claim_session('bbbbbbbbbbbbbbbbbbbb');
+select pg_temp.expect_eq((select public.session_status('aaaaaaaaaaaaaaaaaaaa')), 'other', 'appareil A : remplacé par B');
+select pg_temp.expect_eq((select public.session_status('bbbbbbbbbbbbbbbbbbbb')), 'ok', 'appareil B : session valide');
+select pg_temp.expect_error($$select public.claim_session('court')$$, 'jeton trop court refusé');
+select pg_temp.expect_error($$select * from public.active_sessions$$, 'la table des sessions est illisible côté API');
+reset role;
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select pg_temp.expect_eq((select public.session_status('bbbbbbbbbbbbbbbbbbbb')), 'none', 'la session d''un élève n''affecte pas un autre');
+reset role;
 \echo TOUS LES TESTS SQL PASSENT

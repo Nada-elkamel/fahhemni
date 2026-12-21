@@ -57,7 +57,7 @@ async function load() {
   pendingCount = cnt.count || 0;
   drawTabs();
   if (tab === 'students') return loadStudents();
-  let q = sb.from('payments').select('id,user_id,email,plan,amount_millimes,status,receipt_path,created_at,admin_note').order('created_at', { ascending: tab === 'pending' }).limit(500);
+  let q = sb.from('payments').select('id,user_id,email,plan,amount_millimes,status,receipt_path,created_at,admin_note,reference').order('created_at', { ascending: tab === 'pending' }).limit(500);
   if (tab === 'pending') q = q.eq('status', 'pending');
   const r = await q;
   if (r.error) { $('list').innerHTML = ''; $('count').textContent = 'Erreur de chargement : ' + r.error.message; return; }
@@ -68,10 +68,10 @@ async function load() {
   const urls = {};
   await Promise.all(rows.map(async p => { const s = await sb.storage.from('receipts').createSignedUrl(p.receipt_path, 600); urls[p.id] = s.data ? s.data.signedUrl : null; }));
   const ST = { pending: 'En attente', paid: 'Validé', rejected: 'Refusé', failed: 'Échoué' };
-  $('list').innerHTML = rows.length ? `<table><thead><tr><th>Date</th><th>Prénom</th><th>Nom</th><th>Téléphone</th><th>Classe</th><th>E-mail</th><th>Offre</th><th>Montant</th><th>Reçu</th><th>Statut</th><th></th></tr></thead><tbody>${rows.map(p => {
+  $('list').innerHTML = rows.length ? `<table><thead><tr><th>Date</th><th>Prénom</th><th>Nom</th><th>Téléphone</th><th>Classe</th><th>E-mail</th><th>Référence</th><th>Offre</th><th>Montant</th><th>Reçu</th><th>Statut</th><th></th></tr></thead><tbody>${rows.map(p => {
     const x = prof[p.user_id] || {};
-    const s = [x.first_name, x.last_name, x.phone, p.email, clsLabel(x.level, x.section)].join(' ').toLowerCase();
-    return `<tr data-s="${esc(s)}"><td>${dt(p.created_at)}</td><td>${esc(x.first_name) || '—'}</td><td>${esc(x.last_name) || '—'}</td><td>${esc(x.phone) || '—'}</td><td>${esc(clsLabel(x.level, x.section))}</td><td>${esc(p.email)}</td>
+    const s = [x.first_name, x.last_name, x.phone, p.email, p.reference, clsLabel(x.level, x.section)].join(' ').toLowerCase();
+    return `<tr data-s="${esc(s)}"><td>${dt(p.created_at)}</td><td>${esc(x.first_name) || '—'}</td><td>${esc(x.last_name) || '—'}</td><td>${esc(x.phone) || '—'}</td><td>${esc(clsLabel(x.level, x.section))}</td><td>${esc(p.email)}</td><td><b>${esc(p.reference) || '—'}</b></td>
     <td>${p.plan === 'monthly' ? 'Mensuel' : 'Annuel'}</td><td>${p.amount_millimes / 1000} DT</td>
     <td>${urls[p.id] ? `<a href="${esc(urls[p.id])}" target="_blank" rel="noopener">Voir le reçu</a>` : '—'}</td>
     <td><span class="st ${p.status}">${ST[p.status] || p.status}</span>${p.admin_note ? '<br><small>' + esc(p.admin_note) + '</small>' : ''}</td>

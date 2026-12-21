@@ -81,11 +81,18 @@ $$;
 revoke all on function public.has_access() from public, anon;
 grant execute on function public.has_access() to authenticated;
 
+-- Référence de virement : un code court et stable par élève (ex. FH-3A9C1), à écrire dans le motif du virement.
+alter table public.payments add column if not exists reference text;
+create or replace function public.payment_ref(p_user uuid)
+returns text language sql immutable as $$ select 'FH-' || upper(substr(md5('fahhemni:' || p_user::text), 1, 5)) $$;
+update public.payments set reference = public.payment_ref(user_id) where reference is null;
+
 -- L'e-mail est copié depuis le compte (l'élève ne peut pas le falsifier)
 create or replace function public.payments_fill_email()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
   new.email := (select u.email from auth.users u where u.id = new.user_id);
+  new.reference := public.payment_ref(new.user_id);
   return new;
 end;
 $$;
@@ -306,3 +313,40 @@ end;
 $$;
 revoke all on function public.admin_set_class(uuid, text, text) from public, anon;
 grant execute on function public.admin_set_class(uuid, text, text) to authenticated;
+
+-- 8. Référence de virement visible par l'élève ------------------------------
+create or replace function public.my_payment_ref()
+returns text language sql security definer set search_path = public as $$ select public.payment_ref(auth.uid()) $$;
+revoke all on function public.my_payment_ref() from public, anon;
+grant execute on function public.my_payment_ref() to authenticated;
+
+-- 9. Une seule session active par élève -------------------------------------
+-- Chaque connexion « prend la place » de la précédente : l'ancien appareil est déconnecté à sa prochaine vérification.
+create table if not exists public.active_sessions (
+  user_id    uuid primary key references auth.users (id) on delete cascade,
+  token      text not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.active_sessions enable row level security;
+revoke all on public.active_sessions from anon, authenticated;
+grant all on public.active_sessions to service_role;
+
+create or replace function public.claim_session(p_token text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'non connecté'; end if;
+  if p_token is null or length(p_token) < 16 or length(p_token) > 80 then raise exception 'jeton invalide'; end if;
+  insert into public.active_sessions (user_id, token) values (auth.uid(), p_token)
+  on conflict (user_id) do update set token = excluded.token, updated_at = now();
+end;
+$$;
+revoke all on function public.claim_session(text) from public, anon;
+grant execute on function public.claim_session(text) to authenticated;
+
+-- 'ok' : cet appareil est le bon ; 'other' : un autre appareil s'est connecté depuis ; 'none' : aucune session enregistrée
+create or replace function public.session_status(p_token text)
+returns text language sql security definer set search_path = public as $$
+  select coalesce((select case when token = p_token then 'ok' else 'other' end from public.active_sessions where user_id = auth.uid()), 'none')
+$$;
+revoke all on function public.session_status(text) from public, anon;
+grant execute on function public.session_status(text) to authenticated;
