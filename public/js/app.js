@@ -303,6 +303,18 @@ ${b.d17 ? `<p class="meth"><b>B. D17</b></p><dl><dt>Numéro</dt><dd class="rib">
     if (!sb || !session || admin || document.hidden || !localStorage.getItem(TK)) return;
     if (!(await sessionStillMine())) await kickedOut();
   }
+  // Fin d'abonnement : si la date de fin passe pendant que la page est ouverte, l'accès se ferme tout de suite.
+  let wasActive = false;
+  function watchExpiry() {
+    const now = isActive();
+    if (wasActive && !now) {
+      paintHeader(); document.dispatchEvent(new Event('fh:plan'));
+      toast("Ton abonnement est terminé : les cours sont fermés. Pour continuer, fais un nouveau paiement.", 10000);
+    }
+    wasActive = now;
+  }
+  setInterval(watchExpiry, 15000);
+  document.addEventListener('fh:plan', () => { wasActive = isActive(); });
   setInterval(watchActivation, 10000);
   setInterval(watchSession, 20000);
   document.addEventListener('visibilitychange', watchSession);
@@ -311,5 +323,5 @@ ${b.d17 ? `<p class="meth"><b>B. D17</b></p><dl><dt>Numéro</dt><dd class="rib">
   window.addEventListener('focus', watchActivation);
 
   const ready = refresh();
-  return { mount, user, watermarkText: () => (!session || admin ? '' : ((((profile && profile.first_name) || '') + ' ' + ((profile && profile.last_name) || '')).trim() + (profile && profile.phone ? ' · ' + profile.phone : '')).trim() || user().email),  subscription: () => sub, fmtDate: fmt, profile: () => profile, myClass, isAdmin: () => admin, classLabel, openAuth, checkout, renderToc, toast, isActive, ready, sb, configured: () => configured };
+  return { mount, user, subscription: () => sub, fmtDate: fmt, profile: () => profile, myClass, isAdmin: () => admin, classLabel, openAuth, checkout, renderToc, toast, isActive, ready, sb, configured: () => configured };
 })();

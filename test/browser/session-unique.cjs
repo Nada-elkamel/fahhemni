@@ -1,4 +1,4 @@
-// Session unique, filigrane et référence de virement (faux Supabase, état « serveur » partagé entre deux appareils).
+// Session unique et référence de virement (faux Supabase, état « serveur » partagé entre deux appareils).
 const {chromium}=require('playwright');
 const STUB=`window.supabase={createClient:()=>{const g=()=>JSON.parse(localStorage.db||'{}'),has=()=>localStorage.logged==='1';
 const q=t=>{const o={select:()=>o,eq:()=>o,order:()=>o,limit:()=>o,maybeSingle:async()=>{const d=g();return{data:has()?(t==='profiles'?d.profile:t==='subscriptions'?d.sub:null):null}},then:r=>r({data:[],error:null})};return o};
@@ -16,17 +16,12 @@ async function device(){const ctx=await b.newContext();await ctx.exposeFunction(
  const p=await ctx.newPage();p.on('pageerror',e=>console.log('PAGEERR',e.message));return p}
 const A=await device();await A.goto(BASE+'app.html?lesson=info-pour');await A.waitForTimeout(1200);
 ok(!!(await A.evaluate(()=>localStorage['fh-session-token'])),'appareil A : session enregistrée à la première ouverture');
-ok(await A.locator('#reader.wm').count()===1,'appareil A : filigrane actif pour un abonné');
-const wm=await A.evaluate(()=>decodeURIComponent(getComputedStyle(document.getElementById('reader')).getPropertyValue('--wm')));
-ok(wm.includes('Aya Trabelsi')&&wm.includes('22123456'),'filigrane : nom et téléphone de l\'élève');
 // l'élève se connecte sur un autre appareil
 const B=await device();await B.goto(BASE+'app.html?lesson=info-pour');await B.waitForTimeout(1200);
-ok(await B.locator('#reader.wm').count()===1,'appareil B : connecté et filigrane actif');
 await A.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
 await A.waitForFunction(()=>localStorage.logged==='0',null,{timeout:8000}).catch(()=>{});
 ok(await A.evaluate(()=>localStorage.logged)==='0','appareil A : déconnecté quand B se connecte');
 ok((await A.evaluate(()=>window.__signout&&window.__signout.scope))==='local','déconnexion locale seulement (B reste connecté)');
-ok(await A.locator('#reader.wm').count()===0,'appareil A : plus de filigrane ni de cours');
 ok((await A.textContent('#toast')).includes('autre appareil'),'appareil A : message explicatif');
 await B.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await B.waitForTimeout(800);
 ok(await B.evaluate(()=>localStorage.logged)==='1','appareil B : reste connecté');
