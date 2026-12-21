@@ -12,7 +12,7 @@ let tok=null;const srv=(fn,a)=>{if(fn==='claim_session'){tok=a.p_token;return nu
 async function device(){const ctx=await b.newContext();await ctx.exposeFunction('srv',srv);
  await ctx.addInitScript(db=>{if(!localStorage.db){localStorage.db=JSON.stringify(db);localStorage.logged='1'}},DB);
  await ctx.route('**/@supabase/supabase-js@2',r=>r.fulfill({contentType:'text/javascript',body:STUB}));
- await ctx.route('**/js/config.js**',r=>r.fulfill({contentType:'text/javascript',body:"window.FH_CONFIG={SUPABASE_URL:'https://x.supabase.co',SUPABASE_ANON_KEY:'k',PAYMENT:{holder:'N',rib:'0330',bank:'B'}}"}));
+ await ctx.route('**/js/config.js**',r=>r.fulfill({contentType:'text/javascript',body:"window.FH_CONFIG={SUPABASE_URL:'https://x.supabase.co',SUPABASE_ANON_KEY:'k',PAYMENT:{holder:'N',rib:'0330',bank:'B',d17:'26155654'}}"}));
  const p=await ctx.newPage();p.on('pageerror',e=>console.log('PAGEERR',e.message));return p}
 const A=await device();await A.goto(BASE+'app.html?lesson=info-pour');await A.waitForTimeout(1200);
 ok(!!(await A.evaluate(()=>localStorage['fh-session-token'])),'appareil A : session enregistrée à la première ouverture');
@@ -33,5 +33,5 @@ ok(await B.evaluate(()=>localStorage.logged)==='1','appareil B : reste connecté
 // référence de virement
 const C=await device();await C.goto(BASE+'index.html');await C.waitForTimeout(1000);
 await C.evaluate(()=>FH.checkout('annual'));await C.waitForTimeout(800);
-ok((await C.textContent('#bankBox')).includes('FH-3A9C1'),'fenêtre de paiement : référence FH-3A9C1 affichée');
+const bx=await C.textContent('#bankBox');ok(bx.includes('FH-3A9C1'),'fenêtre de paiement : référence FH-3A9C1 affichée');ok(bx.includes('Où écrire la référence')&&bx.includes('guichet')&&bx.includes('26155654')&&bx.includes('D17'),'aide : où écrire la référence');
 await b.close();process.exit(bad?1:0)})();

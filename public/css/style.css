@@ -361,3 +361,8 @@ dialog input[type=tel]{font:inherit;width:100%;padding:.6em .8em;border:2px soli
 .reader.wm{position:relative}
 .reader.wm::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background-image:var(--wm);background-repeat:repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .ref{display:inline-block;background:#FFF4B8;border:1px dashed #B58900;border-radius:6px;padding:2px 10px;font-size:1.15em;letter-spacing:.06em;user-select:all}
+
+.bank .meth{margin:10px 0 4px}
+.howref{margin:8px 0 10px;background:#fff;border:1px dashed var(--ink);border-radius:4px;padding:6px 12px}
+.howref summary{cursor:pointer;font-weight:700}
+.howref ul{margin:0 0 8px;padding-left:20px}

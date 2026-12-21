@@ -100,7 +100,7 @@ const FH = (() => {
 <label class="radio"><input type="radio" name="pl" value="annual" checked> <span><b>Annuel : 100 DT</b><br><small>8,33 DT par mois, 260 DT d'économie</small></span></label>
 <label class="radio"><input type="radio" name="pl" value="monthly"> <span><b>Mensuel : 30 DT</b><br><small>30 jours d'accès</small></span></label>
 <div class="bank" id="bankBox"></div>
-<label for="rcpt">Reçu du virement : photo, capture d'écran ou PDF (5 Mo maximum)</label><div class="filezone"><input type="file" id="rcpt" class="sr" accept="image/jpeg,image/png,image/webp,application/pdf"><label class="filebtn" for="rcpt">Choisir le reçu</label><span class="fname" id="fname">Aucun fichier choisi</span></div>
+<label for="rcpt">Reçu du paiement : photo, capture d'écran ou PDF (5 Mo maximum)</label><div class="filezone"><input type="file" id="rcpt" class="sr" accept="image/jpeg,image/png,image/webp,application/pdf"><label class="filebtn" for="rcpt">Choisir le reçu</label><span class="fname" id="fname">Aucun fichier choisi</span></div>
 <p class="terms">Il n'y a aucun prélèvement automatique : tu fais un virement pour 30 jours (mensuel) ou 365 jours (annuel), et tu en refais un seulement si tu veux continuer. Ton accès s'ouvre dès que nous avons vérifié ton reçu.</p>
 <p class="err" id="payErr" role="alert" hidden></p>
 <div class="row"><button type="button" class="btn ghost small" data-close>Annuler</button><button class="btn small" id="payBtn">Envoyer le reçu</button></div></form></dialog>
@@ -215,12 +215,22 @@ const FH = (() => {
   }
 
   let payRef = '';
-  const bank = () => Object.assign({ rib: '', holder: '', bank: '', whatsapp: '' }, cfg.PAYMENT || {});
+  const bank = () => Object.assign({ rib: '', holder: '', bank: '', d17: '', whatsapp: '' }, cfg.PAYMENT || {});
   function paintBank() {
     const plan = document.querySelector('input[name=pl]:checked').value, b = bank();
     const set = !!b.rib && !/VOTRE/i.test(b.rib);
+    const ref = `<b class="ref">${payRef || '…'}</b>`;
     $('bankBox').innerHTML = set
-      ? `<p><b>1. Fais un virement de ${PLANS[plan].price} DT</b> vers :</p><dl><dt>Bénéficiaire</dt><dd>${b.holder}</dd><dt>RIB</dt><dd class="rib">${b.rib}</dd>${b.bank ? `<dt>Banque</dt><dd>${b.bank}</dd>` : ''}</dl><p>Écris cette référence dans le <b>motif du virement</b> : <b class="ref">${payRef || '…'}</b></p><p><b>2. Envoie le reçu</b> ci-dessous.</p>`
+      ? `<p><b>1. Paie ${PLANS[plan].price} DT</b>, au choix :</p>
+<p class="meth"><b>A. Virement bancaire</b></p><dl><dt>Bénéficiaire</dt><dd>${b.holder}</dd><dt>RIB</dt><dd class="rib">${b.rib}</dd>${b.bank ? `<dt>Banque</dt><dd>${b.bank}</dd>` : ''}</dl>
+${b.d17 ? `<p class="meth"><b>B. D17</b></p><dl><dt>Numéro</dt><dd class="rib">${b.d17}</dd><dt>Bénéficiaire</dt><dd>${b.holder}</dd></dl>` : ''}
+<p>Écris cette référence dans le <b>motif</b> du paiement : ${ref}</p>
+<details class="howref"><summary>Où écrire la référence ?</summary>
+<p><b>Application bancaire :</b> le motif (ou libellé) se trouve sur l'écran où l'on saisit le bénéficiaire, le RIB et le montant, juste avant de confirmer. Écris seulement ${ref}, rien d'autre.</p>
+<p><b>Si ta banque n'a pas ce champ, ou si tu paies au guichet ou par un agent :</b></p>
+<ul><li>Au guichet : demande au conseiller d'écrire le code sur l'ordre de virement.</li><li>Poste ou autre voie : note le code à la main sur le reçu avant de le photographier.</li>${b.d17 ? `<li>D17 : écris le code dans le message du transfert s'il y a un champ pour cela, et paie depuis le numéro de téléphone de ton compte Fahhemni.</li>` : ''}</ul>
+<p><b>Dans tous les cas, le code doit être lisible sur la photo du reçu.</b></p></details>
+<p><b>2. Envoie le reçu</b> ci-dessous.</p>`
       : `<p class="err">Le RIB n'est pas encore renseigné dans public/js/config.js.</p>`;
     $('payBtn').disabled = !set;
   }

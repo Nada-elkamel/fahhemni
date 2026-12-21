@@ -8,5 +8,6 @@ window.FH_CONFIG = {
     holder: 'Nada El kamel',
     rib: '03301030011200006753',
     bank: 'Banque Nationale Agricole',
+    d17: '26155654',
   },
 };
