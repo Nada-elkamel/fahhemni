@@ -61,7 +61,7 @@ await ctx.close();
 // 6. injection de code dans les champs saisis par l'élève
 const XSS='<img src=x onerror="window.__x=1">';
 ctx=await ctxWith({profile:{first_name:XSS,last_name:XSS,phone:'22123456',level:'3',section:'info'},sub:SUB,
- pay:[{id:'p1',user_id:'u2',email:XSS+'@a.tn',plan:'annual',amount_millimes:100000,status:'pending',receipt_path:'u2/1.png',created_at:new Date().toISOString(),admin_note:XSS}],
+ pay:[{id:'p1',user_id:'u2',email:XSS+'@a.tn',plan:'annual',amount_millimes:130000,status:'pending',receipt_path:'u2/1.png',created_at:new Date().toISOString(),admin_note:XSS}],
  profiles:[{user_id:'u2',first_name:XSS,last_name:XSS,phone:XSS,email:XSS,level:'4',section:'eco',created_at:new Date().toISOString()}],subs:[]},{user:'admin@test.tn',id:'adm'});
 p=await ctx.newPage();p.on('pageerror',e=>console.log('PAGEERR',e.message));
 await p.goto(BASE+'index.html');await p.waitForTimeout(500);await p.click('#acct');await p.waitForTimeout(300);

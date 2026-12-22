@@ -3,7 +3,7 @@ const FH = (() => {
   const cfg = window.FH_CONFIG || {};
   const configured = !!(window.supabase && cfg.SUPABASE_URL && !/VOTRE/.test(cfg.SUPABASE_URL) && cfg.SUPABASE_ANON_KEY && !/VOTRE/.test(cfg.SUPABASE_ANON_KEY));
   const sb = configured ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
-  const PLANS = { monthly: { label: 'Mensuel', price: 30 }, annual: { label: 'Annuel', price: 100 } };
+  const PLANS = { monthly: { label: 'Mensuel', price: 30 }, annual: { label: 'Annuel', price: 130 } };
   let session = null, sub = null, profile = null, admin = false, profAsked = false;
   const $ = id => document.getElementById(id);
   const fmt = t => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -66,7 +66,7 @@ const FH = (() => {
     document.dispatchEvent(new Event('fh:plan'));
     if (session && trial && !trialOn() && !isActive() && localStorage.getItem('fh-trial-alert') !== trial.ends_at) {
       localStorage.setItem('fh-trial-alert', trial.ends_at);
-      toast("Ton essai gratuit de 3 jours est terminé. Abonne-toi pour continuer : 30 DT par mois ou 100 DT par an.", 12000);
+      toast("Ton essai gratuit de 3 jours est terminé. Abonne-toi pour continuer : 30 DT par mois ou 130 DT par an.", 12000);
     }
     if (session && !admin && !(profile && profile.level) && !profAsked && $('dProf')) { profAsked = true; openProfile(); }
   }
@@ -117,7 +117,7 @@ const FH = (() => {
 <p class="err" id="profErr" role="alert" hidden></p>
 <div class="row"><button type="button" class="btn ghost small" data-close>Plus tard</button><button class="btn small" id="profBtn">Enregistrer</button></div></form></dialog>
 <dialog id="dPay"><form id="fPay"><h2>Choisis ton abonnement</h2>
-<label class="radio"><input type="radio" name="pl" value="annual" checked> <span><b>Annuel : 100 DT</b><br><small>8,33 DT par mois, 260 DT d'économie</small></span></label>
+<label class="radio"><input type="radio" name="pl" value="annual" checked> <span><b>Annuel : 130 DT</b><br><small>10,83 DT par mois, 230 DT d'économie</small></span></label>
 <label class="radio"><input type="radio" name="pl" value="monthly"> <span><b>Mensuel : 30 DT</b><br><small>30 jours d'accès</small></span></label>
 <div class="bank" id="bankBox"></div>
 <label for="rcpt">Reçu du paiement : photo, capture d'écran ou PDF (5 Mo maximum)</label><div class="filezone"><input type="file" id="rcpt" class="sr" accept="image/jpeg,image/png,image/webp,application/pdf"><label class="filebtn" for="rcpt">Choisir le reçu</label><span class="fname" id="fname">Aucun fichier choisi</span></div>
@@ -269,7 +269,7 @@ ${b.d17 ? `<p class="meth"><b>B. D17</b></p><dl><dt>Numéro</dt><dd class="rib">
       const live = isActive();
       t = sub.plan === 'monthly'
         ? (live ? (sub.renew_reminder ? `Abonnement mensuel, 30 DT. Accès jusqu'au ${fmt(sub.active_until)}. Pour continuer, envoie un nouveau virement.` : `Abonnement mensuel résilié. Accès jusqu'au ${fmt(sub.active_until)}, sans renouvellement.`) : `Abonnement mensuel terminé le ${fmt(sub.active_until)}.`)
-        : (live ? `Abonnement annuel, 100 DT. Accès jusqu'au ${fmt(sub.active_until)}.` : `Abonnement annuel terminé le ${fmt(sub.active_until)}.`);
+        : (live ? `Abonnement annuel, 130 DT. Accès jusqu'au ${fmt(sub.active_until)}.` : `Abonnement annuel terminé le ${fmt(sub.active_until)}.`);
     }
     $('accPlan').textContent = t;
     $('renew').textContent = isActive() ? 'Prolonger' : "S'abonner";
@@ -331,7 +331,7 @@ ${b.d17 ? `<p class="meth"><b>B. D17</b></p><dl><dt>Numéro</dt><dd class="rib">
     if (wasTrial && !nowTrial && !isActive()) {
       paintHeader(); document.dispatchEvent(new Event('fh:plan'));
       if (trial) localStorage.setItem('fh-trial-alert', trial.ends_at);
-      toast("Ton essai gratuit de 3 jours est terminé : le chapitre offert est fermé. Abonne-toi pour continuer (30 DT par mois ou 100 DT par an).", 12000);
+      toast("Ton essai gratuit de 3 jours est terminé : le chapitre offert est fermé. Abonne-toi pour continuer (30 DT par mois ou 130 DT par an).", 12000);
     }
     wasTrial = nowTrial;
     const now = isActive();

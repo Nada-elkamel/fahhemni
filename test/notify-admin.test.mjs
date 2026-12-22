@@ -14,7 +14,7 @@ globalThis.fetch = async (url) => {
 new Function('Deno', code)({ env: { get: (k) => secrets[k] }, serve: (h) => { handler = h; } });
 const H = { 'x-webhook-secret': 's3cret' };
 const call = (method, headers, body) => handler(new Request('https://fn.test/', { method, headers, body: body && JSON.stringify(body) }));
-const ev = (o = {}) => ({ type: 'INSERT', table: 'payments', record: { id: 'p1', user_id: 'u1', email: 'aya@test.tn', plan: 'annual', amount_millimes: 100000, ...o } });
+const ev = (o = {}) => ({ type: 'INSERT', table: 'payments', record: { id: 'p1', user_id: 'u1', email: 'aya@test.tn', plan: 'annual', amount_millimes: 130000, ...o } });
 
 assert.equal((await call('GET', H)).status, 405, 'GET refusé');
 let rr = await call('POST', {}, ev());
@@ -39,7 +39,7 @@ let r = await call('POST', H, ev());
 assert.equal(r.status, 200); assert.equal(sent.length, 1);
 const m = sent[0];
 assert.equal(m.to, 'admin@test.tn'); assert.equal(m.conn.connection.hostname, 'smtp.gmail.com');
-assert.match(m.subject, /Aya Trabelsi \(Annuel, 100 DT\)/);
+assert.match(m.subject, /Aya Trabelsi \(Annuel, 130 DT\)/);
 for (const t of ['55111222', 'aya@test.tn', 'Bac · Économie et gestion', 'https://site.test/admin.html']) { assert.ok(m.content.includes(t), 'texte : ' + t); assert.ok(m.html.includes(t), 'html : ' + t); }
 
 profileFail = true; sent.length = 0;
@@ -73,7 +73,7 @@ assert.equal(sent.length, 0, 'aucun e-mail sans passage de pending à paid/rejec
 sent.length = 0;
 assert.equal((await call('POST', H, { type: 'TRIAL_END', table: 'trial', record: { email: 'aya@test.tn', first_name: 'Aya' } })).status, 200);
 assert.equal(sent.length, 1); assert.equal(sent[0].to, 'aya@test.tn');
-assert.match(sent[0].subject, /essai gratuit/); assert.ok(sent[0].content.includes('Bonjour Aya') && sent[0].content.includes('30 DT') && sent[0].content.includes('100 DT') && sent[0].content.includes('https://site.test/#tarifs'));
+assert.match(sent[0].subject, /essai gratuit/); assert.ok(sent[0].content.includes('Bonjour Aya') && sent[0].content.includes('30 DT') && sent[0].content.includes('130 DT') && sent[0].content.includes('https://site.test/#tarifs'));
 sent.length = 0;
 assert.equal((await call('POST', {}, { type: 'TRIAL_END', table: 'trial', record: { email: 'x@y.tn' } })).status, 401);
 assert.equal(sent.length, 0, 'fin d\'essai : secret obligatoire');

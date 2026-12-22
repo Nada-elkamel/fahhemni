@@ -59,6 +59,52 @@ for (const l of M.LESSONS) {
     if (!ok) { fails++; console.log('ÉCHEC', label, '\n' + msg.split('\n').slice(-12).join('\n') + '\n'); }
   });
 }
+// Exemples des fiches de révision : chaque « expression → résultat » est évalué en Python
+const ckRunner = `import json, sys
+bad = 0
+for setup, expr, exp in json.load(sys.stdin):
+    ns = {}
+    if expr == "__sql__":
+        import sqlite3
+        j = json.loads(exp)
+        db = sqlite3.connect(":memory:")
+        try:
+            db.executescript(j["setup"])
+            rows = None
+            for st in [x for x in j["sql"].split(";") if x.strip()]:
+                cur = db.execute(st)
+                if cur.description: rows = [list(r) for r in cur.fetchall()]
+            if j.get("expect") is not None and rows != j["expect"]:
+                bad += 1; print("SQL :", j["sql"][:60], "=>", rows, "attendu", j["expect"])
+        except Exception as e:
+            bad += 1; print("SQL ERREUR :", j["sql"][:60], e)
+        continue
+    if expr == "__compile__":
+        try: compile(exp, "fiche", "exec")
+        except SyntaxError as e:
+            bad += 1; print("SYNTAXE :", e.msg, "ligne", e.lineno, "dans :", exp[:60])
+        continue
+    try:
+        exec(setup, ns)
+        got = eval(expr, ns)
+        want = eval(exp, ns)
+        if got != want:
+            bad += 1; print("ÉCART :", expr, "=>", repr(got), "attendu", repr(want))
+    except Exception as e:
+        bad += 1; print("ERREUR :", expr, "=>", e)
+sys.exit(1 if bad else 0)
+`;
+fs.writeFileSync(path.join(dir, '_ck.py'), ckRunner);
+let fiches = 0;
+for (const l of M.LESSONS) {
+  if (only && l.id !== only) continue;
+  const tests = (l.fiche && l.fiche.check) || [];
+  if (!tests.length) continue;
+  fiches += tests.length; total++;
+  const r = spawnSync(PY, ['-I', path.join(dir, '_ck.py')], { input: JSON.stringify(tests), encoding: 'utf8', cwd: dir, timeout: 30000 });
+  if (r.status !== 0) { fails++; console.log('ÉCHEC fiche', l.id, '\n' + (r.stdout + r.stderr).trim().split('\n').slice(-12).join('\n') + '\n'); }
+}
+if (fiches) console.log(fiches + ' exemples de fiches vérifiés');
 fs.rmSync(dir, { recursive: true, force: true });
 console.log(total + ' corrections exécutées, ' + fails + ' échec(s)' + (skipped ? ', ' + skipped + ' sans code ignorées' : ''));
 process.exit(fails ? 1 : 0);

@@ -198,7 +198,7 @@ create policy payments_insert_own on public.payments
     user_id = auth.uid()
     and status = 'pending'
     and receipt_path like auth.uid()::text || '/%'
-    and amount_millimes = case plan when 'monthly' then 30000 else 100000 end
+    and amount_millimes = case plan when 'monthly' then 30000 else 130000 end
   );
 
 drop policy if exists lessons_subscribers on public.lessons;

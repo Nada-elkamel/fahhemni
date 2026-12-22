@@ -14,3 +14,25 @@ const hX = (lvl, q, algo, py, o) => Object.assign({ lvl, q, algo, py }, o || {})
 const Z = (id, o) => { CHAPTERS[id] = o; };
 // Tableau simple (types, opérateurs…)
 const hT = (head, rows) => '<table><thead><tr>' + head.map(h => '<th>' + hE(h) + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+
+// ---- Fiches de révision ----------------------------------------------------------------------------------------
+// Une fiche = des sections numérotées (titre + HTML) et une liste de pièges. Y('id', { sections:[S(titre, html)…], pieges:[…] }).
+// hEx(expr, résultat, initialisation) affiche « expr → résultat » ET enregistre le test : le vérificateur exécute chaque exemple en Python.
+const FICHES = {};
+let CKcur = [];
+const Fsec = (h, html) => ({ h, html });
+const hEx = (expr, res, setup) => { CKcur.push([setup || '', expr, res]); return '<code>' + hE(expr) + '</code> → <code>' + hE(res) + '</code>'; };
+const Y = (id, o) => { o.check = CKcur; CKcur = []; FICHES[id] = o; };
+// Tableau de correspondance : en-têtes + lignes de cellules déjà en HTML, première colonne en gras (syntaxe) possible via <code>
+const hCode = c => '<code>' + hE(c) + '</code>';
+
+// Deux blocs côte à côte (algorithme / Python) dont le Python est vérifié (syntaxe) par scripts/verify-exercises.cjs
+const hDF = (algo, py, cap) => { CKcur.push(['', '__compile__', py]); return hD(algo, py, cap); };
+const hPy = py => { CKcur.push(['', '__compile__', py]); return hC(py); };
+const hBox = t => '<div class="box">' + t + '</div>';
+
+// Requête SQL affichée en bloc de code ET exécutée sur SQLite (setup = création des tables, expect = lignes attendues du dernier SELECT)
+const hQ = (sql, setup, expect) => { CKcur.push(['', '__sql__', JSON.stringify({ setup, sql, expect })]); return hC(sql); };
+
+// Vérification cachée (non affichée à l'élève)
+const hCk = (expr, res, setup) => { CKcur.push([setup || '', expr, res]); return ''; };

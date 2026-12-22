@@ -10,7 +10,9 @@
     l.title = c.title || l.title;
     l.blocks = c.blocks;
     l.ex = c.ex;
-    l.fiche = c.fiche;
+    const f = FICHES[l.id];
+    if (!f) throw new Error('Fiche de révision manquante : ' + l.id);
+    l.fiche = f;
     l.py = null;
     l.min = c.min || Math.max(15, c.blocks.length * 3);
   });

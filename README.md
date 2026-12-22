@@ -1,6 +1,6 @@
 # Fahhemni (فهّمني)
 
-Plateforme de cours d'informatique pour lycéens tunisiens (2ème année au Bac), avec explications en darija, exercices corrigés, fiches de révision et simulateurs pas à pas. Abonnement : 30 DT pour 30 jours ou 100 DT pour 365 jours, payé par virement bancaire.
+Plateforme de cours d'informatique pour lycéens tunisiens (2ème année au Bac), avec explications en darija, exercices corrigés, fiches de révision et simulateurs pas à pas. Abonnement : 30 DT pour 30 jours ou 130 DT pour 365 jours, payé par virement bancaire.
 
 ## Comment ça marche
 
@@ -88,7 +88,7 @@ Le test vérifie notamment : prix imposé, reçu rangé dans le dossier de l'él
 
 ## Vérifier les corrigés
 
-Chaque chapitre a 4 exercices corrigés (algorithme + Python). Le script exécute réellement chaque correction Python (ou SQL via SQLite) :
+Chaque chapitre a 4 exercices corrigés (algorithme + Python) et une fiche de révision détaillée dont les exemples sont aussi exécutés. Le script exécute réellement chaque correction Python (ou SQL via SQLite) :
 
 ```bash
 PYTHON=python3 node scripts/verify-exercises.cjs          # tous les chapitres

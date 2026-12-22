@@ -23,10 +23,10 @@ async function notifyTrialEnd(rec) {
   const site = (Deno.env.get("SITE_URL") || "https://fahhemni.elkamelnada71.workers.dev").replace(/\/$/, "");
   const hello = rec.first_name ? "Bonjour " + rec.first_name + "," : "Bonjour,";
   const subject = "Ton essai gratuit Fahhemni est terminé";
-  const text = hello + "\n\nTon essai gratuit de 3 jours est terminé : le chapitre offert est maintenant fermé.\n\nPour continuer avec tous les cours, exercices corrigés et fiches de ta classe :\n- 30 DT pour 1 mois, ou\n- 100 DT pour 1 an (8,33 DT par mois).\n\nS'abonner : " + site + "/#tarifs\n";
+  const text = hello + "\n\nTon essai gratuit de 3 jours est terminé : le chapitre offert est maintenant fermé.\n\nPour continuer avec tous les cours, exercices corrigés et fiches de ta classe :\n- 30 DT pour 1 mois, ou\n- 130 DT pour 1 an (10,83 DT par mois).\n\nS'abonner : " + site + "/#tarifs\n";
   const html = '<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#17192B"><div style="background:#141A6B;color:#fff;padding:18px 22px;font-size:20px;font-weight:bold">Ton essai gratuit est terminé</div>' +
     '<p style="margin:16px 0">' + esc(hello) + "</p><p>Ton essai gratuit de 3 jours est terminé : le chapitre offert est maintenant fermé.</p>" +
-    "<p>Pour continuer avec <b>tous les cours, exercices corrigés et fiches</b> de ta classe :</p><ul><li><b>30 DT</b> pour 1 mois</li><li><b>100 DT</b> pour 1 an (8,33 DT par mois)</li></ul>" +
+    "<p>Pour continuer avec <b>tous les cours, exercices corrigés et fiches</b> de ta classe :</p><ul><li><b>30 DT</b> pour 1 mois</li><li><b>130 DT</b> pour 1 an (10,83 DT par mois)</li></ul>" +
     '<p><a href="' + esc(site) + '/#tarifs" style="background:#1E2FA0;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:bold;display:inline-block">Voir les tarifs</a></p>' +
     '<p style="color:#4B5070;font-size:13px">Fahhemni · فهّمني</p></div>';
   try { await sendMail(rec.email, subject, text, html); } catch (e) { return new Response("envoi impossible", { status: 500 }); }

@@ -32,9 +32,9 @@ grant execute on function pg_temp.expect_error(text,text), pg_temp.expect_eq(tex
 set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
 select pg_temp.expect_eq((select count(*)::text from public.lessons), '0', 'sans abonnement : aucun cours visible');
 select pg_temp.expect_error($$insert into public.payments (user_id, plan, amount_millimes, receipt_path) values ('00000000-0000-0000-0000-00000000000a','annual',1000,'00000000-0000-0000-0000-00000000000a/r.png')$$, 'mauvais montant');
-select pg_temp.expect_error($$insert into public.payments (user_id, plan, amount_millimes, receipt_path) values ('00000000-0000-0000-0000-00000000000a','annual',100000,'00000000-0000-0000-0000-00000000000b/r.png')$$, 'reçu dans le dossier d''un autre');
-select pg_temp.expect_error($$insert into public.payments (user_id, plan, amount_millimes, receipt_path) values ('00000000-0000-0000-0000-00000000000b','annual',100000,'00000000-0000-0000-0000-00000000000b/r.png')$$, 'paiement au nom d''un autre');
-select pg_temp.expect_error($$insert into public.payments (user_id, plan, amount_millimes, receipt_path, status) values ('00000000-0000-0000-0000-00000000000a','annual',100000,'00000000-0000-0000-0000-00000000000a/r.png','paid')$$, 'se déclarer payé');
+select pg_temp.expect_error($$insert into public.payments (user_id, plan, amount_millimes, receipt_path) values ('00000000-0000-0000-0000-00000000000a','annual',130000,'00000000-0000-0000-0000-00000000000b/r.png')$$, 'reçu dans le dossier d''un autre');
+select pg_temp.expect_error($$insert into public.payments (user_id, plan, amount_millimes, receipt_path) values ('00000000-0000-0000-0000-00000000000b','annual',130000,'00000000-0000-0000-0000-00000000000b/r.png')$$, 'paiement au nom d''un autre');
+select pg_temp.expect_error($$insert into public.payments (user_id, plan, amount_millimes, receipt_path, status) values ('00000000-0000-0000-0000-00000000000a','annual',130000,'00000000-0000-0000-0000-00000000000a/r.png','paid')$$, 'se déclarer payé');
 insert into public.payments (plan, amount_millimes, receipt_path) values ('monthly',30000,'00000000-0000-0000-0000-00000000000a/r.png');
 select pg_temp.expect_eq((select user_id::text from public.payments), '00000000-0000-0000-0000-00000000000a', 'user_id rempli automatiquement avec le compte connecté');
 select pg_temp.expect_eq((select email from public.payments), 'eleve@test.tn', 'e-mail copié depuis le compte');
@@ -86,7 +86,7 @@ select pg_temp.expect_error($$select public.admin_set_class('00000000-0000-0000-
 select pg_temp.expect_eq((select count(*)::text from public.subscriptions), '1', 'l''élève voit son propre abonnement');
 select public.set_reminder(false);
 select pg_temp.expect_eq((select renew_reminder::text from public.subscriptions), 'false', 'résiliation du rappel');
-insert into public.payments (user_id, plan, amount_millimes, receipt_path) values ('00000000-0000-0000-0000-00000000000a','annual',100000,'00000000-0000-0000-0000-00000000000a/r3.png');
+insert into public.payments (user_id, plan, amount_millimes, receipt_path) values ('00000000-0000-0000-0000-00000000000a','annual',130000,'00000000-0000-0000-0000-00000000000a/r3.png');
 reset role;
 
 -- ===== l'admin voit tout et peut changer la classe =====

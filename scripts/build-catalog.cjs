@@ -7,7 +7,7 @@ const chapDir = path.join(root, 'src/content/chapters');
 const files = ['data.js', 'curriculum.js', 'curriculum2.js'].map(f => path.join(root, 'src/content', f))
   .concat(fs.readdirSync(chapDir).filter(f => f.endsWith('.js')).sort().map(f => path.join(chapDir, f)));
 const code = files.map(f => fs.readFileSync(f, 'utf8')).join('\n');
-const M = new Function(code + ';return {LESSONS,TOC,LEVELS,SECTIONS,CHAPTERS};')();
+const M = new Function(code + ';return {LESSONS,TOC,LEVELS,SECTIONS,CHAPTERS,FICHES};')();
 module.exports = { M };
 if (require.main !== module) return;
 
@@ -43,7 +43,7 @@ const clean = e => {
 };
 const tag = '$fh$';
 const stmts = M.LESSONS.map(l => {
-  const content = JSON.stringify({ blocks: l.blocks, fiche: l.fiche, ex: l.ex.map(clean), py: l.py || null });
+  const content = JSON.stringify({ blocks: l.blocks, fiche: { sections: l.fiche.sections, pieges: l.fiche.pieges }, ex: l.ex.map(clean), py: l.py || null });
   if (content.includes(tag)) throw new Error('Séquence interdite dans ' + l.id);
   const classes = Object.keys(M.TOC).filter(k => M.TOC[k].some(e => e.id === l.id));
   return "insert into public.lessons (id, content, classes) values ('" + l.id + "', " + tag + content + tag + "::jsonb, array['" + classes.join("','") + "'])\n" +
