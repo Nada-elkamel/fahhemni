@@ -427,3 +427,6 @@ body:has(.app) .wrap{max-width:1560px}
 .shot{margin:12px 0;border:2px solid var(--ink);border-radius:6px;background:#fff;overflow:hidden}
 .shot svg{display:block;width:100%;height:auto}
 .shot figcaption{padding:8px 12px;font-size:.9rem;line-height:1.45;background:#F6F7FF;border-top:1px solid #D9DEF7}
+
+.archive{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px;padding:10px 14px;background:#EEF0FF;border:2px solid var(--ink);border-radius:4px}
+.archive input[type=month]{font:inherit;padding:.35em .6em;border:2px solid var(--ink);border-radius:4px;background:#fff}

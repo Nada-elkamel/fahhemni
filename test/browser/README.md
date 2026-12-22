@@ -14,3 +14,5 @@ node test/browser/admin.cjs   # administration : reçus, élèves, changement de
 ```
 
 Les ports utilisés dans les fichiers (8771, 8772, 8769) sont à remplacer par celui du serveur local.
+
+Le test de l'archivage des reçus (admin.cjs) a besoin de `jszip` : `npm install jszip` dans un dossier de travail, puis `JSZIP_LIB=<dossier>/node_modules/jszip JSZIP_JS=<dossier>/node_modules/jszip/dist/jszip.min.js node test/browser/admin.cjs`.

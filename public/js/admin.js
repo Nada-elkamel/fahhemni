@@ -52,10 +52,64 @@ function filterRows() {
   $('count').textContent = n + (tab === 'students' ? ' élève' : ' ligne') + (n > 1 ? 's' : '');
 }
 
+// Archivage : télécharge tous les reçus d'un mois dans un ZIP (avec un tableau récapitulatif)
+const slug = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'x';
+const csvCell = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+async function archiveMonth() {
+  const m = $('amonth').value, msg = $('amsg'), btn = $('azip');
+  if (!/^\d{4}-\d{2}$/.test(m)) { msg.textContent = 'Choisis un mois.'; return; }
+  if (!window.JSZip) { msg.textContent = "La bibliothèque ZIP n'est pas chargée (connexion Internet ?)."; return; }
+  const [y, mo] = m.split('-').map(Number);
+  const from = new Date(y, mo - 1, 1).toISOString(), to = new Date(y, mo, 1).toISOString();
+  btn.disabled = true; msg.textContent = 'Recherche des paiements…';
+  try {
+    const r = await sb.from('payments').select('id,user_id,email,plan,amount_millimes,status,receipt_path,created_at,reference').gte('created_at', from).lt('created_at', to).order('created_at').limit(1000);
+    if (r.error) throw new Error(r.error.message);
+    const rows = r.data;
+    if (!rows.length) { msg.textContent = 'Aucun paiement ce mois-là.'; return; }
+    const ids = [...new Set(rows.map(p => p.user_id))];
+    const pr = await sb.from('profiles').select('user_id,first_name,last_name,phone,level,section').in('user_id', ids);
+    const prof = Object.fromEntries((pr.data || []).map(x => [x.user_id, x]));
+    const zip = new window.JSZip();
+    const ST = { pending: 'en-attente', paid: 'valide', rejected: 'refuse', failed: 'echoue' };
+    const csv = ['Date;Prénom;Nom;Téléphone;E-mail;Classe;Référence;Offre;Montant (DT);Statut;Fichier'];
+    let done = 0, missing = 0;
+    for (const p of rows) {
+      const x = prof[p.user_id] || {};
+      const ext = ((p.receipt_path || '').split('.').pop() || 'bin').toLowerCase();
+      const name = new Date(p.created_at).toISOString().slice(0, 10) + '_' + slug((x.first_name || '') + ' ' + (x.last_name || '')) + '_' + slug(p.reference || p.id.slice(0, 6)) + '_' + (ST[p.status] || p.status) + '.' + ext;
+      let ok = false;
+      try {
+        const s = await sb.storage.from('receipts').createSignedUrl(p.receipt_path, 120);
+        if (s.data && s.data.signedUrl) {
+          const f = await fetch(s.data.signedUrl);
+          if (f.ok) { zip.file(name, await f.blob()); ok = true; }
+        }
+      } catch (e) { ok = false; }
+      if (!ok) missing++;
+      csv.push([new Date(p.created_at).toLocaleDateString('fr-FR'), x.first_name, x.last_name, x.phone, p.email, clsLabel(x.level, x.section), p.reference, p.plan === 'monthly' ? 'Mensuel' : 'Annuel', p.amount_millimes / 1000, ST[p.status] || p.status, ok ? name : '(fichier introuvable)'].map(csvCell).join(';'));
+      done++; msg.textContent = 'Reçus téléchargés : ' + done + ' / ' + rows.length;
+    }
+    zip.file('liste-' + m + '.csv', '\ufeff' + csv.join('\r\n'));
+    msg.textContent = 'Création du fichier ZIP…';
+    const blob = await zip.generateAsync({ type: 'blob' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'recus-fahhemni-' + m + '.zip';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    msg.textContent = 'Terminé : ' + (rows.length - missing) + ' reçu(s) archivé(s)' + (missing ? ', ' + missing + ' introuvable(s)' : '') + '. Garde ce fichier dans un endroit privé : il contient des données d\'élèves.';
+  } catch (e) {
+    msg.textContent = 'Échec : ' + e.message;
+  } finally { btn.disabled = false; }
+}
+$('azip').onclick = archiveMonth;
+if (!$('amonth').value) { const n = new Date(); $('amonth').value = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0'); }
+
 async function load() {
   const cnt = await sb.from('payments').select('id', { count: 'exact', head: true }).eq('status', 'pending');
   pendingCount = cnt.count || 0;
   drawTabs();
+  $('archive').hidden = tab !== 'history';
   if (tab === 'students') return loadStudents();
   let q = sb.from('payments').select('id,user_id,email,plan,amount_millimes,status,receipt_path,created_at,admin_note,reference').order('created_at', { ascending: tab === 'pending' }).limit(500);
   if (tab === 'pending') q = q.eq('status', 'pending');

@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');
 const STUB=`window.__log=[];window.supabase={createClient:(u,k,o)=>{const key=(o&&o.auth&&o.auth.storageKey)||'sb-main';window.__keys=(window.__keys||[]);window.__keys.push(key);
 const g=()=>JSON.parse(localStorage[key]||'{}'),s=v=>localStorage[key]=JSON.stringify(v);const P=()=>JSON.parse(localStorage.db||'{}');
-const q=(t)=>{const f={};const o={select:()=>o,eq:(c,v)=>{f[c]=v;return o},in:()=>o,order:()=>o,limit:()=>o,
+const q=(t)=>{const f={};const o={select:()=>o,eq:(c,v)=>{f[c]=v;return o},in:()=>o,gte:()=>o,lt:()=>o,order:()=>o,limit:()=>o,
 maybeSingle:async()=>{const d=P();if(t==='profiles')return{data:d.profile||null};if(t==='subscriptions')return{data:d.sub||null};if(t==='lessons')return{data:{content:window.__lesson}};return{data:null}},
 then:r=>{const d=P();let x=[];if(t==='payments')x=(d.pay||[]).filter(p=>!f.status||p.status===f.status);if(t==='profiles')x=d.profiles||[];if(t==='subscriptions')x=d.subs||[];r({data:x,error:null,count:(d.pay||[]).filter(p=>p.status==='pending').length})}};return o};
 return{auth:{getSession:async()=>({data:{session:g().user?{user:{id:g().id||'u1',email:g().user},access_token:'t'}:null}}),signInWithPassword:async({email,password})=>password==='adminpass'?(s({user:email,id:'adm'}),{data:{},error:null}):{error:{message:'Invalid login credentials'}},signOut:async()=>{s({})},onAuthStateChange:()=>{}},
@@ -15,6 +15,8 @@ subs:[{user_id:'u2',plan:'annual',active_until:new Date(Date.now()+3e10).toISOSt
 await ctx.addInitScript(([db])=>{localStorage.db=JSON.stringify(db)},[DB]);
 await ctx.route('**/@supabase/supabase-js@2',r=>r.fulfill({contentType:'text/javascript',body:STUB}));
 await ctx.route('**/js/config.js',r=>r.fulfill({contentType:'text/javascript',body:"window.FH_CONFIG={SUPABASE_URL:'https://abc.supabase.co',SUPABASE_ANON_KEY:'k',PAYMENT:{holder:'N',rib:'1',bank:'B'}}"}));
+await ctx.route('**/jszip*',r=>r.fulfill({contentType:'text/javascript',body:require('fs').readFileSync(process.env.JSZIP_JS||'node_modules/jszip/dist/jszip.min.js','utf8')}));
+await ctx.route('https://f.test/**',r=>r.fulfill({contentType:'image/png',body:'FAKEPNG'}));
 const ok=(c,m)=>console.log(c?'OK  ':'FAIL',m);
 const p=await ctx.newPage();p.on('pageerror',e=>console.log('PAGEERR',e.message));
 // élève connecté 3ème info
@@ -41,6 +43,16 @@ await a.click('[data-t=students]');await a.waitForTimeout(500);
 ok(await a.locator('tbody tr').count()===3,'admin : liste de tous les élèves');
 await a.selectOption('[data-cls=u3]','3|sci');await a.waitForTimeout(200);
 ok((await a.evaluate(()=>window.__log)).some(l=>l[0]==='admin_set_class'&&l[1].p_user==='u3'&&l[1].p_level==='3'),'admin : changement de classe');
+// archivage des reçus d'un mois
+await a.click('[data-t=history]');await a.waitForTimeout(400);
+ok(await a.locator('#archive').isVisible(),'archivage : bloc visible dans l\'historique');
+const [dl]=await Promise.all([a.waitForEvent('download',{timeout:15000}),a.click('#azip')]);
+const zipPath=await dl.path();const JSZip=require(process.env.JSZIP_LIB||'jszip');
+const z=await JSZip.loadAsync(require('fs').readFileSync(zipPath));const names=Object.keys(z.files);
+ok(/^recus-fahhemni-\d{4}-\d{2}\.zip$/.test(dl.suggestedFilename()),'archivage : fichier ZIP nommé par mois');
+ok(names.filter(n=>/\.png$/.test(n)).length>=2,'archivage : les reçus sont dans le ZIP ('+names.length+' fichiers)');
+const csv=await z.file(names.find(n=>n.endsWith('.csv'))).async('string');
+ok(csv.includes('Trabelsi')&&csv.includes('55111222')&&csv.includes('Référence'),'archivage : tableau récapitulatif avec nom, téléphone, référence');
 await a.screenshot({path:'adm2.png'});
 const me=await p.evaluate(()=>localStorage['sb-main']);ok(me.includes('sami@test.tn'),'la session élève est intacte');
 await b.close()})();
