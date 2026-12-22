@@ -390,3 +390,18 @@ dialog input[type=tel]{font:inherit;width:100%;padding:.6em .8em;border:2px soli
 .fiche .fpieges li::before{content:counter(p);position:absolute;left:0;top:0;font-weight:800;color:#C0392B}
 @media(max-width:700px){.fiche .dual,.fiche .fpieges ol{grid-template-columns:minmax(0,1fr)}.fiche table{display:block;overflow-x:auto}}
 @media print{.fiche .num{-webkit-print-color-adjust:exact;print-color-adjust:exact}.fiche .fs,.fiche .fpieges{break-inside:avoid}}
+
+/* Cours en paysage : page plus large, carte large + note en marge étroite, texte long sur deux colonnes */
+body:has(.app) .wrap{max-width:1560px}
+@media(min-width:901px){.app{grid-template-columns:minmax(230px,270px) minmax(0,1fr);gap:24px}
+.row-b{grid-template-columns:minmax(0,3fr) minmax(210px,1fr);gap:22px;margin-bottom:14px}}
+.row-b .print-col p,.row-b .print-col li{max-width:none}
+.row-b .print-col{padding:16px 22px}
+.print-col.cols2{column-width:270px;column-count:2;column-gap:38px;column-rule:1.5px dashed #C9D0F5}
+.print-col.cols2 h3{column-span:all}
+.print-col.cols2 .dual,.print-col.cols2 table,.print-col.cols2 .trace{column-span:all}
+.print-col.cols2 li,.print-col.cols2 pre,.print-col.cols2 figure{break-inside:avoid}.print-col.cols2 p{orphans:2;widows:2}
+.margin-col{padding-top:10px;position:sticky;top:90px;align-self:start}
+@media(max-width:1100px){.row-b{grid-template-columns:minmax(0,2fr) minmax(190px,1fr)}.print-col.cols2{column-count:1;columns:auto}}
+@media(max-width:900px){.row-b{grid-template-columns:minmax(0,1fr)}.margin-col{position:static}.print-col.cols2{columns:auto}}
+@media print{.print-col.cols2{columns:auto}.margin-col{position:static}}

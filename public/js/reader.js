@@ -17,6 +17,13 @@ function ficheHtml(l){
     return `<article class="fiche" id="fiche"><h2>Fiche de révision : ${l.title}</h2>`+f.sections.map((x,i)=>`<section class="fs"><h3><span class="num">${i+1}</span>${x.h}</h3>${x.html}</section>`).join('')+
     `<section class="fpieges"><h3><span class="num bang">!</span>Les pièges les plus fréquents</h3><ol>${f.pieges.map(p=>`<li>${p}</li>`).join('')}</ol></section><p class="noprint" style="margin-top:22px"><button class="btn small" onclick="window.print()">Imprimer la fiche</button></p></article>`}
   return `<article class="fiche" id="fiche"><h2>Fiche de révision : ${l.title}</h2><h4>À retenir</h4><ul>${f.points.map(p=>`<li>${p}</li>`).join('')}</ul><div class="formula">${f.formula}</div><h4>Pièges</h4><ul class="pieges">${f.pieges.map(p=>`<li>${p}</li>`).join('')}</ul><p class="noprint" style="margin-top:22px"><button class="btn small" onclick="window.print()">Imprimer la fiche</button></p></article>`}
+// Blocs en paysage : un texte long se répartit sur deux colonnes quand la carte est assez large
+function fitCols(){
+  rd.querySelectorAll('.row-b .print-col').forEach(c=>c.classList.remove('cols2'));
+  rd.querySelectorAll('.row-b .print-col').forEach(c=>{if(c.clientWidth>=600&&c.scrollHeight>300&&!c.querySelector('table,.dual,pre,figure'))c.classList.add('cols2')});
+}
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(fitCols,150)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitCols);
 let cache={};
 async function loadContent(id){
   if(cache[id])return cache[id];
@@ -61,6 +68,7 @@ async function render(){
   rd.querySelectorAll('[role=tab]').forEach(b=>b.onclick=()=>{st.tab=b.dataset.t;render()});
   rd.querySelectorAll('.ctabs button').forEach(b=>b.onclick=()=>{const box=b.closest('.corr');box.querySelectorAll('.ctabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));box.querySelectorAll('.cpane').forEach(pn=>pn.hidden=pn.dataset.p!==b.dataset.p)});
   if(st.tab==='sim')mountSim(l);
+  fitCols();
 }
 document.addEventListener('fh:plan',()=>{cache={};applyClass();render()});
 function applyClass(){
