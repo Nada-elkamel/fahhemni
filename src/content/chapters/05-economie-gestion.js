@@ -7,6 +7,15 @@ Z('info-access-1', {
       hP(`Une <b>base de données</b> est un ensemble de données organisées, stockées ensemble et reliées entre elles : les élèves d'un lycée, les produits et les ventes d'un magasin, les adhérents d'une association. Un <b>SGBD</b> (système de gestion de bases de données) comme <b>Microsoft Access</b> permet de les créer, de les modifier et de les interroger.`,
         `Pourquoi pas un simple tableau Excel ? Une base évite les <b>répétitions</b> (le nom du client n'est écrit qu'une fois), garde les données <b>cohérentes</b> et permet de poser des <b>questions</b> compliquées (les requêtes) très rapidement.`),
       'idea', 'قاعدة البيانات كيما مكتبة منظّمة: كل حاجة في بلاصتها، وتنجم تلقى أي معلومة في ثواني.'),
+    B(`Découvrir la fenêtre d'Access`,
+      hP(`Pour commencer : <b>Fichier → Nouveau → Base de données vide</b>, on donne un nom et un dossier, puis on clique sur <b>Créer</b>. Access ouvre tout de suite une table vide, <b>Table1</b>.`) + figReal() +
+      hT(['Zone de l\'écran', 'À quoi elle sert'], [
+        ['<b>Ruban</b> (onglets Fichier, Accueil, Créer, Données externes, Outils de base de données, Aide)', 'toutes les commandes, rangées par onglets. Des onglets en plus (<i>Champs</i>, <i>Table</i>, <i>Création</i>…) apparaissent selon l\'objet ouvert.'],
+        ['<b>Volet de navigation</b> (à gauche)', 'la liste des objets de la base : tables, requêtes, formulaires, états. Double-clic = ouvrir ; clic droit = renommer, supprimer…'],
+        ['<b>Zone de travail</b>', 'l\'objet ouvert, ici la table en Mode Feuille de données. Chaque objet ouvert a son onglet.'],
+        ['<b>Barre d\'état</b> (en bas)', 'le mode en cours (Feuille de données, Création, SQL) et la navigation entre enregistrements.'],
+      ]) + hP(`Un objet s'affiche selon un <b>mode</b> : <b>Mode Feuille de données</b> (on voit et on saisit les données) ou <b>Mode Création</b> (on décrit la structure). Le bouton <b>Affichage</b>, en haut à gauche du ruban, permet de passer de l'un à l'autre.`),
+      'trick', 'الruban فوق (الأوامر)، الvolet de navigation على اليسار (قائمة الجداول والrequêtes)، والوسط هو الخدمة. وزر Affichage يبدّل بين شوفة الداتا وشوفة التصميم.'),
     B(`Table, champ, enregistrement`,
       hP(`Une base est faite de <b>tables</b>. Chaque table décrit <b>un seul type d'objet</b> (les élèves, les classes, les produits). Elle ressemble à un tableau :`) +
       hUL(`une <b>colonne</b> est un <b>champ</b> (une propriété : Nom, DateNaissance) ;`, `une <b>ligne</b> est un <b>enregistrement</b> (un élève précis) ;`, `chaque champ a un <b>type</b> (texte, nombre, date…).`) +
@@ -39,19 +48,20 @@ Z('info-access-1', {
       hUL(`<b>Mettre à jour en cascade</b> : si on change la clé d'une classe, elle change dans tous ses élèves.`, `<b>Supprimer en cascade</b> : si on supprime une classe, tous ses élèves sont supprimés (à utiliser avec prudence).`) +
       hP(`Les relations se définissent dans <b>Outils de base de données → Relations</b>.`),
       'warn', 'فعّل دايما الintégrité référentielle. بلاها، تنجم تلقى تلميذ في قسم ما موجودش، وتخرب البيانات.'),
-    B(`Créer une base dans Access`,
-      hOL(`<b>Fichier → Nouveau → Base de données vide</b>, on choisit un nom et un dossier.`, `<b>Création → Création de table</b>, puis on passe en <b>Mode Création</b> (on voit les champs, leur type et leurs propriétés).`, `On saisit les <b>noms des champs</b> et on choisit leur <b>type</b>.`, `On sélectionne le champ identifiant et on clique sur <b>Clé primaire</b> (une petite clé apparaît).`, `On enregistre la table (nom au <b>singulier ou pluriel clair</b> : Eleves, Classes).`, `On crée toutes les tables, puis on ouvre <b>Outils de base de données → Relations</b>, on ajoute les tables et on tire la clé primaire sur la clé étrangère en cochant « Appliquer l'intégrité référentielle ».`) +
-      hD(`// Dans Access : mode Création (voir ci-dessus)`, `CREATE TABLE Classes (
-   IdClasse COUNTER PRIMARY KEY,
-   Libelle TEXT(30) NOT NULL
-);
-CREATE TABLE Eleves (
-   IdEleve COUNTER PRIMARY KEY,
-   Nom TEXT(50) NOT NULL,
-   IdClasse INTEGER,
-   CONSTRAINT fkClasse FOREIGN KEY (IdClasse) REFERENCES Classes(IdClasse)
-);`, ['Dans Access', 'En SQL']) + figTable() + figRelations(),
-      'trick', 'الترتيب: الجداول الأول، وبعدها العلاقات. والعلاقة تتعمل بالسحب: من الclé primaire لـ الclé étrangère.'),
+    B(`Pas à pas : créer une table (Create)`,
+      hOL(`<b>Créer → Table</b> : une nouvelle table apparaît en Mode Feuille de données. Son premier champ, <b>N°</b> (type NuméroAuto), est la <b>clé primaire</b> : Access la numérote tout seul.`,
+        `<b>Ajouter un champ</b> : cliquer sur <b>« Cliquer pour ajouter »</b> et choisir un type (Texte court, Nombre, Monétaire, Date et heure, Oui/Non), ou utiliser les boutons de type de l'onglet <b>Champs</b>. Taper le nom du champ, puis Entrée.`,
+        `<b>Régler la structure</b> : <b>Affichage → Mode Création</b>. On peut renommer le champ « N° » en <code>IdEleve</code>, vérifier chaque <b>type</b>, fixer la <b>taille</b> d'un texte et mettre « Null interdit » (ou <b>Obligatoire</b>) sur les champs indispensables.`,
+        `<b>Clé primaire</b> : sélectionner la ligne de l'identifiant puis cliquer sur <b>Clé primaire</b> (une petite clé apparaît). Elle est déjà posée sur le champ N°.`,
+        `<b>Enregistrer</b> : Ctrl + S, donner le nom de la table (<code>Eleves</code>). Le nom apparaît dans le volet de navigation.`,
+        `<b>Relier les tables</b> : <b>Outils de base de données → Relations</b>, ajouter les tables, tirer la clé primaire sur la clé étrangère, cocher « Appliquer l'intégrité référentielle ».`) + figTable() + figRelations() +
+      hT(['Je veux…', 'Comment faire dans Access', 'En SQL'], [
+        ['<b>Créer</b> une table', 'Créer → Table, puis Mode Création', hCode('CREATE TABLE Eleves (…)')],
+        ['<b>Ajouter</b> un champ', 'Cliquer pour ajouter (Feuille de données) ou ligne vide (Création)', hCode('ALTER TABLE Eleves ADD COLUMN Email TEXT')],
+        ['<b>Supprimer</b> un champ', 'Mode Création : clic droit sur la ligne → Supprimer les lignes (ou onglet Champs → Supprimer)', hCode('ALTER TABLE Eleves DROP COLUMN Email')],
+        ['<b>Supprimer</b> une table', 'fermer la table ; volet de navigation : clic droit → Supprimer', hCode('DROP TABLE Eleves')],
+      ]) + hP('Attention : supprimer un champ ou une table <b>efface aussi ses données</b>, et Access refuse de supprimer une table encore liée à une autre par une relation (supprimer d\'abord la relation).'),
+      'trick', 'الترتيب: الجداول الأول، وبعدها العلاقات. والعلاقة تتعمل بالسحب: من الclé primaire لـ الclé étrangère. وCtrl+S باش تسجّل الجدول.'),
     B(`Erreurs fréquentes de conception`,
       hUL(`<b>Tout dans une seule table</b> : le libellé de la classe recopié dans chaque élève. Les répétitions causent des erreurs.`, `Oublier la <b>clé primaire</b> ou prendre un champ qui peut se répéter (le nom).`, `Mettre la clé étrangère du <b>mauvais côté</b> de la relation.`, `Choisir un mauvais type : un numéro de téléphone en Numérique (le 0 du début disparaît).`, `Ne pas activer l'<b>intégrité référentielle</b>.`, `Des types incompatibles entre la clé primaire et la clé étrangère (texte contre nombre).`),
       'warn', 'سؤال لكل جدول: "فما معلومة تتكرر؟" كان إيه، لازم تفصلها في جدول آخر.'),
@@ -250,11 +260,25 @@ Z('info-access-3', {
     B(`Les quatre opérations sur les données : lire, insérer, modifier, supprimer`,
       hP(`Quelle que soit la base, on fait toujours les <b>mêmes quatre choses</b> avec les données. Dans Access, on peut les faire <b>à la main</b> dans la feuille de données, ou avec une <b>requête SQL</b>.`) +
       hT(['Opération', 'À la main (feuille de données)', 'En SQL'], [
-        ['<b>Lire</b>', 'ouvrir la table (double-clic) ; trier, filtrer, rechercher', '<code>SELECT … FROM … WHERE …</code>'],
-        ['<b>Insérer</b>', 'écrire dans la dernière ligne vide, marquée <b>*</b>', '<code>INSERT INTO … VALUES …</code>'],
+        ['<b>Créer</b> (la table)', 'Créer → Table, puis Mode Création', '<code>CREATE TABLE …</code>'],
+        ['<b>Insérer</b>', 'écrire dans la dernière ligne vide <b>(Nouv.)</b>, marquée <b>*</b>', '<code>INSERT INTO … VALUES …</code>'],
+        ['<b>Lire</b>', 'ouvrir la table (double-clic) ; trier, filtrer ; ou requête de sélection', '<code>SELECT … FROM … WHERE …</code>'],
         ['<b>Modifier</b>', 'cliquer dans la cellule et changer la valeur', '<code>UPDATE … SET … WHERE …</code>'],
-        ['<b>Supprimer</b>', 'sélectionner la ligne, touche Suppr', '<code>DELETE FROM … WHERE …</code>'],
-      ]) + figSheet() +
+        ['<b>Supprimer</b> (des lignes)', 'sélectionner la ligne, touche Suppr', '<code>DELETE FROM … WHERE …</code>'],
+        ['<b>Supprimer</b> (la table)', 'volet de navigation : clic droit → Supprimer', '<code>DROP TABLE …</code>'],
+      ]) +
+      hP('<b>Pas à pas dans Access :</b>') +
+      hOL('<b>Insérer</b> : double-clic sur la table dans le volet de navigation, cliquer dans la ligne <b>(Nouv.)</b>, saisir la valeur, <b>Tab</b> pour passer au champ suivant. L\'enregistrement est sauvegardé dès qu\'on change de ligne.', '<b>Modifier</b> : cliquer dans la cellule, taper la nouvelle valeur, Entrée. <b>Échap</b> annule la saisie en cours.', '<b>Supprimer une ligne</b> : cliquer sur le <b>carré gris à gauche de la ligne</b> (sélecteur d\'enregistrement), puis <b>Accueil → Supprimer ▾ → Supprimer l\'enregistrement</b> (ou la touche Suppr) et confirmer par Oui. <b>Il n\'y a pas d\'annulation.</b>', '<b>Lire / chercher</b> : <b>Accueil → Trier</b> et <b>Filtre</b> pour l\'affichage ; pour une vraie question, <b>Créer → Création de requête</b>, ajouter la table puis <b>Fermer</b>, double-clic sur les champs, <b>Exécuter</b>.', '<b>Requêtes action</b> : dans l\'onglet <b>Création de requête</b>, choisir <b>Ajout</b>, <b>Mise à jour</b> ou <b>Suppression</b>, écrire les critères, puis <b>Exécuter</b>.') + figSheet() +
+      hP(`<b>Créer, remplir, lire et supprimer</b> une table complète en SQL :`) +
+      hQ(`CREATE TABLE Matieres (
+   IdMatiere INTEGER PRIMARY KEY,
+   Libelle TEXT NOT NULL,
+   Coefficient INTEGER
+);
+INSERT INTO Matieres (IdMatiere, Libelle, Coefficient) VALUES (1, 'Informatique', 2);
+INSERT INTO Matieres (IdMatiere, Libelle, Coefficient) VALUES (2, 'Economie', 3);
+SELECT Libelle FROM Matieres ORDER BY Coefficient DESC;
+DROP TABLE Matieres;`, '', [['Economie'], ['Informatique']]) +
       hP(`Les quatre opérations en SQL sur la table <b>Eleves</b> (IdEleve, Nom, IdClasse, Moyenne) :`) +
       hQ(`INSERT INTO Eleves (IdEleve, Nom, IdClasse, Moyenne)
 VALUES (6, 'Mariem', 2, 14);
