@@ -1,0 +1,64 @@
+# SAUVEGARDE HEBDOMADAIRE de la base Fahhemni (chiffrée).
+# À COPIER dans un dépôt GitHub PRIVÉ : .github/workflows/sauvegarde.yml  (surtout pas dans le dépôt public du site).
+# Secrets à créer dans ce dépôt privé (Settings > Secrets and variables > Actions) :
+#   SUPABASE_DB_URL     adresse de connexion « Session pooler » de Supabase (avec le mot de passe de la base)
+#   BACKUP_PASSPHRASE   phrase secrète de chiffrement : garde-la AILLEURS, sans elle les sauvegardes sont illisibles
+name: Sauvegarde hebdomadaire Fahhemni
+
+on:
+  schedule:
+    - cron: '23 3 * * 0'   # chaque dimanche à 03:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sauvegarde:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer pg_dump 17 (doit être au moins aussi récent que la base)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17
+
+      - name: Copier la base et chiffrer
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_DB_URL}" ] || [ -z "${BACKUP_PASSPHRASE}" ]; then
+            echo "Secrets SUPABASE_DB_URL ou BACKUP_PASSPHRASE manquants" >&2
+            exit 1
+          fi
+          d=$(date -u +%Y-%m-%d)
+          mkdir -p backups
+          # Données et structure de l'application (élèves, abonnements, paiements, cours…)
+          /usr/lib/postgresql/17/bin/pg_dump "${SUPABASE_DB_URL}" --no-owner --no-privileges --schema=public -f "public-${d}.sql"
+          # Comptes (adresses e-mail et mots de passe chiffrés) : nécessaires pour recréer les connexions
+          /usr/lib/postgresql/17/bin/pg_dump "${SUPABASE_DB_URL}" --no-owner --no-privileges --data-only --table=auth.users --table=auth.identities -f "auth-${d}.sql"
+          # Contrôle : une copie vide ou trop petite est une erreur
+          test "$(stat -c%s "public-${d}.sql")" -gt 2000
+          test "$(grep -c 'COPY public.profiles' "public-${d}.sql")" -ge 1
+          tar czf "dump-${d}.tar.gz" "public-${d}.sql" "auth-${d}.sql"
+          gpg --batch --yes --pinentry-mode loopback --passphrase "${BACKUP_PASSPHRASE}" \
+              --symmetric --cipher-algo AES256 -o "backups/fahhemni-${d}.tar.gz.gpg" "dump-${d}.tar.gz"
+          rm -f "public-${d}.sql" "auth-${d}.sql" "dump-${d}.tar.gz"
+          echo "DATE_SAUVEGARDE=${d}" >> "$GITHUB_ENV"
+
+      - name: Garder seulement les 12 dernières sauvegardes
+        run: |
+          ls -1t backups/*.gpg | tail -n +13 | xargs -r git rm -q
+
+      - name: Enregistrer dans le dépôt privé
+        run: |
+          git config user.name "sauvegarde-automatique"
+          git config user.email "sauvegarde@users.noreply.github.com"
+          git add backups
+          git commit -m "Sauvegarde ${DATE_SAUVEGARDE}" || exit 0
+          git push

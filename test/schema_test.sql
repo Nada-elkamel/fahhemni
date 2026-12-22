@@ -187,4 +187,8 @@ insert into auth.users (id, email, raw_user_meta_data) values ('00000000-0000-00
 update public.profiles set trial_ends_at = now() - interval '1 hour' where user_id = '00000000-0000-0000-0000-0000000000c6';
 insert into public.subscriptions (user_id, plan, active_until) values ('00000000-0000-0000-0000-0000000000c6', 'annual', now() + interval '300 days');
 select pg_temp.expect_eq((select public.notify_trial_end()::text), '0', 'abonné : pas d''e-mail de fin d''essai');
+-- ===== réveil de la base =====
+set role anon;
+select pg_temp.expect_eq((select public.ping()), 'ok', 'ping : appelable par un visiteur anonyme');
+reset role;
 \echo TOUS LES TESTS SQL PASSENT

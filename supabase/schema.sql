@@ -451,3 +451,10 @@ returns jsonb language sql stable security definer set search_path = public as $
 $$;
 revoke all on function public.trial_lesson_content(text) from public, anon;
 grant execute on function public.trial_lesson_content(text) to authenticated;
+
+-- 11. Réveil de la base -------------------------------------------------------
+-- Fonction publique qui ne renvoie rien de sensible : elle sert au réveil automatique (GitHub Actions)
+-- pour que le projet gratuit ne se mette pas en pause faute d'activité.
+create or replace function public.ping()
+returns text language sql stable as $$ select 'ok'::text $$;
+grant execute on function public.ping() to anon, authenticated;

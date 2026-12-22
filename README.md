@@ -112,3 +112,9 @@ insert into public.app_settings (key, value) values
 on conflict (key) do update set value = excluded.value;
 ```
 3. Redéploie la fonction avec le code de `supabase/functions/notify-admin/index.ts`.
+
+## Réveil automatique et sauvegarde (plan gratuit de Supabase)
+
+- **Réveil** : `.github/workflows/reveil-supabase.yml` appelle la fonction `ping` (définie dans `schema.sql`) tous les 2 jours pour que le projet ne se mette pas en pause. Secrets GitHub à créer : `SUPABASE_URL` et `SUPABASE_ANON_KEY` (la clé « publishable », la même que dans `config.js`). Relance `schema.sql` dans Supabase avant le premier essai.
+- **Sauvegarde** : `outils/sauvegarde/` (à installer dans un dépôt **privé**, voir `LISEZ-MOI.md`). La copie est chiffrée et conservée 12 semaines.
+- GitHub désactive les tâches planifiées d'un dépôt public sans activité depuis 60 jours : un `git push` de temps en temps les garde actives (ou les réactiver dans l'onglet Actions).
