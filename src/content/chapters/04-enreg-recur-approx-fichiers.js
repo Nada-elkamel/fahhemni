@@ -7,11 +7,11 @@ Z('info-enreg', {
     B(`Définir un type enregistrement`,
       hP(`On définit d'abord le <b>type</b> (le modèle de la fiche) dans le TDNT, puis on déclare des variables de ce type. On accède à un champ avec un <b>point</b> : <code>e.nom</code>. En Python, on peut représenter un enregistrement par un <b>dictionnaire</b> (clé → valeur).`) +
       hD(`TDNT :
-   Type Eleve = Enregistrement
+   Eleve = Enregistrement
       nom : Chaîne
       moy : Réel
       classe : Chaîne
-   Fin Eleve
+   Fin
 
 TDO :
    e : Eleve
@@ -54,8 +54,10 @@ def afficher(e):
       'idea', 'نفس منطق الsous-programmes: saisir ترجّع فيشة، afficher تطبعها.'),
     B(`Tableau d'enregistrements`,
       hP(`Pour gérer toute une classe, on crée un <b>tableau dont chaque case est un enregistrement</b>. <code>T[i].nom</code> est le nom de l'élève numéro i ; <code>T[i].moy</code> sa moyenne.`) +
-      hD(`TDO :
-   T : Tableau de 30 Eleve
+      hD(`TDNT :
+   Tab = tableau de 30 Eleve
+TDO :
+   T : Tab
 
 Pour i de 0 à n - 1 faire
    T[i] ← saisir()
@@ -134,11 +136,11 @@ while echange:
   ex: [
     hX('Débutant', hP(`Définis un enregistrement Produit (nom, prix, quantité). Lis un produit puis affiche « nom : valeur DT », où valeur est le prix multiplié par la quantité.`),
 `TDNT :
-   Type Produit = Enregistrement
+   Produit = Enregistrement
       nom : Chaîne
       prix : Réel
       qte : Entier
-   Fin Produit
+   Fin
 
 Algorithme Stock
 TDO : p : Produit
@@ -254,7 +256,7 @@ assert [p["nom"] for p in T] == ["Stylo", "Règle", "Cahier"]
 assert [p["prix"] for p in T] == [1.0, 1.75, 2.5]
 print("ok")` }),
   ],
-  fiche: F([`Enregistrement : plusieurs champs de types différents`, `Type Nom = Enregistrement … Fin Nom (dans le TDNT)`, `Accès à un champ : variable.champ ; Python : dictionnaire e["champ"]`, `Tableau d'enregistrements : T[i].champ`, `Parcours : comparer ou cumuler un champ`, `Trier selon un champ en échangeant les fiches entières`], `T[i].champ   /   T[i]["champ"]`, [`T.nom[i] au lieu de T[i].nom`, `Échanger un seul champ en triant`, `Oublier de définir le type`, `Croire que e = T[0] fait une copie en Python`]),
+  fiche: F([`Enregistrement : plusieurs champs de types différents`, `Nom = Enregistrement … Fin Nom (dans le TDNT)`, `Accès à un champ : variable.champ ; Python : dictionnaire e["champ"]`, `Tableau d'enregistrements : T[i].champ`, `Parcours : comparer ou cumuler un champ`, `Trier selon un champ en échangeant les fiches entières`], `T[i].champ   /   T[i]["champ"]`, [`T.nom[i] au lieu de T[i].nom`, `Échanger un seul champ en triant`, `Oublier de définir le type`, `Croire que e = T[0] fait une copie en Python`]),
 });
 
 Z('info-recur', {
@@ -355,6 +357,42 @@ while P < 2000:
     n = n + 1
 print("Années :", n)       # 24`),
       'idea', 'سؤال "بعد قدّاش من عام؟" معناها Tant que. وسؤال "قدّاش تولّي بعد n عام؟" معناها Pour.'),
+    B(`L'ordre de récurrence`,
+      hP(`L'<b>ordre</b> d'une récurrence est le nombre de termes précédents dont on a besoin. Il faut connaître <b>autant de premiers termes que l'ordre</b> : U₀ pour l'ordre 1 ; U₀ et U₁ pour l'ordre 2.`) +
+      hT(['Exemple', 'Formule', 'Ordre', 'Variables'], [
+        ['Somme des carrés', 'S₀ = 0 ; Sᵢ = Sᵢ₋₁ + i²', '1', 'une variable <code>s</code>'],
+        ['Factorielle', 'F₀ = 1 ; Fᵢ = Fᵢ₋₁ × i', '1', 'une variable <code>p</code>'],
+        ['Fibonacci', 'F₀ = 0 ; F₁ = 1 ; Fₙ = Fₙ₋₁ + Fₙ₋₂', '2', 'deux variables <code>a</code>, <code>b</code> (+ <code>c</code>)'],
+        ['Tribonacci', 'T₀ = 0 ; T₁ = 0 ; T₂ = 1 ; Tₙ = Tₙ₋₁ + Tₙ₋₂ + Tₙ₋₃', '3', 'un <b>tableau</b> des 3 derniers termes'],
+      ]) +
+      hDF(`Fonction tribonacci (n : Entier) : Entier
+TDO : t : Tab ; i, nouveau : Entier
+Début
+   t[0] ← 0
+   t[1] ← 0
+   t[2] ← 1
+   Si n < 3 alors
+      Retourner t[n]
+   Fin Si
+   Pour i de 3 à n faire
+      nouveau ← t[0] + t[1] + t[2]
+      t[0] ← t[1]
+      t[1] ← t[2]
+      t[2] ← nouveau
+   Fin Pour
+   Retourner t[2]
+Fin`, `def tribonacci(n):
+    t = [0, 0, 1]
+    if n < 3:
+        return t[n]
+    for i in range(3, n + 1):
+        nouveau = t[0] + t[1] + t[2]
+        t[0] = t[1]
+        t[1] = t[2]
+        t[2] = nouveau
+    return t[2]`) +
+      hP(`Les premiers termes : ` + hEx('[tribonacci(n) for n in range(10)]', '[0, 0, 1, 1, 2, 4, 7, 13, 24, 44]', 'def tribonacci(n):\n    t = [0, 0, 1]\n    if n < 3:\n        return t[n]\n    for i in range(3, n + 1):\n        nouveau = t[0] + t[1] + t[2]\n        t[0] = t[1]\n        t[1] = t[2]\n        t[2] = nouveau\n    return t[2]') + `. Ordre 1 : une variable ; ordre 2 : deux variables qu'on décale ; ordre k ≥ 3 : un tableau.`),
+      'idea', 'الordre هو قدّاش من حدّ قبل نحتاج. ordre 1: متغيّر وحدة. ordre 2: جوج متغيّرات. ordre 3 وأكثر: تابلو.'),
     B(`Erreurs fréquentes`,
       hUL(`Mal ordonner les affectations (Fibonacci) et écraser une valeur avant de l'avoir utilisée.`, `Se tromper de nombre de tours : <code>range(1, n + 1)</code> fait <b>n</b> tours.`, `Écrire la condition du <b>Tant que</b> à l'envers.`, `Oublier d'inclure u₀ dans la somme.`, `Utiliser la valeur de n modifiée dans la boucle pour afficher le rang.`),
       'warn', 'قبل الboucle: u هو u0. بعد n دورة: u هو un. اتأكّد من العدد بمثال صغير n=1.'),
@@ -680,14 +718,27 @@ Z('info-fichiers', {
     B(`Pourquoi des fichiers ?`,
       hP(`Les variables disparaissent à la fin du programme. Pour <b>conserver</b> des données (les notes d'une classe, un carnet d'adresses), il faut les écrire dans un <b>fichier</b> sur le disque, et les relire plus tard.`,
         `Il y a deux grandes familles : les fichiers <b>texte</b> (lisibles dans un éditeur : une ligne = une donnée) et les fichiers d'<b>enregistrements</b> (binaires : on y range des fiches complètes).`) +
-      hP(`<i>Les noms exacts des instructions de fichiers en algorithmique (ouvrir, lire, écrire, fermer) peuvent varier d'un manuel à l'autre ; la démarche, elle, est toujours la même. Ici on privilégie Python, que tu utilises pour le programme.</i>`),
+      hT(['Fichier texte', 'Fichier d\'enregistrements (typé)'], [['des lignes de caractères', 'des valeurs d\'un même type (entiers, chaînes, enregistrements…)'], ['lisible avec n\'importe quel éditeur (Bloc-notes)', 'lisible seulement par un programme qui connaît sa structure (module <code>pickle</code>)'], ['<code>phrases.txt</code>, <code>nombres.txt</code>', '<code>eleves.dat</code>, <code>stock.dat</code>'], ['<code>open(…, "r" / "w" / "a")</code>', '<code>open(…, "rb" / "wb" / "ab")</code> + <code>pickle</code>']]),
       'idea', 'الfichier كيما كراس على الdisque: تكتب فيه، تسكّرو، وبعد تفتحو وتقراو، حتى بعد ما يطفى الكمبيوتر.'),
+    B(`Les instructions en algorithmique`,
+      hP(`Le <b>nom physique</b> est le nom du fichier sur le disque (<code>"C:\\3SI\\eleve.txt"</code>) ; le <b>nom logique</b> est la variable qui le représente dans le programme (<code>f</code>). <b>Ouvrir</b> relie les deux et choisit le mode. Déclaration dans le TDO : <code>f : Fichier texte</code>. Pour un fichier d'enregistrements, on déclare d'abord le type dans le TDNT : <code>Fich = Fichier de Eleve</code>, puis <code>f : Fich</code>.`) +
+      hT(['Opération', 'Algorithmique', 'Python'], [
+        ['Ouvrir', hCode('Ouvrir("eleve.txt", f, "r")'), hCode('f = open("eleve.txt", "r")')],
+        ['Écrire une chaîne', hCode('Ecrire(f, ch)'), hCode('f.write(ch)')],
+        ['Écrire une ligne', hCode('Ecrire_nl(f, ch)'), hCode('f.write(ch + "\\n")')],
+        ['Lire une ligne', hCode('Lire_Ligne(f, ch)'), hCode('ch = f.readline()')],
+        ['Lire tout le fichier', hCode('Lire(f, ch)'), hCode('ch = f.read()')],
+        ['Fin du fichier ?', hCode('Fin_Fichier(f)'), 'la ligne lue est vide : <code>ch == ""</code>'],
+        ['Fermer', hCode('Fermer(f)'), hCode('f.close()')],
+      ]) +
+      hUL('<b>Modes</b> : <code>"r"</code> lecture, <code>"w"</code> écriture (crée le fichier, <b>efface</b> l\'ancien contenu), <code>"a"</code> ajout à la fin ; avec un <code>b</code> (<code>"rb"</code>, <code>"wb"</code>, <code>"ab"</code>) pour un fichier d\'enregistrements.', '<b>Paramètre fichier</b> : <code>@f</code> quand le sous-programme écrit dans le fichier (création, ajout, mise à jour) ; <code>f</code> sans @ quand il ne fait que le lire. Une fonction reçoit toujours f sans @.', '<code>readline()</code> garde le retour à la ligne <code>"\\n"</code> : on l\'enlève avec <code>strip()</code>. <code>write</code> n\'écrit que des chaînes : un nombre s\'écrit <code>str(x)</code> et se relit avec <code>int(ligne)</code>.'),
+      'trick', 'الأوامر في الخوارزمية: Ouvrir، Ecrire، Ecrire_nl، Lire_Ligne، Fin_Fichier، Fermer. كل مرة نفتح الfichier نعطيوه إسم منطقي (f) وmode: "r" نقرا، "w" نكتب (يمسح)، "a" نزيد.'),
     B(`Ouvrir et fermer : les trois modes`,
       hP(`Toute opération sur un fichier suit trois étapes : <b>ouvrir</b>, <b>lire ou écrire</b>, <b>fermer</b>.`) +
       hT(['Mode', 'Rôle', 'Attention'], [['"r"', 'lecture', 'le fichier doit exister'], ['"w"', 'écriture', '<b>efface</b> le contenu existant'], ['"a"', 'ajout à la fin', 'garde le contenu existant']]) +
-      hD(`f ← ouvrir("notes.txt", "écriture")
+      hD(`Ouvrir("notes.txt", f, "w")
 ... lire ou écrire ...
-fermer(f)`, `f = open("notes.txt", "w", encoding="utf-8")
+Fermer(f)`, `f = open("notes.txt", "w", encoding="utf-8")
 # ... lire ou écrire ...
 f.close()
 
@@ -696,11 +747,11 @@ with open("notes.txt", "w", encoding="utf-8") as f:
     f.write("Sami;15\\n")`, ['Algorithme (démarche)', 'Python']),
       'warn', 'انتبه: المود "w" يمسح كل ما فات في الfichier! كان تحب تزيد من غير ما تمسح، استعمل "a".'),
     B(`Écrire dans un fichier texte`,
-      hD(`f ← ouvrir("notes.txt", "écriture")
+      hD(`Ouvrir("notes.txt", f, "w")
 Pour i de 0 à n - 1 faire
-   ecrire_ligne(f, noms[i] + ";" + convch(notes[i]))
+   Ecrire_nl(f, noms[i] + ";" + convch(notes[i]))
 Fin Pour
-fermer(f)`, `f = open("notes.txt", "w", encoding="utf-8")
+Fermer(f)`, `f = open("notes.txt", "w", encoding="utf-8")
 for i in range(n):
     f.write(noms[i] + ";" + str(notes[i]) + "\\n")
 f.close()`, ['Algorithme (démarche)', 'Python']) +
@@ -711,12 +762,12 @@ Nour;17`),
       'trick', 'f.write ما تزيدش سطر جديد وحدها: لازم تكتب "\\n" في الآخر كل مرة.'),
     B(`Lire un fichier texte`,
       hP(`On lit le fichier <b>ligne par ligne</b>. Chaque ligne se termine par <b>\\n</b> qu'on enlève avec <code>strip()</code>, puis on découpe avec <code>split(";")</code> pour séparer les champs.`) +
-      hD(`f ← ouvrir("notes.txt", "lecture")
-Tant que (non fin_fichier(f)) faire
-   ligne ← lire_ligne(f)
+      hD(`Ouvrir("notes.txt", f, "r")
+Tant que (non Fin_Fichier(f)) faire
+   Lire_Ligne(f, ligne)
    // séparer nom et note selon ";"
 Fin Tant que
-fermer(f)`, `f = open("notes.txt", "r", encoding="utf-8")
+Fermer(f)`, `f = open("notes.txt", "r", encoding="utf-8")
 for ligne in f:
     morceaux = ligne.strip().split(";")
     nom = morceaux[0]
@@ -730,15 +781,15 @@ with open("notes.txt", encoding="utf-8") as f:
       hP(`Si le fichier n'existe pas, Python lève une erreur <code>FileNotFoundError</code> : on peut l'intercepter avec <code>try … except FileNotFoundError:</code>.`),
       'trick', 'strip() يحذف \\n متاع الآخر، وsplit(";") يفرّق الاسم على النقطة. زوج مهمّين برشا.'),
     B(`Exemple complet : la moyenne d'un fichier de notes`,
-      hD(`f ← ouvrir("notes.txt", "lecture")
+      hD(`Ouvrir("notes.txt", f, "r")
 s ← 0
 nb ← 0
-Tant que (non fin_fichier(f)) faire
-   ligne ← lire_ligne(f)
+Tant que (non Fin_Fichier(f)) faire
+   Lire_Ligne(f, ligne)
    s ← s + note de la ligne
    nb ← nb + 1
 Fin Tant que
-fermer(f)
+Fermer(f)
 Écrire(s / nb)`, `def moyenne_fichier(nom):
     s = 0
     nb = 0
@@ -752,13 +803,13 @@ fermer(f)
       'idea', 'نفس الجمع متاع الboucle: s و nb، أما القيم تجي من الfichier موش من الclavier.'),
     B(`Fichiers d'enregistrements : pickle`,
       hP(`Pour conserver des <b>fiches entières</b> (dictionnaires), on utilise un fichier <b>binaire</b> avec le module <code>pickle</code> : <code>pickle.dump(objet, f)</code> écrit un objet, <code>pickle.load(f)</code> en lit un. Les modes deviennent <b>"wb"</b>, <b>"ab"</b> et <b>"rb"</b>.`) +
-      hD(`f ← ouvrir("eleves.dat", "écriture binaire")
-ecrire(f, e)               // une fiche
-fermer(f)
+      hD(`Ouvrir("eleves.dat", f, "wb")
+Ecrire(f, e)               // une fiche
+Fermer(f)
 
-f ← ouvrir("eleves.dat", "lecture binaire")
-Tant que (non fin_fichier(f)) faire
-   lire(f, e)
+Ouvrir("eleves.dat", f, "rb")
+Tant que (non Fin_Fichier(f)) faire
+   Lire(f, e)
    afficher(e)
 Fin Tant que`, `import pickle
 
@@ -786,11 +837,11 @@ f.close()`, ['Algorithme (démarche)', 'Python']) +
 `Procédure ecrire_noms (L : Tab ; n : Entier ; nom_fichier : Chaîne)
 TDO : f : Fichier ; i : Entier
 Début
-   f ← ouvrir(nom_fichier, "écriture")
+   Ouvrir(nom_fichier, f, "w")
    Pour i de 0 à n - 1 faire
-      ecrire_ligne(f, L[i])
+      Ecrire_nl(f, L[i])
    Fin Pour
-   fermer(f)
+   Fermer(f)
 Fin`,
 `def ecrire_noms(liste, nom_fichier):
     f = open(nom_fichier, "w", encoding="utf-8")
@@ -808,13 +859,13 @@ print("ok")` }),
 `Fonction nb_lignes (nom : Chaîne) : Entier
 TDO : f : Fichier ; c : Entier
 Début
-   f ← ouvrir(nom, "lecture")
+   Ouvrir(nom, f, "r")
    c ← 0
-   Tant que (non fin_fichier(f)) faire
-      lire_ligne(f)
+   Tant que (non Fin_Fichier(f)) faire
+      Lire_Ligne(f, ligne)
       c ← c + 1
    Fin Tant que
-   fermer(f)
+   Fermer(f)
    Retourner c
 Fin
 // nb_mots : même parcours, on ajoute le nombre de mots de chaque ligne`,
@@ -843,15 +894,15 @@ print("ok")` }),
 `Fonction moyenne_fichier (nom : Chaîne) : Réel
 TDO : f : Fichier ; s : Réel ; nb : Entier ; ligne : Chaîne
 Début
-   f ← ouvrir(nom, "lecture")
+   Ouvrir(nom, f, "r")
    s ← 0
    nb ← 0
-   Tant que (non fin_fichier(f)) faire
-      ligne ← lire_ligne(f)
+   Tant que (non Fin_Fichier(f)) faire
+      Lire_Ligne(f, ligne)
       s ← s + valeur(partie après ";" de ligne)
       nb ← nb + 1
    Fin Tant que
-   fermer(f)
+   Fermer(f)
    Retourner s / nb
 Fin`,
 `def moyenne_fichier(nom):
@@ -887,22 +938,22 @@ print("ok")` }),
 `Procédure ajouter (e : Eleve ; nom : Chaîne)
 TDO : f : Fichier
 Début
-   f ← ouvrir(nom, "ajout binaire")
-   ecrire(f, e)
-   fermer(f)
+   Ouvrir(nom, f, "ab")
+   Ecrire(f, e)
+   Fermer(f)
 Fin
 
 Fonction charger (nom : Chaîne) : Tab
 TDO : f : Fichier ; T : Tab ; e : Eleve ; k : Entier
 Début
-   f ← ouvrir(nom, "lecture binaire")
+   Ouvrir(nom, f, "rb")
    k ← 0
-   Tant que (non fin_fichier(f)) faire
-      lire(f, e)
+   Tant que (non Fin_Fichier(f)) faire
+      Lire(f, e)
       T[k] ← e
       k ← k + 1
    Fin Tant que
-   fermer(f)
+   Fermer(f)
    Retourner T
 Fin`,
 `import pickle
@@ -942,7 +993,7 @@ Z('info-qt', {
         `Qt Designer enregistre le dessin dans un fichier <b>.ui</b>. Le programme Python <b>charge</b> ce fichier, puis relie chaque bouton à une fonction.`),
       'idea', 'Qt Designer كيما أداة رسم: ترسم الشاشة بالجرّ والإفلات. والكود تكتبو بعد باش تعطي حياة للأزرار.'),
     B(`La démarche en cinq étapes`,
-      hOL(`<b>Dessiner</b> la fenêtre dans Qt Designer : glisser des widgets (étiquettes, champs, boutons).`, `<b>Nommer</b> chaque widget utile (propriété <code>objectName</code>) : par exemple <code>leNombre</code>, <code>btCalculer</code>, <code>lbResultat</code>.`, `<b>Enregistrer</b> le fichier, par exemple <code>fenetre.ui</code>, dans le dossier du programme.`, `<b>Charger</b> le fichier en Python avec <code>uic.loadUi</code>.`, `<b>Relier</b> chaque événement (clic d'un bouton) à une fonction avec <code>connect</code>.`),
+      hOL(`<b>Dessiner</b> la fenêtre dans Qt Designer : glisser des widgets (étiquettes, champs, boutons).`, `<b>Nommer</b> chaque widget utile (propriété <code>objectName</code>) : par exemple <code>leNombre</code>, <code>btCalculer</code>, <code>lbResultat</code>.`, `<b>Enregistrer</b> le fichier, par exemple <code>fenetre.ui</code>, dans le dossier du programme.`, `<b>Charger</b> le fichier en Python avec <code>loadUi</code> (module <code>PyQt5.uic</code>).`, `<b>Relier</b> chaque événement (clic d'un bouton) à une fonction avec <code>connect</code>.`),
       'trick', 'الإسم (objectName) هو اللي تستعملو في Python. اختارو واضح: leNombre للحقل، btCalculer للزر، lbResultat للنتيجة.'),
     B(`Les widgets de base`,
       hT(['Widget', 'Rôle', 'Lire / écrire en Python'], [
@@ -955,46 +1006,110 @@ Z('info-qt', {
       ]) +
       hP(`<b>Attention :</b> <code>text()</code> renvoie toujours une <b>chaîne</b>. Pour calculer, on convertit avec <code>int(...)</code> ou <code>float(...)</code>.`),
       'warn', 'text() يرجّع نص دايما. باش تحسب لازم int() ولا float(). وللعرض: setText(str(نتيجة)).'),
-    B(`Le squelette d'un programme`,
-      hP(`Voici la structure à connaître : la classe <code>Fenetre</code> charge le fichier .ui, relie le bouton à une méthode, et le programme principal affiche la fenêtre.`) +
-      hC(`import sys
-from PyQt5 import QtWidgets, uic
+    B(`Les parties de Qt Designer`,
+      hT(['Partie', 'Rôle'], [
+        ['<b>Boîte de widgets</b> (Widget Box)', 'tous les éléments disponibles : Label, Line Edit, Push Button…'],
+        ['<b>Zone de la fenêtre</b> (Form)', 'la surface de travail où l\'on dépose les widgets par glisser-déposer'],
+        ['<b>Inspecteur d\'objets</b> (Object Inspector)', 'la liste des objets déjà déposés sur la fenêtre'],
+        ['<b>Éditeur de propriétés</b> (Property Editor)', 'modifie l\'objet sélectionné : <b>Object Name</b>, texte, taille, police, couleur…'],
+        ['<b>Éditeur de signaux et slots</b>', 'associe un signal (un clic) à un slot prédéfini (<code>clear()</code>, <code>close()</code>)'],
+      ]) +
+      hT(['Action', 'Comment faire'], [
+        ['Nouvelle fenêtre', 'Fichier → Nouveau → <b>Main Window</b>'],
+        ['Ajouter un widget', 'le glisser-déposer depuis la boîte de widgets'],
+        ['Régler une propriété', 'sélectionner l\'objet, puis l\'éditeur de propriétés'],
+        ['Changer couleur ou style', 'clic droit → « Modifier la feuille de style »'],
+        ['Prévisualiser la fenêtre', '<b>Ctrl + R</b> (sans exécuter le programme Python)'],
+      ]) +
+      hP(`Le <b>Object Name</b> est un nom libre choisi par le programmeur (<code>c1</code>, <code>b1</code>, <code>res</code>, ou <code>leNom</code>, <code>btCalculer</code>…). C'est ce nom qui désigne le widget dans le programme Python : <code>f.c1</code> se lit « le widget c1 de la fenêtre f ». On le règle <b>avant</b> d'écrire le code.`),
+      'trick', 'Label = عرض، Line Edit = إدخال، Push Button = فعل. والObject Name لازم يكون نفسو بالضبط في Qt Designer وفي الكود.'),
+    B(`Programmation événementielle : événement, signal, slot`,
+      hT(['Notion', 'Définition', 'Exemple'], [
+        ['<b>Événement</b>', 'une action de l\'utilisateur sur l\'interface', 'un clic sur un bouton'],
+        ['<b>Signal</b>', 'l\'événement produit par un widget', '<code>clicked()</code> d\'un Push Button'],
+        ['<b>Slot</b>', 'la fonction (le module) appelée en réponse à un signal', '<code>def calculer(): …</code>'],
+        ['<b>Connexion</b>', 'l\'association d\'un signal à un slot', '<code>f.btCalculer.clicked.connect(calculer)</code>'],
+      ]) +
+      hP(`Les modules ne sont pas appelés dans un ordre fixé à l'avance : ils s'exécutent à la suite d'un événement. Un signal <b>sans connexion</b> ne déclenche rien : il faut toujours écrire la ligne <code>connect</code>. Dans Qt Designer, le mode <b>Édition des signaux et slots</b> (touche <b>F4</b>) connecte un signal à un slot prédéfini sans passer par Python : <code>clear()</code> vide une zone, <code>close()</code> ferme la fenêtre.`),
+      'idea', 'الclic هو الحدث (événement)، وclicked هو الsignal، والfonction اللي تتنفّذ هي الslot. والconnect هو الخيط اللي يربطهم.'),
+    B(`Le squelette d'un programme Python`,
+      hP(`Le programme Python <b>ne dessine pas</b> la fenêtre : il la <b>charge</b> depuis le fichier <code>.ui</code>, l'affiche, puis connecte chaque bouton au module à exécuter.`) +
+      hT(['Instruction Python', 'Rôle'], [
+        [hCode('from PyQt5.QtWidgets import QApplication'), 'importer la classe QApplication'],
+        [hCode('from PyQt5.uic import loadUi'), 'importer la fonction qui charge un fichier .ui'],
+        [hCode('app = QApplication([])'), 'créer l\'application Qt'],
+        [hCode('f = loadUi("fenetre.ui")'), 'charger la fenêtre dessinée avec Qt Designer'],
+        [hCode('f.show()'), 'rendre la fenêtre visible'],
+        [hCode('f.btCalculer.clicked.connect(calculer)'), 'connecter le clic du bouton au module <code>calculer</code>'],
+        [hCode('app.exec()'), 'lancer l\'application (toujours en dernier)'],
+      ]) +
+      hC(`from PyQt5.QtWidgets import QApplication
+from PyQt5.uic import loadUi
 
-class Fenetre(QtWidgets.QMainWindow):
-    def __init__(self):
-        super().__init__()
-        uic.loadUi("fenetre.ui", self)             # charge le dessin
-        self.btCalculer.clicked.connect(self.calculer)   # relie le bouton
+def calculer():
+    n = int(f.leNombre.text())           # lit le champ (une chaîne)
+    f.lbResultat.setText(str(n * 2))     # affiche le résultat (une chaîne)
 
-    def calculer(self):
-        n = int(self.leNombre.text())              # lit le champ
-        self.lbResultat.setText(str(n * 2))        # affiche le résultat
-
-app = QtWidgets.QApplication(sys.argv)
-f = Fenetre()
+app = QApplication([])
+f = loadUi("fenetre.ui")
 f.show()
-sys.exit(app.exec_())`) +
-      hP(`Chaque widget nommé dans Qt Designer devient un <b>attribut</b> de <code>self</code> : <code>self.leNombre</code>, <code>self.btCalculer</code>…`),
-      'idea', 'self.leNombre هو الحقل اللي سمّيتو leNombre في Qt Designer. الإسم لازم يكون نفسو بالضبط.'),
-    B(`Signaux et slots : réagir à un clic`,
-      hP(`Un widget émet un <b>signal</b> quand l'utilisateur agit dessus (<code>clicked</code> pour un bouton). On relie ce signal à une fonction (un <b>slot</b>) avec <code>connect</code>. <b>Attention : sans parenthèses</b> : on donne la fonction, on ne l'appelle pas.`) +
-      hC(`self.btCalculer.clicked.connect(self.calculer)     # correct
-# self.btCalculer.clicked.connect(self.calculer())  # FAUX : appelle tout de suite`) +
-      hP(`Quand l'utilisateur clique, Qt appelle automatiquement <code>self.calculer()</code>.`),
-      'warn', 'connect(self.calculer) بلا أقواس. كان تكتب calculer() تتنفّذ في الحين وقت التشغيل موش وقت الكليك.'),
+f.btCalculer.clicked.connect(calculer)
+app.exec()`) +
+      hP(`Les importations et la création de l'application viennent <b>en premier</b> ; <code>app.exec()</code> vient <b>toujours en dernier</b>. Le nom du fichier <code>.ui</code> s'écrit exactement comme il a été enregistré, extension comprise. Les modules (slots) sont définis <b>avant</b> la ligne <code>connect</code> qui les utilise.`),
+      'idea', 'f.leNombre هو الحقل اللي سمّيتو leNombre في Qt Designer. f هي الشاشة اللي حمّلناها بـ loadUi.'),
+    B(`Lire, afficher, vider`,
+      hT(['Opération', 'Widget', 'Syntaxe Python', 'Exemple'], [
+        ['Lire une saisie', 'Line Edit', hCode('f.leNom.text()'), hCode('ch = f.leNom.text()')],
+        ['Afficher un résultat', 'Label', hCode('f.lbRes.setText(chaîne)'), hCode('f.lbRes.setText("Bonjour " + ch)')],
+        ['Vider une zone', 'Line Edit / Label', hCode('f.leNom.clear()'), hCode('f.leNom.clear()')],
+      ]) +
+      hUL('<code>text()</code> renvoie <b>toujours une chaîne</b> : la convertir avec <code>int()</code> ou <code>float()</code> avant tout calcul.', '<b>Avant de convertir</b>, vérifier la validité de la saisie (<code>isdecimal()</code>, longueur, intervalle…).', '<code>setText()</code> n\'accepte qu\'une chaîne : convertir un nombre avec <code>str()</code>.') +
+      hP(`<b>Vider des zones au clic d'un bouton « Effacer »</b> : par Qt Designer (slot prédéfini <code>clear()</code>) quand il n'y a qu'une zone ; par Python (un module <code>effacer</code>) quand il y en a plusieurs :`) +
+      hC(`def effacer():
+    f.c1.clear()
+    f.res.setText("")
+    f.c1.setFocus()          # remet le curseur dans la zone de saisie
+
+f.b2.clicked.connect(effacer)   # sans parenthèses`),
+      'warn', 'text() يرجّع نص دايما. باش تحسب لازم int() ولا float(). وللعرض: setText(str(نتيجة)). وconnect(effacer) بلا أقواس.'),
     B(`Gérer les erreurs de saisie`,
-      hP(`Si l'utilisateur laisse le champ vide ou écrit « abc », <code>int(...)</code> déclenche une erreur et la fenêtre se bloque. On protège la conversion avec <code>try / except</code> et on affiche un message avec <code>QMessageBox</code>.`) +
-      hC(`def calculer(self):
-    try:
-        n = int(self.leNombre.text())
-    except ValueError:
-        QtWidgets.QMessageBox.warning(self, "Erreur", "Entre un nombre entier.")
-        return
-    self.lbResultat.setText(str(n * 2))`) +
-      hP(`<code>return</code> arrête la méthode après le message : on ne continue pas avec une valeur invalide.`),
-      'trick', 'try/except ValueError تحمي البرنامج كي المستعمل يكتب حروف. ومع QMessageBox تعطيه رسالة واضحة.'),
-    B(`Exemple complet : nombre premier`,
-      hP(`On réutilise la fonction <code>premier</code> du chapitre sur l'arithmétique : l'interface sert seulement de <b>façade</b>. C'est une bonne pratique de garder le calcul dans une fonction indépendante de l'interface.`) +
+      hP(`Si l'utilisateur laisse le champ vide ou écrit « abc », <code>int(...)</code> déclenche une erreur. On <b>vérifie d'abord</b> la saisie : <code>isdecimal()</code> est vrai si la chaîne ne contient que des chiffres. Pour un réel, ou en dernier recours, on protège la conversion avec <code>try / except ValueError</code>. On affiche le message dans un label ou dans une boîte <code>QMessageBox</code>.`) +
+      hC(`def calculer():
+    ch = f.leNombre.text()
+    if ch.isdecimal():
+        f.lbResultat.setText(str(int(ch) * 2))
+    else:
+        f.lbResultat.setText("Entre un entier")`) +
+      hP(`Exemple complet du programme : une application « Bonjour » qui vérifie que le nom ne contient que des lettres.`) +
+      hC(`from PyQt5.QtWidgets import QApplication
+from PyQt5.uic import loadUi
+
+def verif(ch):
+    i = 0
+    test = True
+    while (test == True) and (i < len(ch)):
+        if "A" <= ch[i].upper() <= "Z":
+            i = i + 1
+        else:
+            test = False
+    return test
+
+def bonjour():
+    prenom = f.c1.text()
+    if verif(prenom):
+        resultat = "Bonjour " + prenom
+    else:
+        resultat = "Le nom est invalide"
+    f.res.setText(resultat)
+
+app = QApplication([])
+f = loadUi("ApplicationDirecte.ui")
+f.show()
+f.b.clicked.connect(bonjour)
+app.exec()`),
+      'trick', 'قبل ما تحوّل بـ int()، افحص بـ isdecimal(). وكان المستعمل كتب حروف، اعطيه رسالة واضحة.'),
+    B(`Exemple : nombre premier avec une interface`,
+      hP(`On réutilise la fonction <code>premier</code> du chapitre sur l'arithmétique : l'interface sert seulement de <b>façade</b>. C'est une bonne pratique de garder le calcul dans une fonction indépendante, que l'on peut tester sans ouvrir la fenêtre.`) +
       hC(`def premier(n):
     if n < 2:
         return False
@@ -1005,118 +1120,100 @@ sys.exit(app.exec_())`) +
         i = i + 1
     return True
 
-class Fenetre(QtWidgets.QMainWindow):
-    def __init__(self):
-        super().__init__()
-        uic.loadUi("premier.ui", self)
-        self.btTester.clicked.connect(self.tester)
-
-    def tester(self):
-        try:
-            n = int(self.leN.text())
-        except ValueError:
-            self.lbRes.setText("Entre un entier")
-            return
-        if premier(n):
-            self.lbRes.setText(str(n) + " est premier")
-        else:
-            self.lbRes.setText(str(n) + " n'est pas premier")`),
+def tester():
+    ch = f.leN.text()
+    if not ch.isdecimal():
+        f.lbRes.setText("Entre un entier")
+    elif premier(int(ch)):
+        f.lbRes.setText(ch + " est premier")
+    else:
+        f.lbRes.setText(ch + " n'est pas premier")`),
       'idea', 'الحساب في fonction مستقلّة، والواجهة كان واجهة. هكا تنجم تختبر الfonction من غير ما تفتح الشاشة.'),
     B(`Erreurs fréquentes`,
-      hUL(`<b>Nom différent</b> entre Qt Designer et le code : <code>AttributeError: ... has no attribute 'leNombre'</code>.`, `Oublier de convertir le texte avec <code>int()</code> ou <code>float()</code>.`, `Écrire <code>connect(self.calculer())</code> avec parenthèses.`, `Oublier <code>super().__init__()</code> avant <code>uic.loadUi</code>.`, `Mettre le fichier .ui dans un autre dossier que le programme (ou lancer le programme depuis un autre dossier).`, `Ne pas gérer le champ vide.`),
+      hUL(`<b>Nom différent</b> entre Qt Designer et le code : <code>AttributeError</code> (le widget n'existe pas).`, `Oublier de convertir le texte avec <code>int()</code> ou <code>float()</code>.`, `Écrire <code>connect(calculer())</code> avec parenthèses : le module s'exécute tout de suite.`, `Appeler <code>app.exec()</code> avant d'avoir défini ou connecté les modules (il doit être <b>en dernier</b>).`, `Écrire <code>setText(5)</code> au lieu de <code>setText(str(5))</code>.`, `Mettre le fichier .ui dans un autre dossier que le programme (ou lancer le programme depuis un autre dossier).`, `Ne pas gérer le champ vide.`),
       'warn', 'أغلب الأغلاط في Qt: إسم الwidget مختلف، نسيان int()، أو fichier .ui في دوسي آخر. راجعهم بالترتيب.'),
   ],
   ex: [
     hX('Débutant', hP(`Crée une fenêtre pour <b>additionner deux nombres</b> : deux champs de saisie, un bouton « Additionner » et une étiquette de résultat.`),
 `Conception dans Qt Designer
-   QLineEdit   objectName : leA          (premier nombre)
-   QLineEdit   objectName : leB          (deuxième nombre)
-   QPushButton objectName : btAdditionner  (texte : Additionner)
-   QLabel      objectName : lbResultat   (résultat)
+   QLineEdit   Object Name : leA          (premier nombre)
+   QLineEdit   Object Name : leB          (deuxième nombre)
+   QPushButton Object Name : btAdditionner  (texte : Additionner)
+   QLabel      Object Name : lbResultat   (résultat)
 Fichier : addition.ui
 
 Événement
-   clic sur btAdditionner  →  méthode additionner()
+   clic sur btAdditionner  →  module additionner()
 
-Méthode additionner()
-   lire leA et leB, les convertir en entiers
-   afficher leur somme dans lbResultat`,
-`import sys
-from PyQt5 import QtWidgets, uic
+Module additionner()
+   lire leA et leB
+   si les deux sont des entiers : afficher leur somme dans lbResultat
+   sinon : afficher un message`,
+`from PyQt5.QtWidgets import QApplication
+from PyQt5.uic import loadUi
 
-class Fenetre(QtWidgets.QMainWindow):
-    def __init__(self):
-        super().__init__()
-        uic.loadUi("addition.ui", self)
-        self.btAdditionner.clicked.connect(self.additionner)
+def additionner():
+    a = f.leA.text()
+    b = f.leB.text()
+    if a.isdecimal() and b.isdecimal():
+        f.lbResultat.setText("Somme = " + str(int(a) + int(b)))
+    else:
+        f.lbResultat.setText("Entre deux entiers")
 
-    def additionner(self):
-        try:
-            a = int(self.leA.text())
-            b = int(self.leB.text())
-        except ValueError:
-            self.lbResultat.setText("Entre deux entiers")
-            return
-        self.lbResultat.setText("Somme = " + str(a + b))
-
-app = QtWidgets.QApplication(sys.argv)
-f = Fenetre()
+app = QApplication([])
+f = loadUi("addition.ui")
 f.show()
-sys.exit(app.exec_())`,
+f.btAdditionner.clicked.connect(additionner)
+app.exec()`,
       { t1: 'Conception', t2: 'Python (PyQt5)', check: 'compile' }),
     hX('Débutant', hP(`Crée un <b>convertisseur de températures</b> : l'utilisateur saisit des degrés Celsius, le bouton affiche l'équivalent en Fahrenheit (F = C × 9 / 5 + 32).`),
 `Conception dans Qt Designer
-   QLineEdit   objectName : leCelsius
-   QPushButton objectName : btConvertir
-   QLabel      objectName : lbFahrenheit
+   QLineEdit   Object Name : leCelsius
+   QPushButton Object Name : btConvertir
+   QLabel      Object Name : lbFahrenheit
 Fichier : temperature.ui
 
 Événement
-   clic sur btConvertir  →  méthode convertir()
+   clic sur btConvertir  →  module convertir()
 
-Méthode convertir()
-   c ← valeur réelle de leCelsius
-   f ← c * 9 / 5 + 32
-   afficher f dans lbFahrenheit`,
-`import sys
-from PyQt5 import QtWidgets, uic
+Module convertir()
+   c ← valeur réelle de leCelsius (avec protection)
+   F ← c * 9 / 5 + 32
+   afficher F dans lbFahrenheit`,
+`from PyQt5.QtWidgets import QApplication
+from PyQt5.uic import loadUi
 
-class Fenetre(QtWidgets.QMainWindow):
-    def __init__(self):
-        super().__init__()
-        uic.loadUi("temperature.ui", self)
-        self.btConvertir.clicked.connect(self.convertir)
+def convertir():
+    try:
+        c = float(f.leCelsius.text())
+    except ValueError:
+        f.lbFahrenheit.setText("Entre un nombre")
+        return
+    fahr = c * 9 / 5 + 32
+    f.lbFahrenheit.setText(str(fahr) + " °F")
 
-    def convertir(self):
-        try:
-            c = float(self.leCelsius.text())
-        except ValueError:
-            self.lbFahrenheit.setText("Entre un nombre")
-            return
-        f = c * 9 / 5 + 32
-        self.lbFahrenheit.setText(str(f) + " °F")
-
-app = QtWidgets.QApplication(sys.argv)
-fen = Fenetre()
-fen.show()
-sys.exit(app.exec_())`,
+app = QApplication([])
+f = loadUi("temperature.ui")
+f.show()
+f.btConvertir.clicked.connect(convertir)
+app.exec()`,
       { t1: 'Conception', t2: 'Python (PyQt5)', check: 'compile' }),
-    hX('Maîtrise', hP(`Crée une fenêtre qui teste si un nombre est <b>premier</b> : un champ de saisie, un bouton « Tester » et une étiquette qui affiche « n est premier » ou « n n'est pas premier ». Gère le cas où la saisie n'est pas un entier.`),
+    hX('Maîtrise', hP(`Crée une fenêtre qui teste si un nombre est <b>premier</b> : un champ de saisie, un bouton « Tester » et une étiquette qui affiche « n est premier » ou « n n'est pas premier ». Gère le cas d'une saisie invalide.`),
 `Conception dans Qt Designer
-   QLineEdit   objectName : leN
-   QPushButton objectName : btTester
-   QLabel      objectName : lbRes
+   QLineEdit   Object Name : leN
+   QPushButton Object Name : btTester
+   QLabel      Object Name : lbRes
 Fichier : premier.ui
 
 Fonction premier (n : Entier) : Booléen   (voir le chapitre arithmétique)
 
-Méthode tester()
-   Si la saisie n'est pas un entier
-      afficher "Entre un entier" et sortir
-   Si premier(n) alors afficher "n est premier"
+Module tester()
+   Si la saisie n'est pas formée de chiffres
+      afficher "Entre un entier"
+   Sinon si premier(n) alors afficher "n est premier"
    Sinon afficher "n n'est pas premier"`,
-`import sys
-from PyQt5 import QtWidgets, uic
+`from PyQt5.QtWidgets import QApplication
+from PyQt5.uic import loadUi
 
 def premier(n):
     if n < 2:
@@ -1128,35 +1225,28 @@ def premier(n):
         i = i + 1
     return True
 
-class Fenetre(QtWidgets.QMainWindow):
-    def __init__(self):
-        super().__init__()
-        uic.loadUi("premier.ui", self)
-        self.btTester.clicked.connect(self.tester)
+def tester():
+    ch = f.leN.text()
+    if not ch.isdecimal():
+        f.lbRes.setText("Entre un entier")
+    elif premier(int(ch)):
+        f.lbRes.setText(ch + " est premier")
+    else:
+        f.lbRes.setText(ch + " n'est pas premier")
 
-    def tester(self):
-        try:
-            n = int(self.leN.text())
-        except ValueError:
-            self.lbRes.setText("Entre un entier")
-            return
-        if premier(n):
-            self.lbRes.setText(str(n) + " est premier")
-        else:
-            self.lbRes.setText(str(n) + " n'est pas premier")
-
-app = QtWidgets.QApplication(sys.argv)
-f = Fenetre()
+app = QApplication([])
+f = loadUi("premier.ui")
 f.show()
-sys.exit(app.exec_())`,
+f.btTester.clicked.connect(tester)
+app.exec()`,
       { t1: 'Conception', t2: 'Python (PyQt5)', check: 'compile' }),
     hX('Maîtrise', hP(`Crée une fenêtre de <b>gestion d'une liste de noms</b> : un champ de saisie, un bouton « Ajouter » qui ajoute le nom à une liste affichée (sans ajouter un nom vide), un bouton « Vider » qui efface la liste, et une étiquette qui affiche le nombre de noms.`),
 `Conception dans Qt Designer
-   QLineEdit   objectName : leNom
-   QPushButton objectName : btAjouter
-   QPushButton objectName : btVider
-   QListWidget objectName : liste
-   QLabel      objectName : lbNombre
+   QLineEdit   Object Name : leNom
+   QPushButton Object Name : btAjouter
+   QPushButton Object Name : btVider
+   QListWidget Object Name : liste
+   QLabel      Object Name : lbNombre
 Fichier : noms.ui
 
 Événements
@@ -1165,35 +1255,30 @@ Fichier : noms.ui
 ajouter() : si le champ n'est pas vide
                ajouter le nom à la liste, vider le champ, mettre à jour le compteur
 vider()   : effacer la liste, mettre le compteur à 0`,
-`import sys
-from PyQt5 import QtWidgets, uic
+`from PyQt5.QtWidgets import QApplication
+from PyQt5.uic import loadUi
 
-class Fenetre(QtWidgets.QMainWindow):
-    def __init__(self):
-        super().__init__()
-        uic.loadUi("noms.ui", self)
-        self.btAjouter.clicked.connect(self.ajouter)
-        self.btVider.clicked.connect(self.vider)
+def maj_compteur():
+    f.lbNombre.setText("Nombre de noms : " + str(f.liste.count()))
 
-    def maj_compteur(self):
-        self.lbNombre.setText("Nombre de noms : " + str(self.liste.count()))
+def ajouter():
+    nom = f.leNom.text().strip()
+    if nom == "":
+        return                          # on n'ajoute pas un nom vide
+    f.liste.addItem(nom)
+    f.leNom.clear()
+    maj_compteur()
 
-    def ajouter(self):
-        nom = self.leNom.text().strip()
-        if nom == "":
-            return                          # on n'ajoute pas un nom vide
-        self.liste.addItem(nom)
-        self.leNom.clear()
-        self.maj_compteur()
+def vider():
+    f.liste.clear()
+    maj_compteur()
 
-    def vider(self):
-        self.liste.clear()
-        self.maj_compteur()
-
-app = QtWidgets.QApplication(sys.argv)
-f = Fenetre()
+app = QApplication([])
+f = loadUi("noms.ui")
 f.show()
-sys.exit(app.exec_())`,
+f.btAjouter.clicked.connect(ajouter)
+f.btVider.clicked.connect(vider)
+app.exec()`,
       { t1: 'Conception', t2: 'Python (PyQt5)', check: 'compile' }),
   ],
   fiche: F([`Qt Designer dessine la fenêtre et crée un fichier .ui`, `Chaque widget utile reçoit un objectName (leX, btX, lbX)`, `uic.loadUi("fichier.ui", self) charge la fenêtre`, `Relier : widget.clicked.connect(self.methode) (sans parenthèses)`, `Lire un champ : text() (toujours une chaîne) ; écrire : setText(str(valeur))`, `Protéger les conversions : try / except ValueError + QMessageBox`, `Garder les calculs dans des fonctions séparées`], `self.bouton.clicked.connect(self.methode)`, [`Nom du widget différent du code`, `Oublier int() ou float()`, `connect(self.methode()) avec parenthèses`, `Fichier .ui dans un autre dossier`]),

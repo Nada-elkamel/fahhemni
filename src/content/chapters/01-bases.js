@@ -80,10 +80,10 @@ a, b = b, a`) +
         ['Égal / différent', '=   ≠', '==   !='],
         ['Plus petit, plus grand', '<   >', '<   >'],
         ['Plus petit ou égal, plus grand ou égal', '≤   ≥', '<=   >='],
-        ['Et, ou, non', 'ET   OU   NON', 'and   or   not'],
+        ['Et, ou, non', 'et   ou   non', 'and   or   not'],
       ]) +
-      hTR(['A', 'B', 'A ET B', 'A OU B'], [['Vrai', 'Vrai', 'Vrai', 'Vrai'], ['Vrai', 'Faux', 'Faux', 'Vrai'], ['Faux', 'Vrai', 'Faux', 'Vrai'], ['Faux', 'Faux', 'Faux', 'Faux']]) +
-      hP(`<b>ET</b> demande que les deux conditions soient vraies. <b>OU</b> demande qu'au moins une soit vraie.`),
+      hTR(['A', 'B', 'A et B', 'A ou B'], [['Vrai', 'Vrai', 'Vrai', 'Vrai'], ['Vrai', 'Faux', 'Faux', 'Vrai'], ['Faux', 'Vrai', 'Faux', 'Vrai'], ['Faux', 'Faux', 'Faux', 'Faux']]) +
+      hP(`<b>et</b> demande que les deux conditions soient vraies. <b>ou</b> demande qu'au moins une soit vraie.`),
       'warn', 'انتبه: = في الخوارزمية معناها "يساوي" (مقارنة). وفي Python المقارنة تكون == والتعيين =. ما تخلطش بيناتهم.'),
     B(`Les chaînes de caractères`,
       hP(`Une <b>chaîne</b> est une suite de caractères. Chaque caractère a une position, qui commence à <b>0</b> : dans "lycée", <code>ch[0]</code> est "l".`) +
@@ -95,6 +95,8 @@ a, b = b, a`) +
         ['Position d\'un texte (-1 si absent)', 'pos(ch2, ch)', 'ch.find(ch2)'],
         ['Coller deux chaînes', 'concat(ch1, ch2)', 'ch1 + ch2'],
         ['Majuscules', 'majus(ch)', 'ch.upper()'],
+        ['Effacer de d à f exclu', 'efface(ch, d, f)', 'ch[:d] + ch[f:]'],
+        ['Que des chiffres ?', 'estnum(ch)', 'ch.isdecimal()'],
       ]) +
       hD(`ch ← "informatique"
 Écrire(long(ch))
@@ -107,6 +109,21 @@ print(ch[2:5])
 print(ch.find("form"))`) +
       hP(`Ce programme affiche 12, i, for et 2. Le dernier indice valide est <code>long(ch) - 1</code>.`),
       'trick', 'في الشاينة الترقيم يبدا من 0. الحرف الأول ch[0] والأخير ch[long(ch)-1]. sous_chaîne(ch,2,5) تاخذ من 2 حتى 4 (5 ما يدخلش).'),
+    B(`Fonctions prédéfinies, caractères et conversions`,
+      hT(['Algorithme', 'Python', 'Rôle', 'Exemple'], [
+        ['<code>Arrondi(x)</code>', '<code>round(x)</code>', 'entier le plus proche', hEx('round(3.7)', '4')],
+        ['<code>Arrondi(x, n)</code>', '<code>round(x, n)</code>', 'x arrondi à n décimales', hEx('round(1.512, 2)', '1.51')],
+        ['<code>RacineCarré(x)</code>', '<code>sqrt(x)</code>', 'racine carrée (x positif) ; <code>from math import sqrt</code>', hEx('sqrt(9)', '3.0', 'from math import sqrt')],
+        ['<code>Aléa(vi, vf)</code>', '<code>randint(vi, vf)</code>', 'entier au hasard dans [vi, vf] ; <code>from random import randint</code>', '<code>randint(1, 6)</code> → 1 à 6'],
+        ['<code>Ent(x)</code>', '<code>int(x)</code>', 'partie entière', hEx('int(3.9)', '3')],
+        ['<code>Abs(x)</code>', '<code>abs(x)</code>', 'valeur absolue', hEx('abs(-5)', '5')],
+        ['<code>Ord(c)</code>', '<code>ord(c)</code>', 'code ASCII d\'un caractère', hEx('ord("A")', '65')],
+        ['<code>Chr(d)</code>', '<code>chr(d)</code>', 'caractère de code d', hEx('chr(65)', '"A"')],
+        ['<code>valeur(ch)</code>', '<code>int(ch)</code> / <code>float(ch)</code>', 'chaîne → nombre', hEx('float("3.2")', '3.2')],
+        ['<code>convch(n)</code>', '<code>str(n)</code>', 'nombre → chaîne', hEx('str(123)', '"123"')],
+      ]) +
+      hUL('<b>Cas du .5</b> : Python arrondit au <b>pair</b> le plus proche : ' + hEx('round(2.5)', '2') + ' et ' + hEx('round(3.5)', '4') + '.', '<code>int(3.9)</code> <b>coupe</b> (3), <code>round(3.9)</code> <b>arrondit</b> (4).', '<code>int("3.5")</code> est une <b>erreur</b> : utiliser <code>float("3.5")</code>.', 'Une minuscule = sa majuscule + 32 : ' + hEx('ord("a")', '97') + '.'),
+      'warn', 'round(2.5) يعطي 2 موش 3: في Python الأعداد اللي في النص (.5) تتدوّر للزوجي. وint() تقطع، وround() تدوّر.'),
     B(`Erreurs fréquentes`,
       hUL(`Écrire <code>=</code> au lieu de <code>←</code> pour affecter (ou <code>=</code> au lieu de <code>==</code> en Python pour comparer).`,
         `Oublier de convertir <code>input()</code> avec <code>int()</code> ou <code>float()</code>.`,
@@ -191,7 +208,7 @@ print("Dernier caractère :", ch[len(ch) - 1])   # indices de 0 à len - 1
 print("En majuscules :", ch.upper())`,
       { io: [['sami\n', 'Longueur : 4\nPremier caractère : s\nDernier caractère : i\nEn majuscules : SAMI']] }),
   ],
-  fiche: F([`Algorithme = Nom, TDO, Début … Fin`, `Types : Entier, Réel, Booléen, Caractère, Chaîne`, `Affectation : x ← expression (pas =)`, `div = quotient entier (//), mod = reste (%)`, `Comparaisons donnent un Booléen ; ET, OU, NON`, `Chaînes : indices de 0 à long(ch) - 1`, `Python : input() renvoie un texte, convertir avec int() ou float()`], `n = (n div d) × d + (n mod d)`, [`= au lieu de ←`, `Oublier int() ou float() sur input()`, `Échanger deux variables sans variable auxiliaire`, `Indice ch[long(ch)] hors limites`]),
+  fiche: F([`Algorithme = Nom, TDO, Début … Fin`, `Types : Entier, Réel, Booléen, Caractère, Chaîne`, `Affectation : x ← expression (pas =)`, `div = quotient entier (//), mod = reste (%)`, `Comparaisons donnent un Booléen ; et, ou, non`, `Chaînes : indices de 0 à long(ch) - 1`, `Python : input() renvoie un texte, convertir avec int() ou float()`], `n = (n div d) × d + (n mod d)`, [`= au lieu de ←`, `Oublier int() ou float() sur input()`, `Échanger deux variables sans variable auxiliaire`, `Indice ch[long(ch)] hors limites`]),
 });
 
 Z('info-controle', {
@@ -220,9 +237,9 @@ Fin Si`, `if n % 2 == 0:
 else:
     print("impair")`),
       'trick', 'قاعدة|: كان عندك حالتين برك (زوجي/فردي، ناجح/راسب) استعمل Sinon. ما تعملش جوج Si منفصلين، يخطيك Sinon.'),
-    B(`Conditions composées : ET, OU, NON`,
-      hP(`On combine plusieurs conditions : <b>ET</b> (toutes vraies), <b>OU</b> (au moins une vraie), <b>NON</b> (inverse).`) +
-      hD(`Si (note >= 0) ET (note <= 20) alors
+    B(`Conditions composées : et, ou, non`,
+      hP(`On combine plusieurs conditions : <b>et</b> (toutes vraies), <b>ou</b> (au moins une vraie), <b>non</b> (inverse).`) +
+      hD(`Si (note >= 0) et (note <= 20) alors
    Écrire("note valide")
 Sinon
    Écrire("note invalide")
@@ -230,8 +247,8 @@ Fin Si`, `if note >= 0 and note <= 20:
     print("note valide")
 else:
     print("note invalide")`) +
-      hP(`En algorithmique, on écrit deux conditions reliées par ET : on n'écrit pas <code>0 ≤ note ≤ 20</code>. Python accepte aussi <code>0 &lt;= note &lt;= 20</code>.`),
-      'warn', 'ET معناها الشروط الكل لازم صحاح. OU يكفي واحد. مثال: "خارج المجال" = (note < 0) OU (note > 20)، موش ET.'),
+      hP(`En algorithmique, on écrit deux conditions reliées par et : on n'écrit pas <code>0 ≤ note ≤ 20</code>. Python accepte aussi <code>0 &lt;= note &lt;= 20</code>.`),
+      'warn', 'et معناها الشروط الكل لازم صحاح. ou يكفي واحد. مثال: "خارج المجال" = (note < 0) ou (note > 20)، موش et.'),
     B(`Plusieurs cas : Sinon Si`,
       hP(`Quand il y a plus de deux cas, on enchaîne les tests : le premier test vrai est exécuté, et les suivants sont ignorés.`) +
       hD(`Si (n > 0) alors
@@ -249,21 +266,35 @@ else:
       hP(`Le dernier <b>Sinon</b> couvre tous les cas restants. Il faut ordonner les tests avec soin : pour les mentions d'un bulletin, on teste du plus petit seuil au plus grand.`),
       'trick', 'الترتيب يهمّ: الشرط الأول اللي يصحّ يربح والباقي يتخطّى. رتّب الشروط من الأصغر للأكبر ولا العكس، بلا تداخل.'),
     B(`Choix multiple : Selon`,
-      hP(`Quand on compare <b>une même variable</b> à plusieurs valeurs, <b>Selon</b> est plus lisible qu'une longue suite de Sinon Si. En Python, on utilise <code>if / elif</code> (ou <code>match</code> depuis Python 3.10).`) +
-      hD(`Selon (jour) faire
+      hP(`Quand on compare <b>une même variable</b> (le <b>sélecteur</b>) à plusieurs valeurs, <b>Selon</b> est plus lisible qu'une longue suite de Sinon Si. Le sélecteur doit être de type <b>scalaire</b> (entier, caractère, booléen). En Python, on utilise <code>if / elif</code>, ou <code>match</code> (depuis Python 3.10) où le <code>Sinon</code> devient <code>case _</code>.`) +
+      hD(`Selon jour
    1 : Écrire("Lundi")
    2 : Écrire("Mardi")
-   3 : Écrire("Mercredi")
-   Sinon : Écrire("Autre jour")
-Fin Selon`, `if jour == 1:
-    print("Lundi")
-elif jour == 2:
-    print("Mardi")
-elif jour == 3:
-    print("Mercredi")
+   3 ou 4 : Écrire("Milieu de semaine")
+   5 ≤ jour ≤ 7 : Écrire("Fin de semaine")
+   Sinon Écrire("Autre jour")
+Fin Selon`, `match jour:
+    case 1:
+        print("Lundi")
+    case 2:
+        print("Mardi")
+    case 3 | 4:
+        print("Milieu de semaine")
+    case _ if 5 <= jour <= 7:
+        print("Fin de semaine")
+    case _:
+        print("Autre jour")`, ['Algorithme', 'Python (match)']) +
+      hD(`Selon c
+   "e" ou "E" : Écrire("Été")
+   "h" ou "H" : Écrire("Hiver")
+   Sinon Écrire("Autre")
+Fin Selon`, `if c == "e" or c == "E":
+    print("Été")
+elif c == "h" or c == "H":
+    print("Hiver")
 else:
-    print("Autre jour")`),
-      'idea', 'Selon كيما قائمة اختيارات: تبعث قيمة وهو يلقى الحالة المناسبة. الحاجة الأخيرة Sinon للحالات اللي ما فماش لها قيمة.'),
+    print("Autre")`, ['Algorithme', 'Python (if / elif)']),
+      'idea', 'Selon كيما قائمة اختيارات: تبعث قيمة (الsélecteur) وهو يلقى الحالة المناسبة. Sinon للحالات اللي ما فماش لها قيمة. وفي Python الSinon يولي case _.'),
     B(`Exemple pas à pas : le plus grand de trois nombres`,
       hP(`On suppose que le premier nombre est le plus grand, puis on le compare aux autres : on remplace <b>m</b> dès qu'on trouve mieux.`) +
       hD(`m ← a
@@ -378,7 +409,7 @@ TDO : moy : Réel
 Début
    Écrire("Moyenne : ")
    Lire(moy)
-   Si (moy < 0) OU (moy > 20) alors
+   Si (moy < 0) ou (moy > 20) alors
       Écrire("Moyenne invalide")
    Sinon Si (moy < 10) alors
       Écrire("Refusé")
@@ -407,7 +438,7 @@ else:
     print("Très bien")`,
       { io: [['8\n', 'Refusé'], ['10\n', 'Passable'], ['13.5\n', 'Assez bien'], ['15.99\n', 'Bien'], ['16\n', 'Très bien'], ['25\n', 'Moyenne invalide'], ['-1\n', 'Moyenne invalide']] }),
   ],
-  fiche: F([`Si (condition) alors … Fin Si`, `Si … alors … Sinon … Fin Si : deux cas exclusifs`, `Sinon Si pour plus de deux cas (le premier test vrai gagne)`, `ET : toutes vraies ; OU : au moins une ; NON : inverse`, `Selon : une variable comparée à plusieurs valeurs`, `Python : if / elif / else, deux-points et indentation`, `Tester les valeurs limites (0, 10, 20…)`], `if cond: … elif cond: … else: …`, [`= au lieu de == en Python`, `Oublier Fin Si ou les deux-points`, `Deux Si successifs au lieu de Sinon`, `Mal ordonner les Sinon Si`]),
+  fiche: F([`Si (condition) alors … Fin Si`, `Si … alors … Sinon … Fin Si : deux cas exclusifs`, `Sinon Si pour plus de deux cas (le premier test vrai gagne)`, `et : toutes vraies ; ou : au moins une ; non : inverse`, `Selon : une variable comparée à plusieurs valeurs`, `Python : if / elif / else, deux-points et indentation`, `Tester les valeurs limites (0, 10, 20…)`], `if cond: … elif cond: … else: …`, [`= au lieu de == en Python`, `Oublier Fin Si ou les deux-points`, `Deux Si successifs au lieu de Sinon`, `Mal ordonner les Sinon Si`]),
 });
 
 Z('info-pour', {
@@ -431,7 +462,7 @@ Fin Pour`, `for i in range(1, 6):
       'idea', 'الboucle Pour كيما كي تقول للكمبيوتر: "عاود هالخدمة 5 مرات". وi هو العدّاد اللي يحسب في أي دورة نحنا.'),
     B(`La syntaxe`,
       hP(`<code>Pour i de début à fin faire</code> : la variable <b>i</b> (le compteur) prend successivement toutes les valeurs entières de <b>début</b> à <b>fin</b>, et le traitement est exécuté une fois pour chaque valeur.`) +
-      hUL(`Le compteur est modifié <b>automatiquement</b> : on ne l'incrémente pas soi-même.`, `Le nombre de tours est <b>fin − début + 1</b>.`, `Si fin &lt; début, la boucle ne s'exécute jamais.`) +
+      hUL(`Le compteur est modifié <b>automatiquement</b> : on ne l'incrémente pas soi-même, et on ne le modifie pas dans la boucle.`, `Le nombre de tours est <b>fin − début + 1</b>.`, `Si fin &lt; début, la boucle ne s'exécute jamais.`) +
       hP(`<b>En Python</b>, <code>range(début, fin + 1)</code> s'arrête <b>avant</b> la deuxième valeur : pour aller jusqu'à n inclus, on écrit <code>range(1, n + 1)</code>. Avec un seul argument, <code>range(n)</code> donne 0, 1, …, n − 1.`),
       'warn', 'انتبه: range(1, 6) يعطيك 1،2،3،4،5. الرقم الأخير ما يدخلش. هذا علاش نكتبو n+1 باش يوصل لـ n.'),
     B(`Les accumulateurs : somme, produit, compteur`,
@@ -463,16 +494,34 @@ print(c)`) +
       hP(`Même structure pour trouver un maximum, une somme conditionnelle, ou vérifier une propriété pour chaque valeur.`),
       'idea', 'الboucle تتفرّج على كل القيم، والشرط Si يختار اللي يهمّنا. الكل يخدم مع بعضو.'),
     B(`Parcourir à l'envers ou avec un pas`,
-      hP(`En algorithmique, la boucle Pour avance de 1 en 1. Pour descendre de n à 1, on calcule la valeur voulue à partir du compteur. Python permet d'indiquer directement le <b>pas</b> :`) +
-      hD(`Pour k de 1 à n faire
-   i ← n - k + 1
-   Écrire(i)
-Fin Pour`, `for i in range(n, 0, -1):
-    print(i)
+      hP(`Par défaut le compteur avance de 1 en 1. On peut choisir un autre <b>pas</b> avec le mot <code>Pas</code> : positif pour monter, <b>négatif pour descendre</b>.`) +
+      hD(`Pour i de Début à Fin Pas = p faire
+   Traitement
+Fin Pour
 
-for i in range(0, 21, 5):   # 0, 5, 10, 15, 20
-    print(i)`),
-      'trick', 'range(départ, arrêt, pas): الpas -1 باش تنزل، و5 باش تقفز بخمسة. الأرقام الأخيرة (arrêt) ما تدخلش دايما.'),
+Pour i de 5 à 1 Pas = -1 faire
+   Écrire(i)
+Fin Pour
+
+Pour i de 0 à 20 Pas = 5 faire
+   Écrire(i)
+Fin Pour`, `for i in range(Début, Fin + 1, p):
+    Traitement
+
+for i in range(5, 0, -1):
+    print(i)               # 5 4 3 2 1
+
+for i in range(0, 21, 5):
+    print(i)               # 0 5 10 15 20`) +
+      hT(['Algorithme', 'Python', 'Valeurs prises par i'], [
+        ['<code>Pour i de 1 à 5</code>', '<code>range(1, 6)</code>', '1 2 3 4 5'],
+        ['<code>Pour i de 0 à n-1</code>', '<code>range(n)</code>', '0 1 … n-1'],
+        ['<code>Pour i de 1 à 10 Pas = 3</code>', '<code>range(1, 11, 3)</code>', '1 4 7 10'],
+        ['<code>Pour i de 5 à 1 Pas = -1</code>', '<code>range(5, 0, -1)</code>', '5 4 3 2 1'],
+        ['<code>Pour i de 10 à 1 Pas = -3</code>', '<code>range(10, 0, -3)</code>', '10 7 4 1'],
+      ]) +
+      hP(`Avec un <b>pas négatif</b>, la valeur finale de <code>range</code> est <code>Fin - 1</code> (et non <code>Fin + 1</code>). En algorithmique, <code>Fin</code> est toujours incluse. On ne modifie pas le compteur dans la boucle.`),
+      'trick', 'Pas = -1 باش تنزل، و Pas = 5 باش تقفز بخمسة. في Python: range(départ, arrêt, pas) والرقم الأخير (arrêt) ما يدخلش.'),
     B(`Exemple pas à pas : la factorielle`,
       hP(`n! = 1 × 2 × … × n. On initialise le produit à 1 puis on multiplie par chaque i. Trace pour n = 5 :`) +
       hD(`f ← 1

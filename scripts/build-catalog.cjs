@@ -50,7 +50,7 @@ const stmts = M.LESSONS.map(l => {
     'on conflict (id) do update set content = excluded.content, classes = excluded.classes;\n';
 });
 // Parties de 90 Ko environ au maximum (le SQL Editor de Supabase supporte mal les très gros collages)
-const LIMIT = 90 * 1024;
+const LIMIT = 115 * 1024;
 const groups = [[]];
 let cur = 0;
 for (const st of stmts) {

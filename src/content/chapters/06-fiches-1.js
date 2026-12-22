@@ -4,6 +4,7 @@ Y('info-operations', {
   sections: [
     Fsec('Structure d\'un algorithme et correspondance avec Python',
       hDF(`Algorithme Surface
+TDO : r, s : Réel
 Début
    Écrire("Rayon : ")
    Lire(r)
@@ -19,7 +20,7 @@ print("Surface =", s)`) +
         [hCode('a div b'), hCode('a // b'), 'quotient entier'],
         [hCode('a mod b'), hCode('a % b'), 'reste de la division'],
         [hCode('a = b / a ≠ b'), hCode('a == b / a != b'), 'comparaisons'],
-        [hCode('ET / OU / NON'), hCode('and / or / not'), 'opérateurs logiques'],
+        [hCode('et / ou / non'), hCode('and / or / not'), 'opérateurs logiques'],
       ])),
     Fsec('Types et opérations',
       hT(['Type (algorithme)', 'Python', 'Exemples de valeurs'], [['Entier', hCode('int'), '12, -3, 0'], ['Réel', hCode('float'), '3.14, -0.5'], ['Booléen', hCode('bool'), 'Vrai / Faux (True / False)'], ['Caractère, Chaîne', hCode('str'), '"a", "bonjour"']]) +
@@ -41,6 +42,15 @@ print("Surface =", s)`) +
         [hCode('majus(ch)'), hCode('ch.upper()'), 'majuscules', hEx('ch.upper()', '"TESTER"', 'ch = "tester"')],
         [hCode('estnum(ch)'), hCode('ch.isdecimal()'), 'vrai si que des chiffres', hEx('"489".isdecimal()', 'True') + '<br>' + hEx('"48.5".isdecimal()', 'False')],
       ])),
+    Fsec('Fonctions prédéfinies sur les nombres',
+      hT(['Algorithme', 'Python', 'Rôle', 'Exemple'], [
+        [hCode('Arrondi(x)'), hCode('round(x)'), 'entier le plus proche', hEx('round(3.7)', '4')],
+        [hCode('Arrondi(x, n)'), hCode('round(x, n)'), 'n décimales', hEx('round(1.512, 2)', '1.51')],
+        [hCode('RacineCarré(x)'), hCode('sqrt(x)'), 'racine carrée (<code>from math import sqrt</code>)', hEx('sqrt(9)', '3.0', 'from math import sqrt')],
+        [hCode('Aléa(vi, vf)'), hCode('randint(vi, vf)'), 'entier au hasard dans [vi, vf]', '<code>randint(1, 6)</code> → 1 à 6'],
+        [hCode('Ent(x)'), hCode('int(x)'), 'partie entière', hEx('int(3.9)', '3')],
+        [hCode('Abs(x)'), hCode('abs(x)'), 'valeur absolue', hEx('abs(-5)', '5')],
+      ]) + hP('Cas du <b>.5</b> : Python arrondit au pair le plus proche (' + hEx('round(2.5)', '2') + ', ' + hEx('round(3.5)', '4') + ').')),
     Fsec('Caractères et conversions entre types',
       hT(['Algorithme', 'Python', 'Exemple'], [
         [hCode('Ord(c)'), hCode('ord(c)'), hEx('ord("A")', '65')],
@@ -76,13 +86,13 @@ else:
         ['Condition simple', hCode('Si (c) alors … Fin Si'), hCode('if c:')],
         ['Deux cas exclusifs', hCode('Si (c) alors … Sinon … Fin Si'), hCode('if c: … else: …')],
         ['Plusieurs cas', hCode('Si … Sinon Si … Sinon … Fin Si'), hCode('if … elif … else:')],
-        ['Choix sur une valeur', hCode('Selon x : v1 : … v2 : … Sinon : … Fin Selon'), hCode('if x == v1: … elif x == v2: …')],
+        ['Choix sur une valeur', hCode('Selon x  v1 : …  v2 ou v3 : …  Sinon …  Fin Selon'), hCode('match x: case v1: … case _: …  (ou if / elif)')],
       ]) + hP('En Python, les deux-points <code>:</code> et l\'<b>indentation</b> (4 espaces) remplacent « alors » et « Fin Si ».')),
     Fsec('Conditions et opérateurs logiques',
       hT(['Opérateur', 'Python', 'Vrai quand…', 'Exemple'], [
-        ['ET', hCode('and'), 'les deux conditions sont vraies', hEx('5 > 2 and 5 < 10', 'True')],
-        ['OU', hCode('or'), 'au moins une condition est vraie', hEx('5 < 2 or 5 < 10', 'True')],
-        ['NON', hCode('not'), 'la condition est fausse', hEx('not (5 > 2)', 'False')],
+        ['et', hCode('and'), 'les deux conditions sont vraies', hEx('5 > 2 and 5 < 10', 'True')],
+        ['ou', hCode('or'), 'au moins une condition est vraie', hEx('5 < 2 or 5 < 10', 'True')],
+        ['non', hCode('not'), 'la condition est fausse', hEx('not (5 > 2)', 'False')],
       ]) + hP('Une condition est un <b>Booléen</b> : ' + hEx('7 % 2 == 0', 'False') + ' (7 est impair). Intervalle : <code>0 <= n and n <= 20</code>, ou en Python <code>0 <= n <= 20</code>.')),
     Fsec('Modèles à retenir',
       hDF(`// Maximum de deux nombres
@@ -119,7 +129,7 @@ else:
     'Oublier <code>Fin Si</code> (algorithme) ou les deux-points (Python).',
     'Deux <code>Si</code> successifs au lieu d\'un <code>Sinon</code> : les deux peuvent s\'exécuter.',
     'Mal ordonner les <code>Sinon Si</code> : le cas général masque les cas particuliers.',
-    'Écrire <code>0 &lt; n &lt; 20</code> en algorithme : il faut <code>(0 &lt; n) ET (n &lt; 20)</code>.',
+    'Écrire <code>0 &lt; n &lt; 20</code> en algorithme : il faut <code>(0 &lt; n) et (n &lt; 20)</code>.',
     'Comparer une chaîne et un nombre sans conversion.',
   ],
 });
@@ -135,7 +145,8 @@ Fin Pour`, `for i in range(1, 6):
         [hCode('Pour i de 1 à n'), hCode('range(1, n + 1)'), '1, 2, …, n'],
         [hCode('Pour i de 0 à n - 1'), hCode('range(n)'), '0, 1, …, n - 1'],
         [hCode('Pour i de d à f'), hCode('range(d, f + 1)'), 'd, d+1, …, f'],
-        [hCode('Pour i de f à d (décroissant)'), hCode('range(f, d - 1, -1)'), 'f, f-1, …, d'],
+        [hCode('Pour i de d à f Pas = p'), hCode('range(d, f + 1, p)'), 'd, d+p, d+2p, … (≤ f)'],
+        [hCode('Pour i de f à d Pas = -1'), hCode('range(f, d - 1, -1)'), 'f, f-1, …, d (décroissant)'],
       ]) + hP('Nombre de tours = <b>f − d + 1</b>. Le compteur <code>i</code> est géré par la boucle : on ne le modifie jamais dedans.') +
       hP('Python : ' + hEx('list(range(1, 6))', '[1, 2, 3, 4, 5]') + ' ; ' + hEx('list(range(5, 0, -1))', '[5, 4, 3, 2, 1]') + '.')),
     Fsec('Accumulateurs : somme, produit, compteur',
@@ -235,15 +246,14 @@ Jusqu'à (x > 0)`, `while n != 0:
     s = s + n % 10
     n = n // 10
 
-while True:
-    x = int(input())
-    if x > 0:
-        break`) +
+x = int(input())
+while not (x > 0):
+    x = int(input())`) +
       hT(['', 'Tant que', 'Répéter … Jusqu\'à'], [
         ['Test', 'au <b>début</b>', 'à la <b>fin</b>'],
         ['Nombre de tours', 'de 0 à plusieurs', 'au moins 1'],
         ['La boucle continue tant que…', 'la condition est <b>vraie</b>', 'la condition est <b>fausse</b>'],
-        ['Python', hCode('while cond:'), hCode('while True: … if cond: break')],
+        ['Python', hCode('while cond:'), hCode('while not (cond_arrêt): …')],
       ])),
     Fsec('Chiffres d\'un nombre et contrôle de saisie',
       hT(['Opération', 'Algorithme', 'Python', 'Exemple'], [
@@ -253,7 +263,7 @@ while True:
       ]) +
       hDF(`Répéter
    Lire(note)
-Jusqu'à (note >= 0) ET (note <= 20)`, `note = int(input())
+Jusqu'à (note >= 0) et (note <= 20)`, `note = int(input())
 while note < 0 or note > 20:
     note = int(input())`, ['Contrôle de saisie', 'Python (Tant que avec lecture avant)'])),
     Fsec('Règle d\'or : la condition doit pouvoir changer',
@@ -266,7 +276,7 @@ while note < 0 or note > 20:
     'Mélanger la condition d\'arrêt (Répéter) et la condition de continuation (Tant que).',
     'Oublier <code>n ← n div 10</code> dans l\'extraction des chiffres.',
     'Utiliser <code>Tant que</code> avec <code>/</code> au lieu de <code>div</code> : n ne devient jamais 0.',
-    'Python n\'a pas de Répéter : <code>while True</code> + <code>break</code>.',
+    'Python n\'a pas de Répéter : <code>while not (condition_d_arrêt)</code>, avec la première lecture <b>avant</b> la boucle (pas de <code>break</code>).',
   ],
 });
 
@@ -304,6 +314,16 @@ Fin`, `def echanger(t, i, j):
     t[i] = t[j]
     t[j] = aux`, ['Algorithme (par référence)', 'Python (on modifie la liste)']) +
       hP('Exemple : ' + hEx('carre(5)', '25', 'def carre(x):\n    return x * x') + '.')),
+    Fsec('Passage par adresse d\'un paramètre simple',
+      hP('Python passe les <b>listes</b> par référence, mais pas un entier, un réel ou une chaîne : la procédure avec <code>@n</code> devient une <b>fonction qui retourne</b> n.') +
+      hDF(`Procédure saisie (@n : Entier)
+Début
+   Lire(n)
+Fin`, `def saisie():
+    n = int(input())
+    return n
+
+n = saisie()`)),
     Fsec('Programme principal',
       hDF(`Début
    Lire(n)

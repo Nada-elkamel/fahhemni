@@ -22,11 +22,10 @@ while n <= 0:
       hD(`Répéter
    Écrire("Note entre 0 et 20 : ")
    Lire(note)
-Jusqu'à (note >= 0) ET (note <= 20)`, `while True:
-    note = int(input("Note entre 0 et 20 : "))
-    if note >= 0 and note <= 20:
-        break`) +
-      hP(`Python n'a pas de <code>Répéter</code> : on écrit une boucle infinie <code>while True</code> et on en sort avec <code>break</code> quand la condition d'arrêt est vraie.`),
+Jusqu'à (note >= 0) et (note <= 20)`, `note = int(input("Note entre 0 et 20 : "))
+while not (note >= 0 and note <= 20):
+    note = int(input("Note entre 0 et 20 : "))`) +
+      hP(`Python n'a pas de <code>Répéter</code> : on écrit un <code>while</code> avec la <b>négation</b> de la condition d'arrêt (<code>while not (condition_d_arrêt)</code>), et on fait la première lecture <b>avant</b> la boucle : c'est ce qui garantit au moins un tour. On n'utilise pas <code>break</code>.`),
       'trick', 'قاعدة|: Tant que يكمّل كي الشرط صحيح. Répéter يكمّل حتى الشرط يصير صحيح. الشرطين عكس بعضهم.'),
     B(`Pour, Tant que ou Répéter ?`,
       hT(['Situation', 'Boucle à choisir'], [
@@ -55,11 +54,11 @@ while n != 0:
       hD(`Répéter
    Écrire("Jour du mois (1 à 31) : ")
    Lire(j)
-Jusqu'à (j >= 1) ET (j <= 31)`, `j = int(input("Jour du mois (1 à 31) : "))
+Jusqu'à (j >= 1) et (j <= 31)`, `j = int(input("Jour du mois (1 à 31) : "))
 while j < 1 or j > 31:
     j = int(input("Jour du mois (1 à 31) : "))`) +
       hP(`Attention : en <b>Répéter</b> la condition décrit une valeur <b>valide</b> (on s'arrête), en <b>Tant que</b> elle décrit une valeur <b>invalide</b> (on continue). C'est la négation l'une de l'autre.`),
-      'warn', 'الشرط في Répéter هو الصحيح (نوقفو). وفي Tant que هو الغالط (نكمّلو). عكس بعضهم: ET تولي OU كي ننفي.'),
+      'warn', 'الشرط في Répéter هو الصحيح (نوقفو). وفي Tant que هو الغالط (نكمّلو). عكس بعضهم: et تولي ou كي ننفي.'),
     B(`Erreurs fréquentes`,
       hUL(`<b>Boucle infinie</b> : la condition ne change jamais (on a oublié de modifier n, ou de relire la valeur).`, `Oublier de <b>lire avant</b> la boucle Tant que : la condition porte sur une variable sans valeur.`, `Confondre la condition de <b>Répéter</b> (arrêt) et celle de <b>Tant que</b> (continuation).`, `<code>n div 10</code> oublié : le dernier chiffre est extrait mais jamais supprimé.`, `Initialiser le compteur ou la somme <b>dans</b> la boucle.`),
       'warn', 'كان البرنامج ما يوقفش: اضغط Ctrl+C وراجع: شنوة اللي يبدّل الشرط داخل الboucle؟'),
@@ -72,13 +71,12 @@ Début
    Répéter
       Écrire("Note entre 0 et 20 : ")
       Lire(note)
-   Jusqu'à (note >= 0) ET (note <= 20)
+   Jusqu'à (note >= 0) et (note <= 20)
    Écrire("Note enregistrée : ", note)
 Fin`,
-`while True:
+`note = int(input("Note entre 0 et 20 : "))
+while not (note >= 0 and note <= 20):
     note = int(input("Note entre 0 et 20 : "))
-    if note >= 0 and note <= 20:
-        break
 print("Note enregistrée :", note)`,
       { io: [['15\n', 'Note enregistrée : 15'], ['25\n-3\n12\n', 'Note enregistrée : 12']] }),
     hX('Débutant', hP(`Lis un entier n > 0. Affiche son nombre de chiffres et la somme de ses chiffres.`),
@@ -263,6 +261,21 @@ else:
     print("impair")`) +
       hP(`<code>Si (est_pair(a))</code> suffit : inutile d'écrire <code>= Vrai</code>.`),
       'trick', 'fonction booléenne كيما est_pair تخلّي الشروط تتقرا كي الجملة: Si (est_pair(a)) alors...'),
+    B(`Passage par adresse d'un paramètre simple`,
+      hP(`Le symbole <code>@</code> devant un paramètre signale un passage <b>par adresse</b> : le sous-programme peut modifier la variable de l'appelant. En Python, les <b>tableaux (listes)</b> sont passés par référence, mais un <b>entier, un réel ou une chaîne ne l'est pas</b> : la procédure qui remplit un <code>@n</code> devient une <b>fonction qui retourne</b> n.`) +
+      hDF(`Procédure saisie (@n : Entier)
+Début
+   Écrire("Donner n : ")
+   Lire(n)
+Fin
+
+saisie(n)`, `def saisie():
+    n = int(input("Donner n : "))
+    return n
+
+n = saisie()`, ['Algorithme (@n)', 'Python (fonction qui retourne n)']) +
+      hP(`Pour <b>plusieurs</b> résultats, la fonction retourne plusieurs valeurs : <code>sp, ss = diagonales(n, M)</code>.`),
+      'warn', 'في Python الentier ما يتبعثش بالعنوان. الprocédure اللي تعمر @n تولّي fonction ترجّع n: n = saisie().'),
     B(`Erreurs fréquentes`,
       hUL(`Oublier <code>Retourner</code> dans une fonction (en Python : <code>return</code>), qui renvoie alors « rien ».`, `Appeler une fonction avec un <b>mauvais nombre</b> de paramètres.`, `Utiliser dans le programme principal une variable <b>locale</b> d'un sous-programme.`, `Écrire <code>carre(5)</code> seul sur une ligne pour « récupérer » le résultat : sans l'affecter ou l'afficher, il est perdu.`, `Afficher avec <code>Écrire</code> <b>dans</b> la fonction au lieu de <code>Retourner</code> le résultat.`),
       'warn', 'الفرق: Écrire يطبع على الشاشة، Retourner يرجّع القيمة للبرنامج. fonction تستعمل Retourner.'),
@@ -346,7 +359,7 @@ triangle(4)`,
     hX('Maîtrise', hP(`Écris la fonction <code>est_bissextile(an)</code> (une année est bissextile si elle est divisible par 4 mais pas par 100, ou si elle est divisible par 400), puis la fonction <code>nb_jours(mois, an)</code> qui retourne le nombre de jours du mois (1 à 12) de l'année an.`),
 `Fonction est_bissextile (an : Entier) : Booléen
 Début
-   Retourner ((an mod 4 = 0) ET (an mod 100 ≠ 0)) OU (an mod 400 = 0)
+   Retourner ((an mod 4 = 0) et (an mod 100 ≠ 0)) ou (an mod 400 = 0)
 Fin
 
 Fonction nb_jours (mois, an : Entier) : Entier
@@ -357,7 +370,7 @@ Début
       Sinon
          Retourner 28
       Fin Si
-   Sinon Si (mois = 4) OU (mois = 6) OU (mois = 9) OU (mois = 11) alors
+   Sinon Si (mois = 4) ou (mois = 6) ou (mois = 9) ou (mois = 11) alors
       Retourner 30
    Sinon
       Retourner 31
@@ -963,7 +976,7 @@ Z('info-recherche', {
 TDO : i : Entier
 Début
    i ← 0
-   Tant que (i < n) ET (T[i] ≠ x) faire
+   Tant que (i < n) et (T[i] ≠ x) faire
       i ← i + 1
    Fin Tant que
    Si (i < n) alors
@@ -980,7 +993,7 @@ Fin`, `def recherche(T, n, x):
     else:
         return -1`) +
       hP(`La fonction retourne l'<b>indice</b> de la première occurrence, ou <b>-1</b> si x est absent. Dans la condition, <code>i &lt; n</code> est testé <b>avant</b> <code>T[i]</code> pour ne jamais lire en dehors du tableau.`),
-      'warn', 'الترتيب في الشرط مهم: (i < n) ET (T[i] ≠ x). كان قلبتهم تقرا T[n] اللي ما موجودة وتجيك غلطة.'),
+      'warn', 'الترتيب في الشرط مهم: (i < n) et (T[i] ≠ x). كان قلبتهم تقرا T[n] اللي ما موجودة وتجيك غلطة.'),
     B(`La recherche dichotomique`,
       hP(`Quand le tableau est <b>trié</b> par ordre croissant, on regarde la case du <b>milieu</b> : si elle contient x, on a fini ; si x est plus petit, on continue dans la moitié gauche ; sinon dans la moitié droite. À chaque étape, on élimine la moitié des cases.`) +
       hD(`Fonction dicho (T : Tab ; n, x : Entier) : Entier
@@ -1026,7 +1039,7 @@ Fin`, `def dicho(T, n, x):
       hP(`Variantes de la séquentielle : <b>compter</b> les occurrences (parcours complet), chercher la <b>dernière</b> occurrence (parcours depuis la fin), chercher le premier élément qui vérifie une condition.`),
       'trick', 'قاعدة|: تابلو مرتب وكبير؟ dichotomie. غير مرتب؟ séquentielle. ما تنساش: dichotomie على تابلو مبعثر تعطي نتيجة غالطة.'),
     B(`Erreurs fréquentes`,
-      hUL(`Utiliser la dichotomie sur un tableau <b>non trié</b> : le résultat est faux.`, `Dans la condition séquentielle, écrire <code>T[i] ≠ x ET i &lt; n</code> : on lit T[n] avant de tester i.`, `Oublier <code>m - 1</code> ou <code>m + 1</code> : <b>boucle infinie</b>.`, `Retourner 0 quand x est absent : 0 est un indice valide, on retourne <b>-1</b>.`, `Calculer <code>m</code> en dehors de la boucle.`),
+      hUL(`Utiliser la dichotomie sur un tableau <b>non trié</b> : le résultat est faux.`, `Dans la condition séquentielle, écrire <code>T[i] ≠ x et i &lt; n</code> : on lit T[n] avant de tester i.`, `Oublier <code>m - 1</code> ou <code>m + 1</code> : <b>boucle infinie</b>.`, `Retourner 0 quand x est absent : 0 est un indice valide, on retourne <b>-1</b>.`, `Calculer <code>m</code> en dehors de la boucle.`),
       'warn', 'الغلط الكلاسيكي: m-1 و m+1. كان تنسى الواحد، الdépart والfin ما يتقدّموش وتبقى في دورة للأبد.'),
   ],
   ex: [
@@ -1035,7 +1048,7 @@ Fin`, `def dicho(T, n, x):
 TDO : i : Entier
 Début
    i ← 0
-   Tant que (i < n) ET (T[i] ≠ x) faire
+   Tant que (i < n) et (T[i] ≠ x) faire
       i ← i + 1
    Fin Tant que
    Si (i < n) alors
@@ -1062,7 +1075,7 @@ print("ok")` }),
 TDO : i : Entier
 Début
    i ← n - 1                       // on part de la fin
-   Tant que (i >= 0) ET (T[i] ≠ x) faire
+   Tant que (i >= 0) et (T[i] ≠ x) faire
       i ← i - 1
    Fin Tant que
    Retourner i                      // vaut -1 si x est absent
@@ -1142,7 +1155,7 @@ Début
    f ← n - 1
    nb ← 0
    pos ← -1
-   Tant que (d <= f) ET (pos = -1) faire
+   Tant que (d <= f) et (pos = -1) faire
       m ← (d + f) div 2
       nb ← nb + 1                  // une comparaison de plus
       Si (T[m] = x) alors
@@ -1177,5 +1190,5 @@ pos, nb = dicho_nb(big, len(big), 1998)
 assert pos == 999 and nb <= 10
 print("ok")` }),
   ],
-  fiche: F([`Séquentielle : parcourir jusqu'à trouver ou finir, marche sur tout tableau`, `Condition : (i < n) ET (T[i] ≠ x), dans cet ordre`, `Dichotomique : tableau TRIÉ, comparer au milieu m = (d + f) div 2`, `x < T[m] : f ← m − 1 ; x > T[m] : d ← m + 1`, `Dichotomie : environ log₂(n) comparaisons`, `Retourner -1 si absent (0 est un indice valide)`], `m = (d + f) div 2`, [`Dichotomie sur un tableau non trié`, `Condition mal ordonnée (T[n] lu)`, `Oublier m ± 1 : boucle infinie`, `Retourner 0 pour « absent »`]),
+  fiche: F([`Séquentielle : parcourir jusqu'à trouver ou finir, marche sur tout tableau`, `Condition : (i < n) et (T[i] ≠ x), dans cet ordre`, `Dichotomique : tableau TRIÉ, comparer au milieu m = (d + f) div 2`, `x < T[m] : f ← m − 1 ; x > T[m] : d ← m + 1`, `Dichotomie : environ log₂(n) comparaisons`, `Retourner -1 si absent (0 est un indice valide)`], `m = (d + f) div 2`, [`Dichotomie sur un tableau non trié`, `Condition mal ordonnée (T[n] lu)`, `Oublier m ± 1 : boucle infinie`, `Retourner 0 pour « absent »`]),
 });

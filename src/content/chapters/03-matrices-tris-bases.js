@@ -8,8 +8,10 @@ Z('info-bac-matrices', {
       hP(`Ici <code>M[1, 2] = 17</code> (ligne 1, colonne 2). Cette matrice a <b>4 lignes</b> et <b>3 colonnes</b>.`),
       'idea', 'المصفوفة كيما جدول الأعداد في كراس: سطر وعمود. M[i, j] يعني السطر i والعمود j. السطر الأول والعمود الأول نمرتهم 0.'),
     B(`Déclaration et création`,
-      hD(`TDO :
-   M : Tableau de 4 × 3 Entier
+      hD(`TDNT :
+   Mat = tableau de 10 lignes * 20 colonnes d'entiers
+TDO :
+   M : Mat
 
 M[1, 2] ← 17
 Écrire(M[1, 2])`, `n = 4                       # nombre de lignes
@@ -18,7 +20,7 @@ M = [[0] * m for i in range(n)]
 
 M[1][2] = 17
 print(M[1][2])`) +
-      hP(`En Python, une matrice est une <b>liste de listes</b> : <code>M[i]</code> est la ligne i, et <code>M[i][j]</code> est la case. Chaque ligne doit être une liste <b>différente</b> (voir « le piège de la copie » plus bas).`),
+      hP(`En Python, une matrice est une <b>liste de listes</b> : <code>M[i]</code> est la ligne i, et <code>M[i][j]</code> est la case. Chaque ligne doit être une liste <b>différente</b> (voir « le piège de la copie » plus bas). Les dimensions du TDNT (10 × 20) sont des <b>maximums</b> : on travaille seulement sur les <code>n</code> lignes et <code>m</code> colonnes réellement saisies.`),
       'trick', 'في Python: M[i][j] بجوج crochets. وفي الخوارزمية: M[i, j] بفاصلة. نفس المعنى، الكتابة برك تتغيّر.'),
     B(`Parcourir une matrice : deux boucles imbriquées`,
       hP(`On utilise une boucle <b>sur les lignes</b>, et à l'intérieur une boucle <b>sur les colonnes</b>. La boucle intérieure se termine entièrement à chaque tour de la boucle extérieure.`) +
@@ -142,7 +144,8 @@ print(M)             # [[5, 0, 0], [0, 0, 0]]`, ['En algorithmique, le problème
   ex: [
     hX('Débutant', hP(`Lis les 9 éléments d'une matrice 3 × 3 (ligne par ligne) puis affiche la matrice sous forme de tableau (une ligne par ligne de la matrice).`),
 `Algorithme Matrice
-TDO : M : Tableau de 3 × 3 Entier ; i, j : Entier
+TDNT : Mat = tableau de 10 lignes * 10 colonnes d'entiers
+TDO : M : Mat ; i, j : Entier
 Début
    Pour i de 0 à 2 faire
       Pour j de 0 à 2 faire
@@ -169,7 +172,8 @@ for i in range(3):
       { io: [['1\n2\n3\n4\n5\n6\n7\n8\n9\n', '1 2 3\n4 5 6\n7 8 9']] }),
     hX('Débutant', hP(`Lis n et m puis une matrice n × m. Affiche la somme de chaque ligne, puis la somme de chaque colonne.`),
 `Algorithme Sommes
-TDO : M : Tableau de 10 × 10 Entier ; n, m, i, j, s : Entier
+TDNT : Mat = tableau de 10 lignes * 10 colonnes d'entiers
+TDO : M : Mat ; n, m, i, j, s : Entier
 Début
    Lire(n)
    Lire(m)
@@ -214,7 +218,8 @@ for j in range(m):
       { io: [['2\n3\n1\n2\n3\n4\n5\n6\n', 'Ligne 0 : 6\nLigne 1 : 15\nColonne 0 : 5\nColonne 1 : 7\nColonne 2 : 9']] }),
     hX('Maîtrise', hP(`Lis une matrice carrée n × n. Affiche la somme de sa diagonale principale et celle de sa diagonale secondaire.`),
 `Algorithme Diagonales
-TDO : M : Tableau de 10 × 10 Entier ; n, i, j, dp, ds : Entier
+TDNT : Mat = tableau de 10 lignes * 10 colonnes d'entiers
+TDO : M : Mat ; n, i, j, dp, ds : Entier
 Début
    Lire(n)
    Pour i de 0 à n - 1 faire
@@ -799,7 +804,7 @@ Début
    Pour i de 1 à n - 1 faire
       x ← T[i]
       j ← i - 1
-      Tant que (j >= 0) ET (T[j] > x) faire
+      Tant que (j >= 0) et (T[j] > x) faire
          T[j + 1] ← T[j]          // on décale vers la droite
          j ← j - 1
       Fin Tant que
@@ -830,7 +835,7 @@ Fin`, `def tri_insertion(T, n):
       hP(`L'étape centrale du tri est utile seule : insérer une valeur dans un tableau trié (par exemple un nouvel élève dans un classement) en gardant le tableau trié.`) +
       hD(`// T est trié sur n cases, on insère x
 j ← n - 1
-Tant que (j >= 0) ET (T[j] > x) faire
+Tant que (j >= 0) et (T[j] > x) faire
    T[j + 1] ← T[j]
    j ← j - 1
 Fin Tant que
@@ -859,7 +864,7 @@ Début
    Pour i de 1 à n - 1 faire
       x ← T[i]
       j ← i - 1
-      Tant que (j >= 0) ET (T[j] > x) faire
+      Tant que (j >= 0) et (T[j] > x) faire
          T[j + 1] ← T[j]
          j ← j - 1
       Fin Tant que
@@ -894,7 +899,7 @@ Début
    Fin Pour
    Lire(x)
    j ← n - 1
-   Tant que (j >= 0) ET (T[j] > x) faire
+   Tant que (j >= 0) et (T[j] > x) faire
       T[j + 1] ← T[j]               // on décale vers la droite
       j ← j - 1
    Fin Tant que
@@ -932,7 +937,7 @@ Début
    Pour i de 1 à n - 1 faire
       x ← T[i]
       j ← i - 1
-      Tant que (j >= 0) ET (T[j] > x) faire
+      Tant que (j >= 0) et (T[j] > x) faire
          T[j + 1] ← T[j]
          nb ← nb + 1                  // un décalage de plus
          j ← j - 1
@@ -963,7 +968,7 @@ Début
    i ← 0
    j ← 0
    k ← 0
-   Tant que (i < na) ET (j < nb) faire
+   Tant que (i < na) et (j < nb) faire
       Si (A[i] <= B[j]) alors
          C[k] ← A[i]
          i ← i + 1
@@ -1009,7 +1014,7 @@ assert fusion([1, 1], 2, [1], 1) == [1, 1, 1]
 assert fusion([7], 1, [], 0) == [7]
 print("ok")` }),
   ],
-  fiche: F([`Partie gauche triée qui grandit ; on prend x = T[i] et on l'insère à sa place`, `Décaler vers la droite les éléments plus grands que x`, `Boucle extérieure : i de 1 à n − 1`, `Condition : (j >= 0) ET (T[j] > x), dans cet ordre`, `Après la boucle : T[j + 1] ← x`, `Très rapide sur un tableau presque trié`, `Pire cas : de l'ordre de n² décalages`], `x ← T[i] ; tant que T[j] > x : T[j+1] ← T[j] ; T[j+1] ← x`, [`Oublier de sauvegarder x`, `Écrire T[j] ← x au lieu de T[j + 1]`, `Condition mal ordonnée`, `Oublier j ← j − 1`]),
+  fiche: F([`Partie gauche triée qui grandit ; on prend x = T[i] et on l'insère à sa place`, `Décaler vers la droite les éléments plus grands que x`, `Boucle extérieure : i de 1 à n − 1`, `Condition : (j >= 0) et (T[j] > x), dans cet ordre`, `Après la boucle : T[j + 1] ← x`, `Très rapide sur un tableau presque trié`, `Pire cas : de l'ordre de n² décalages`], `x ← T[i] ; tant que T[j] > x : T[j+1] ← T[j] ; T[j+1] ← x`, [`Oublier de sauvegarder x`, `Écrire T[j] ← x au lieu de T[j + 1]`, `Condition mal ordonnée`, `Oublier j ← j − 1`]),
 });
 
 Z('info-bases', {
@@ -1110,6 +1115,60 @@ print(int("1101", 2))   # 13
 print(int("D7", 16))    # 215`, ['Algorithme', 'Python']) +
       hP(`En Python, <code>int(texte, base)</code> convertit un texte écrit dans la base donnée en entier. Pour le devoir, il faut savoir écrire les algorithmes à la main : les fonctions prédéfinies servent à <b>vérifier</b> son résultat.`),
       'trick', 'استعمل bin() وhex() باش تتأكد من نتيجتك، أما في الإمتحان لازم تكتب الخوارزمية بيدك.'),
+    B(`Les nombres réels en base b`,
+      hP(`La <b>partie entière</b> se convertit comme un entier. Après la virgule, les chiffres ont pour poids <b>1/b, 1/b², 1/b³…</b> : on additionne chaque chiffre multiplié par son poids. Dans une chaîne, un <b>point</b> remplace la virgule (<code>"2B.8"</code>).`) +
+      hT(['Réel', 'Calcul', 'En base 10'], [
+        ['(101,11)₂', '1×4 + 0×2 + 1×1 + 1×½ + 1×¼', hEx('4 + 1 + 1 / 2 + 1 / 4', '5.75')],
+        ['(2B,8)₁₆', '2×16 + 11 + 8×1/16', hEx('2 * 16 + 11 + 8 / 16', '43.5')],
+      ]) +
+      hDF(`Fonction valeur_chiffre (c : Caractère) : Entier
+Début
+   Si "0" ≤ c ≤ "9" alors
+      Retourner Ord(c) - 48
+   Sinon
+      Retourner Ord(c) - 55
+   Fin Si
+Fin
+
+Fonction reel_b_10 (ch : Chaîne ; b : Entier) : Réel
+TDO : p, i, ent : Entier ; frac, poids : Réel
+Début
+   p ← pos(".", ch)
+   Si p = -1 alors
+      p ← long(ch)
+   Fin Si
+   ent ← 0
+   Pour i de 0 à p - 1 faire
+      ent ← ent * b + valeur_chiffre(ch[i])
+   Fin Pour
+   frac ← 0
+   poids ← 1 / b
+   Pour i de p + 1 à long(ch) - 1 faire
+      frac ← frac + valeur_chiffre(ch[i]) * poids
+      poids ← poids / b
+   Fin Pour
+   Retourner ent + frac
+Fin`, `def valeur_chiffre(c):
+    if "0" <= c <= "9":
+        return ord(c) - 48
+    else:
+        return ord(c) - 55
+
+def reel_b_10(ch, b):
+    p = ch.find(".")
+    if p == -1:
+        p = len(ch)
+    ent = 0
+    for i in range(p):
+        ent = ent * b + valeur_chiffre(ch[i])
+    frac = 0
+    poids = 1 / b
+    for i in range(p + 1, len(ch)):
+        frac = frac + valeur_chiffre(ch[i]) * poids
+        poids = poids / b
+    return ent + frac`) +
+      hP(`Contrôle : ` + hEx('reel_b_10("101.11", 2)', '5.75', 'def valeur_chiffre(c):\n    if "0" <= c <= "9":\n        return ord(c) - 48\n    else:\n        return ord(c) - 55\n\ndef reel_b_10(ch, b):\n    p = ch.find(".")\n    if p == -1:\n        p = len(ch)\n    ent = 0\n    for i in range(p):\n        ent = ent * b + valeur_chiffre(ch[i])\n    frac = 0\n    poids = 1 / b\n    for i in range(p + 1, len(ch)):\n        frac = frac + valeur_chiffre(ch[i]) * poids\n        poids = poids / b\n    return ent + frac') + ' et ' + hEx('reel_b_10("2B.8", 16)', '43.5', 'def valeur_chiffre(c):\n    if "0" <= c <= "9":\n        return ord(c) - 48\n    else:\n        return ord(c) - 55\n\ndef reel_b_10(ch, b):\n    p = ch.find(".")\n    if p == -1:\n        p = len(ch)\n    ent = 0\n    for i in range(p):\n        ent = ent * b + valeur_chiffre(ch[i])\n    frac = 0\n    poids = 1 / b\n    for i in range(p + 1, len(ch)):\n        frac = frac + valeur_chiffre(ch[i]) * poids\n        poids = poids / b\n    return ent + frac') + `. Le premier chiffre après la virgule a le poids <b>1/b</b> (pas 1/10).`),
+      'trick', 'بعد الفاصلة: الرقم الأول وزنو 1/b، التاني 1/b²، وهكا. وOrd(c)-48 للأرقام، Ord(c)-55 للحروف A..F.'),
     B(`Erreurs fréquentes`,
       hUL(`Lire les restes dans le <b>mauvais sens</b> (de haut en bas).`, `Oublier que A à F valent 10 à 15, ou écrire 10 au lieu de A.`, `Regrouper les bits depuis la <b>gauche</b> : il faut commencer par la droite, et compléter à gauche avec des zéros.`, `Oublier le cas <b>n = 0</b> : la boucle ne s'exécute pas et la chaîne reste vide.`, `Écrire <code>ch ← ch + convch(n mod 2)</code> : les chiffres seraient dans l'ordre inverse.`),
       'warn', 'الحرف الجديد يتلصق في اليسار: ch ← حرف + ch. كان تلصقو في اليمين تلقى الرقم مقلوب.'),

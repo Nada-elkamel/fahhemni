@@ -4,10 +4,10 @@ Y('info-enreg', {
   sections: [
     Fsec('Enregistrement : des champs de types différents',
       hP('Un <b>enregistrement</b> regroupe plusieurs informations de <b>types différents</b> sur une même entité (un élève, un produit). Chaque information est un <b>champ</b>.') +
-      hDF(`Type Eleve = Enregistrement
+      hDF(`Eleve = Enregistrement
    nom : Chaîne
    note : Réel
-Fin Eleve
+Fin
 
 e : Eleve
 e.nom ← "Aya"
@@ -16,7 +16,8 @@ e["nom"] = "Aya"
 e["note"] = 15.5`, ['Algorithme (dans le TDNT)', 'Python (dictionnaire)']) +
       hP('Accès à un champ : <code>variable.champ</code> en algorithme, <code>variable["champ"]</code> en Python. ' + hEx('e["note"]', '15.5', 'e = {"nom": "Aya", "note": 15.5}') + '.')),
     Fsec('Tableau d\'enregistrements',
-      hDF(`T : Tableau de 30 Eleve
+      hDF(`TDNT : Tab = tableau de 30 Eleve
+TDO : T : Tab
 Pour i de 0 à n - 1 faire
    Lire(T[i].nom)
    Lire(T[i].note)
@@ -50,10 +51,11 @@ T[pmin] = aux`) +
   pieges: [
     '<code>T.nom[i]</code> au lieu de <code>T[i].nom</code> : on indice d\'abord le tableau, puis on prend le champ.',
     'Échanger <b>un seul champ</b> en triant : les nom et note ne correspondent plus.',
-    'Oublier de définir le type (<code>Type … = Enregistrement</code>) dans le TDNT.',
+    'Oublier de définir le type (<code>Eleve = Enregistrement … Fin</code>) dans le TDNT.',
     'Python : <code>e = T[0]</code> ne fait <b>pas de copie</b> : modifier <code>e</code> modifie <code>T[0]</code>.',
     'Comparer deux enregistrements en entier au lieu de comparer un champ.',
     'Mauvais type de champ : lire une note avec <code>input()</code> sans <code>float()</code>.',
+    '<code>Lire(e)</code> ou <code>Écrire(e)</code> sur un enregistrement entier : impossible, on lit et on affiche <b>champ par champ</b>.',
   ],
 });
 
@@ -76,6 +78,8 @@ print(u)`) + hP('Le terme de rang <b>n</b> demande <b>n tours</b> à partir de u
         ['Factorielle', hCode('p ← p * i'), 'n! = 1 × 2 × … × n', hEx('math.factorial(5)', '120', 'import math')],
         ['Fibonacci', hCode('c ← a + b'), 'F(n) = F(n−1) + F(n−2)', 'F(10) = 55' + hCk('fib(10)', '55', 'def fib(n):\n    a, b = 0, 1\n    for i in range(n):\n        a, b = b, a + b\n    return a')],
       ])),
+    Fsec('Ordre de récurrence',
+      hT(['Ordre', 'Exemple', 'Variables'], [['1', 'somme des carrés, factorielle', 'une variable'], ['2', 'Fibonacci', 'deux variables a, b (on calcule c avant de décaler)'], ['k ≥ 3', 'Tribonacci', 'un tableau des k derniers termes']]) + hP('Il faut connaître <b>autant de premiers termes que l\'ordre</b>. Tribonacci : ' + hEx('[tribonacci(n) for n in range(10)]', '[0, 0, 1, 1, 2, 4, 7, 13, 24, 44]', 'def tribonacci(n):\n    t = [0, 0, 1]\n    if n < 3:\n        return t[n]\n    for i in range(3, n + 1):\n        nouveau = t[0] + t[1] + t[2]\n        t[0] = t[1]\n        t[1] = t[2]\n        t[2] = nouveau\n    return t[2]') + '.')),
     Fsec('Deux termes précédents : Fibonacci',
       hDF(`a ← 0 ; b ← 1
 Pour i de 2 à n faire
@@ -176,26 +180,27 @@ while x <= b:
 Y('info-fichiers', {
   sections: [
     Fsec('Cycle de vie d\'un fichier : ouvrir, utiliser, fermer',
+      hP('<b>Nom physique</b> : le nom du fichier sur le disque ; <b>nom logique</b> : la variable (<code>f</code>) qui le représente. TDO : <code>f : Fichier texte</code> ; pour un fichier d\'enregistrements, TDNT : <code>Fich = Fichier de Eleve</code> puis <code>f : Fich</code>. Paramètre : <code>@f</code> si le module écrit, <code>f</code> s\'il ne fait que lire.') +
       hT(['Mode', 'Python', 'Effet'], [
         ['Lecture', hCode('"r"'), 'le fichier doit exister'],
         ['Écriture', hCode('"w"'), 'crée ou <b>efface</b> puis écrit'],
         ['Ajout', hCode('"a"'), 'écrit à la fin sans effacer'],
         ['Binaire', hCode('"rb" "wb" "ab"'), 'fichiers d\'enregistrements (pickle)'],
       ]) +
-      hDF(`ouvrir(f, "notes.txt", "e")
+      hDF(`Ouvrir("notes.txt", f, "w")
 // ... lire ou écrire ...
-fermer(f)`, `f = open("notes.txt", "w", encoding="utf-8")
+Fermer(f)`, `f = open("notes.txt", "w", encoding="utf-8")
 # ... lire ou écrire ...
-f.close()`, ['Algorithme (les noms des instructions varient)', 'Python'])),
+f.close()`, ['Algorithme', 'Python'])),
     Fsec('Fichier texte : une ligne = un enregistrement',
       hDF(`// Écriture
 Pour i de 0 à n - 1 faire
-   écrire_ligne(f, nom[i] + ";" + convch(note[i]))
+   Ecrire_nl(f, nom[i] + ";" + convch(note[i]))
 Fin Pour
 
 // Lecture
-Tant que NON fin_fichier(f) faire
-   lire_ligne(f, ligne)
+Tant que non Fin_Fichier(f) faire
+   Lire_Ligne(f, ligne)
 Fin Tant que`, `# Écriture
 f = open("notes.txt", "w", encoding="utf-8")
 for i in range(n):
@@ -210,11 +215,11 @@ f.close()`) +
       hP('Exemple : ' + hEx('"Aya;15.5\\n".strip().split(";")', '["Aya", "15.5"]') + '. <code>strip()</code> enlève le retour à la ligne ; <code>split(";")</code> sépare les champs.') +
       hCk('lire()', '["a;1", "b;2"]', 'def ecrire():\n    f = open("t.txt", "w", encoding="utf-8")\n    f.write("a;1\\nb;2\\n")\n    f.close()\n\ndef lire():\n    ecrire()\n    f = open("t.txt", "r", encoding="utf-8")\n    res = [l.strip() for l in f]\n    f.close()\n    return res')),
     Fsec('Fichier d\'enregistrements (binaire, pickle)',
-      hDF(`ouvrir(f, "eleves.dat", "binaire")
-écrire(f, enregistrement)
+      hDF(`Ouvrir("eleves.dat", f, "wb")
+Ecrire(f, e)
 ...
-Tant que NON fin_fichier(f) faire
-   lire(f, e)
+Tant que non Fin_Fichier(f) faire
+   Lire(f, e)
 Fin Tant que`, `import pickle
 f = open("eleves.dat", "wb")
 pickle.dump({"nom": "Aya", "note": 15.5}, f)
@@ -243,45 +248,36 @@ f.close()`) +
 Y('info-qt', {
   sections: [
     Fsec('Démarche : de la fenêtre au programme',
-      hOL('Dessiner la fenêtre dans <b>Qt Designer</b> et l\'enregistrer en fichier <code>.ui</code>.', 'Donner à chaque widget utile un <b>objectName</b> (convention : <code>leX</code>, <code>btX</code>, <code>lbX</code>).', 'Écrire le programme Python qui <b>charge</b> le fichier .ui et <b>relie</b> chaque bouton à une fonction.', 'Garder les calculs dans des fonctions séparées de l\'interface.')),
-    Fsec('Les widgets et leurs méthodes',
-      hT(['Widget', 'Préfixe', 'Lire', 'Écrire'], [
-        ['QLineEdit (saisie)', hCode('le'), hCode('self.leA.text()'), hCode('self.leA.setText("12")')],
-        ['QLabel (texte affiché)', hCode('lb'), hCode('self.lbR.text()'), hCode('self.lbR.setText("Résultat")')],
-        ['QPushButton (bouton)', hCode('bt'), '—', hCode('self.btOk.clicked.connect(self.f)')],
-        ['QMessageBox (message)', '—', '—', hCode('QMessageBox.warning(self, "Erreur", "…")')],
-      ]) + hP('<code>text()</code> renvoie <b>toujours une chaîne</b> : convertir avec <code>int()</code> ou <code>float()</code>, et écrire avec <code>setText(str(valeur))</code>.')),
-    Fsec('Squelette complet',
-      hPy(`import sys
-from PyQt5 import uic, QtWidgets
-from PyQt5.QtWidgets import QMessageBox
+      hOL('Dessiner la fenêtre dans <b>Qt Designer</b> (Fichier → Nouveau → Main Window) et l\'enregistrer en fichier <code>.ui</code>.', 'Donner à chaque widget utile un <b>Object Name</b> (éditeur de propriétés) : c\'est ce nom qui apparaît dans le code. Prévisualiser avec <b>Ctrl + R</b>.', 'Écrire le programme Python qui <b>charge</b> le fichier .ui et <b>connecte</b> chaque bouton à un module.', 'Garder les calculs dans des fonctions séparées de l\'interface.') +
+      hT(['Widget', 'Rôle'], [['Label', 'affichage (consigne, résultat)'], ['Line Edit', 'saisie de texte'], ['Push Button', 'action : son clic déclenche le traitement'], ['List Widget', 'liste d\'éléments']])),
+    Fsec('Programmation événementielle',
+      hT(['Notion', 'Définition', 'Exemple'], [['Événement', 'action de l\'utilisateur', 'clic sur un bouton'], ['Signal', 'événement produit par un widget', hCode('clicked()')], ['Slot', 'module appelé en réponse', hCode('def calculer(): …')], ['Connexion', 'signal → slot', hCode('f.b1.clicked.connect(calculer)')]]) +
+      hP('Un signal <b>sans connexion</b> ne déclenche rien. Dans Qt Designer, <b>F4</b> (signaux et slots) connecte à un slot prédéfini : <code>clear()</code>, <code>close()</code>.')),
+    Fsec('Le programme Python',
+      hPy(`from PyQt5.QtWidgets import QApplication
+from PyQt5.uic import loadUi
 
-class Fenetre(QtWidgets.QMainWindow):
-    def __init__(self):
-        super().__init__()
-        uic.loadUi("somme.ui", self)
-        self.btCalculer.clicked.connect(self.calculer)
+def calculer():
+    ch = f.leNombre.text()
+    if ch.isdecimal():
+        f.lbResultat.setText(str(int(ch) * 2))
+    else:
+        f.lbResultat.setText("Entre un entier")
 
-    def calculer(self):
-        try:
-            a = float(self.leA.text())
-            b = float(self.leB.text())
-            self.lbR.setText(str(a + b))
-        except ValueError:
-            QMessageBox.warning(self, "Erreur", "Entrez deux nombres")
-
-app = QtWidgets.QApplication(sys.argv)
-fen = Fenetre()
-fen.show()
-sys.exit(app.exec_())`) +
-      hP('<code>connect(self.calculer)</code> : <b>sans parenthèses</b> (on donne la fonction, on ne l\'appelle pas). <code>try / except ValueError</code> protège contre un champ vide ou un texte.')),
+app = QApplication([])
+f = loadUi("fenetre.ui")
+f.show()
+f.btCalculer.clicked.connect(calculer)
+app.exec()`) +
+      hT(['Opération', 'Syntaxe'], [['Lire une saisie', hCode('f.leNombre.text()')], ['Afficher un résultat', hCode('f.lbResultat.setText(chaîne)')], ['Vider une zone', hCode('f.leNombre.clear()')]]) +
+      hP('Ordre : importations et <code>QApplication([])</code> en premier, modules définis <b>avant</b> leur <code>connect</code>, <code>app.exec()</code> <b>toujours en dernier</b>.')),
   ],
   pieges: [
-    'Le nom du widget dans le code est différent de son <code>objectName</code> dans Designer.',
-    'Oublier <code>int()</code> / <code>float()</code> : on additionne des chaînes (« 2 » + « 3 » = « 23 »).',
-    '<code>connect(self.methode())</code> avec parenthèses : la méthode est appelée tout de suite.',
-    'Fichier <code>.ui</code> dans un autre dossier que le programme.',
-    'Oublier <code>try / except</code> : le programme se ferme sur une saisie invalide.',
-    'Oublier <code>str()</code> dans <code>setText</code> : <code>TypeError</code>.',
+    'L\'<b>Object Name</b> dans le code est différent de celui de Qt Designer (majuscules comprises).',
+    '<code>text()</code> donne une chaîne : <code>int(f.c1.text())</code> pour calculer.',
+    '<code>setText(5)</code> provoque une erreur : écrire <code>setText(str(5))</code>.',
+    '<code>connect(bonjour())</code> exécute le module tout de suite : on écrit <code>connect(bonjour)</code>.',
+    'Fichier <code>.ui</code> dans un autre dossier que le programme, ou nom mal écrit.',
+    'Oublier de vérifier la saisie (<code>isdecimal()</code>) avant la conversion.',
   ],
 });

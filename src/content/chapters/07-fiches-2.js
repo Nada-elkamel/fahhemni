@@ -97,7 +97,7 @@ Y('info-recherche', {
     Fsec('Recherche séquentielle',
       hP('On parcourt le tableau jusqu\'à trouver ou finir. <b>Marche sur tout tableau</b>, trié ou non.') +
       hDF(`i ← 0
-Tant que (i < n) ET (T[i] ≠ x) faire
+Tant que (i < n) et (T[i] ≠ x) faire
    i ← i + 1
 Fin Tant que
 Si (i < n) alors Retourner i
@@ -107,11 +107,11 @@ while i < n and T[i] != x:
 if i < n:
     print(i)
 else:
-    print(-1)`) + hBox('Condition : (i &lt; n) ET (T[i] ≠ x), dans cet ordre')),
+    print(-1)`) + hBox('Condition : (i &lt; n) et (T[i] ≠ x), dans cet ordre')),
     Fsec('Recherche dichotomique',
       hP('Condition : le tableau est <b>trié</b>. On compare <code>x</code> au milieu <code>m = (d + f) div 2</code> et on garde la bonne moitié.') +
       hDF(`d ← 0 ; f ← n - 1 ; trouve ← Faux
-Tant que (d <= f) ET (trouve = Faux) faire
+Tant que (d <= f) et (trouve = Faux) faire
    m ← (d + f) div 2
    Si (T[m] = x) alors
       trouve ← Vrai
@@ -140,7 +140,7 @@ while d <= f and not trouve:
   ],
   pieges: [
     'Dichotomie sur un tableau <b>non trié</b>.',
-    'Condition mal ordonnée : <code>T[i] ≠ x ET i &lt; n</code> lit <code>T[n]</code> (hors limites).',
+    'Condition mal ordonnée : <code>T[i] ≠ x et i &lt; n</code> lit <code>T[n]</code> (hors limites).',
     'Oublier <code>m ± 1</code> : la boucle ne se termine pas.',
     'Retourner <b>0</b> pour « absent » : 0 est un indice valide, on retourne -1.',
     'Mauvais indices de départ : d = 0 et f = n - 1 (pas 1 et n).',
@@ -179,7 +179,7 @@ Fin`, `def tri_bulles(T, n):
     Fsec('Passages sur T = [5, 2, 4, 1]',
       hTR(['Passage', 'Tableau après le passage', 'Échanges'], [['début', '5 2 4 1', '—'], ['1', '2 4 1 5', '3'], ['2', '2 1 4 5', '1'], ['3', '1 2 4 5', '1'], ['4', '1 2 4 5', '0 → arrêt']]) +
       hCk('etats([5, 2, 4, 1])', '[[2, 4, 1, 5], [2, 1, 4, 5], [1, 2, 4, 5], [1, 2, 4, 5]]', 'def etats(T):\n    T = list(T)\n    res = []\n    echange = True\n    while echange:\n        echange = False\n        for i in range(len(T) - 1):\n            if T[i] > T[i + 1]:\n                T[i], T[i + 1] = T[i + 1], T[i]\n                echange = True\n        res.append(list(T))\n    return res') +
-      hP('<b>Complexité :</b> de l\'ordre de n² comparaisons ; meilleur cas (déjà trié) : n − 1 comparaisons. Pour trier en ordre décroissant, remplacer <code>&gt;</code> par <code>&lt;</code>.')),
+      hP('<b>Complexité :</b> de l\'ordre de n² comparaisons ; meilleur cas (déjà trié) : n − 1 comparaisons. Pour trier en ordre décroissant, remplacer <code>&gt;</code> par <code>&lt;</code>. <b>Optimisation facultative</b> : après chaque passage le dernier élément est à sa place, donc on peut faire <code>n ← n - 1</code> et arrêter aussi quand <code>n = 1</code> (<code>Jusqu\'à (echange = Faux) ou (n = 1)</code>).')),
   ],
   pieges: [
     'Boucler jusqu\'à n - 1 : <code>T[i + 1]</code> sort du tableau (la boucle va jusqu\'à <b>n - 2</b>).',
@@ -224,7 +224,8 @@ Fin`, `def tri_selection(T, n):
     Fsec('Tours sur T = [4, 3, 1, 2, 5]',
       hTR(['Tour i', 'pmin', 'Tableau après échange'], [['début', '—', '4 3 1 2 5'], ['0', '2', '1 3 4 2 5'], ['1', '3', '1 2 4 3 5'], ['2', '3', '1 2 3 4 5'], ['3', '3', '1 2 3 4 5 (aucun échange)']]) +
       hCk('etats([4, 3, 1, 2, 5])', '[[1, 3, 4, 2, 5], [1, 2, 4, 3, 5], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5]]', 'def etats(T):\n    T = list(T)\n    res = []\n    for i in range(len(T) - 1):\n        p = i\n        for j in range(i + 1, len(T)):\n            if T[j] < T[p]:\n                p = j\n        T[i], T[p] = T[p], T[i]\n        res.append(list(T))\n    return res') +
-      hP('Variantes : <b>décroissant</b> → chercher le maximum ; les <b>k plus petits</b> → s\'arrêter après k tours.')),
+      hP('Variantes : <b>décroissant</b> → chercher le maximum ; les <b>k plus petits</b> → s\'arrêter après k tours.') +
+      hP('<b>1ʳᵉ méthode</b> : la recherche du minimum peut être confiée à une fonction <code>recherche_indice_min(T, start, n)</code> qui retourne l\'<b>indice</b> du plus petit élément entre <code>start</code> et <code>n - 1</code> ; la procédure fait alors <code>min ← recherche_indice_min(T, i, n)</code>, puis l\'échange si <code>i ≠ min</code>.')),
   ],
   pieges: [
     'Mémoriser la <b>valeur</b> du minimum au lieu de sa <b>position</b> : l\'échange devient impossible.',
@@ -246,7 +247,7 @@ Début
    Pour i de 1 à n - 1 faire
       x ← T[i]
       j ← i - 1
-      Tant que (j >= 0) ET (T[j] > x) faire
+      Tant que (j >= 0) et (T[j] > x) faire
          T[j + 1] ← T[j]
          j ← j - 1
       Fin Tant que
@@ -259,7 +260,7 @@ Fin`, `def tri_insertion(T, n):
         while j >= 0 and T[j] > x:
             T[j + 1] = T[j]
             j = j - 1
-        T[j + 1] = x`) + hBox('Condition : (j >= 0) ET (T[j] > x), dans cet ordre')),
+        T[j + 1] = x`) + hBox('Condition : (j >= 0) et (T[j] > x), dans cet ordre')),
     Fsec('Tours sur T = [5, 2, 4, 6, 1]',
       hTR(['Tour i', 'x', 'Tableau après insertion'], [['début', '—', '5 2 4 6 1'], ['1', '2', '2 5 4 6 1'], ['2', '4', '2 4 5 6 1'], ['3', '6', '2 4 5 6 1'], ['4', '1', '1 2 4 5 6']]) +
       hCk('etats([5, 2, 4, 6, 1])', '[[2, 5, 4, 6, 1], [2, 4, 5, 6, 1], [2, 4, 5, 6, 1], [1, 2, 4, 5, 6]]', 'def etats(T):\n    T = list(T)\n    res = []\n    for i in range(1, len(T)):\n        x = T[i]\n        j = i - 1\n        while j >= 0 and T[j] > x:\n            T[j + 1] = T[j]\n            j = j - 1\n        T[j + 1] = x\n        res.append(list(T))\n    return res') +
@@ -268,7 +269,7 @@ Fin`, `def tri_insertion(T, n):
   pieges: [
     'Oublier de sauvegarder <code>x</code> avant de décaler : sa valeur est écrasée.',
     'Écrire <code>T[j] ← x</code> au lieu de <code>T[j + 1] ← x</code>.',
-    'Condition mal ordonnée : <code>T[j] &gt; x ET j &gt;= 0</code> lit <code>T[-1]</code>.',
+    'Condition mal ordonnée : <code>T[j] &gt; x et j &gt;= 0</code> lit <code>T[-1]</code>.',
     'Oublier <code>j ← j - 1</code> : boucle infinie.',
     'Commencer la boucle extérieure à i = 0 (l\'élément 0 est déjà « trié »).',
     'Échanger au lieu de décaler : fonctionne mais fait trois fois plus d\'écritures.',
@@ -279,7 +280,8 @@ Y('info-bac-matrices', {
   sections: [
     Fsec('Matrice : tableau à deux dimensions',
       hP('Une matrice de <b>n lignes</b> et <b>m colonnes</b> : <code>M[i, j]</code> est la case de la ligne <code>i</code> (0 à n - 1) et de la colonne <code>j</code> (0 à m - 1). En Python : <code>M[i][j]</code>.') +
-      hDF(`M : Tableau de 3 x 4 Entier
+      hDF(`TDNT : Mat = tableau de 10 lignes * 20 colonnes d'entiers
+TDO : M : Mat
 Pour i de 0 à 2 faire
    Pour j de 0 à 3 faire
       Lire(M[i, j])
@@ -351,12 +353,15 @@ while n != 0:
     n = n // 2`) +
       hTR(['n', 'n mod 2 (reste)', 'n div 2'], [['25', '1', '12'], ['12', '0', '6'], ['6', '0', '3'], ['3', '1', '1'], ['1', '1', '0']]) +
       hP('On lit les restes <b>de bas en haut</b> : 25 = 11001₂. Pour une base b, on divise par b.')),
+    Fsec('Les nombres réels en base b',
+      hP('Après la virgule, les poids sont <b>1/b, 1/b², 1/b³…</b> : ' + hEx('4 + 1 + 1 / 2 + 1 / 4', '5.75') + ' pour (101,11)₂ ; ' + hEx('2 * 16 + 11 + 8 / 16', '43.5') + ' pour (2B,8)₁₆.') +
+      hT(['Caractère', 'Valeur', 'Python'], [['"0" à "9"', 'Ord(c) - 48', hEx('ord("7") - 48', '7')], ['"A" à "F"', 'Ord(c) - 55', hEx('ord("F") - 55', '15')]])),
     Fsec('Passer d\'une base à l\'autre sans calculer',
       hT(['Conversion', 'Méthode', 'Exemple'], [
         ['Binaire → hexadécimal', 'groupes de <b>4 bits</b> depuis la droite', hEx('hex(int("11111111", 2))', '"0xff"')],
         ['Binaire → octal', 'groupes de <b>3 bits</b> depuis la droite', hEx('oct(int("111101", 2))', '"0o75"')],
         ['Hexadécimal → binaire', 'chaque chiffre → 4 bits', hEx('bin(int("A3", 16))', '"0b10100011"')],
-      ]) + hP('Exemple : 1010 0011₂ = A3₁₆ car 1010 = A et 0011 = 3.')),
+      ]) + hP('Exemple : 1010 0011₂ = A3₁₆ car 1010 = A et 0011 = 3. D\'une base b1 à une base b2 <b>sans raccourci</b> : on passe par la base 10, <code>conv_10_b(conv_b_10(ch, b1), b2)</code>.')),
   ],
   pieges: [
     'Lire les restes de haut en bas au lieu de <b>de bas en haut</b>.',
