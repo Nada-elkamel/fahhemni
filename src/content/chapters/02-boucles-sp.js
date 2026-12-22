@@ -4,7 +4,7 @@ Z('info-tant-que', {
     B(`Quand le nombre de tours est inconnu`,
       hP(`La boucle <b>Pour</b> convient quand on sait combien de fois répéter. Mais parfois on répète <b>jusqu'à ce qu'un événement arrive</b> : l'utilisateur tape une valeur correcte, un nombre est devenu nul, une somme dépasse un seuil. Le nombre de tours dépend alors des données.`,
         `Deux boucles « à condition d'arrêt » existent : <b>Tant que</b> (on teste avant) et <b>Répéter … Jusqu'à</b> (on teste après).`),
-      'idea', 'Pour: عدد الدورات معروف من القبل. Tant que / Répéter: ما نعرفوش كم دورة، نكمّلو حتى يصير شيء معيّن.'),
+      'idea', 'Pour: عدد الدورات معروف من القبل. Tant que / Répéter: ما نعرفوش قدّاش من دورة، نكمّلو حتى يصير شيء معيّن.'),
     B(`La boucle Tant que`,
       hP(`<code>Tant que (condition) faire</code> : on teste la condition <b>avant</b> chaque tour. Si elle est vraie, on exécute le traitement puis on recommence. Si elle est fausse dès le début, le traitement ne s'exécute <b>jamais</b>.`) +
       hD(`Lire(n)
@@ -35,7 +35,7 @@ Jusqu'à (note >= 0) ET (note <= 20)`, `while True:
         ['Je dois exécuter au moins une fois (saisie contrôlée)', '<b>Répéter … Jusqu\'à</b>'],
         ['Chiffres d\'un nombre, suites, algorithmes d\'Euclide…', '<b>Tant que</b>'],
       ]),
-      'idea', 'سؤال واحد: كم دورة؟ إذا نعرف، Pour. إذا ما نعرفش وممكن صفر، Tant que. إذا لازم مرة على الأقل، Répéter.'),
+      'idea', 'سؤال واحد: قدّاش من دورة؟ كان نعرف، Pour. كان ما نعرفش وممكن صفر، Tant que. كان لازم مرة على الأقل، Répéter.'),
     B(`Exemple pas à pas : somme des chiffres`,
       hP(`On extrait le dernier chiffre avec <code>mod 10</code>, on l'ajoute, puis on le supprime avec <code>div 10</code>, jusqu'à ce que n vaille 0.`) +
       hD(`s ← 0
@@ -49,7 +49,7 @@ while n != 0:
       hP(`Trace pour n = 4372 :`) +
       hTR(['Tour', 'n au départ', 'n mod 10', 's', 'n div 10'], [['1', '4372', '2', '2', '437'], ['2', '437', '7', '9', '43'], ['3', '43', '3', '12', '4'], ['4', '4', '4', '16', '0']]) +
       hP(`Quand n devient 0, la condition (n ≠ 0) est fausse : la boucle s'arrête avec s = 16.`),
-      'trick', 'الثنائي المهم: n mod 10 يعطيك آخر رقم، و n div 10 يحذفو. الboucle تتعاود حتى n يولي 0.'),
+      'trick', 'الجوج المهمّين: n mod 10 يعطيك آخر رقم، و n div 10 يحذفو. الboucle تتعاود حتى n يولي 0.'),
     B(`Contrôle de saisie`,
       hP(`Un programme robuste vérifie les données saisies. Le schéma est toujours le même : <b>répéter la lecture tant que la valeur est invalide</b>.`) +
       hD(`Répéter
@@ -216,7 +216,7 @@ s ← aire(8, 3)      // L reçoit 8, l reçoit 3`, `def aire(L, l):
 
 s = aire(8, 3)      # L reçoit 8, l reçoit 3`) +
       hP(`Pour qu'une procédure puisse <b>modifier</b> un tableau reçu en paramètre, on le précède de <code>@</code> en algorithmique : <code>Procédure remplir (@T : Tab ; n : Entier)</code>. En Python, une liste passée en paramètre est modifiable directement.`),
-      'warn', 'انتبه: عدد الparamètres وترتيبهم ونوعهم وقت الاستدعاء لازم يطابقو التعريف. aire(3, 8) و aire(8, 3) نفس النتيجة هنا، لكن في حالات أخرى لا.'),
+      'warn', 'انتبه: عدد الparamètres وترتيبهم ونوعهم وقت الاستدعاء لازم يطابقو التعريف. aire(3, 8) و aire(8, 3) نفس النتيجة هنا، أما في حالات أخرى النتيجة تتبدّل.'),
     B(`Variables locales et programme principal`,
       hP(`Une variable déclarée <b>dans</b> un sous-programme est <b>locale</b> : elle n'existe que pendant son exécution et n'est pas visible depuis l'extérieur. Deux sous-programmes peuvent donc utiliser le même nom de variable sans se gêner.`) +
       hD(`Fonction somme (n : Entier) : Entier
@@ -667,7 +667,7 @@ Fin`, `def nb_diviseurs(n):
             c = c + 1
     return c`) +
       hP(`Exemple : 12 a 6 diviseurs (1, 2, 3, 4, 6, 12).`),
-      'idea', 'عدد a يقسم n كان الباقي صفر: n mod a = 0. هذا هو الأساس في كل الفصل.'),
+      'idea', 'عدد a يقسم n كان الباقي صفر: n mod a = 0. هذا هو الأصل في الفصل الكل.'),
     B(`Nombre premier`,
       hP(`Un entier n ≥ 2 est <b>premier</b> s'il n'a que deux diviseurs : 1 et lui-même. Pour le tester on n'a pas besoin d'aller jusqu'à n : si n a un diviseur, il en a un plus petit ou égal à <b>√n</b>. On teste donc <code>i * i &lt;= n</code>.`) +
       hD(`Fonction premier (n : Entier) : Booléen

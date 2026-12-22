@@ -72,7 +72,7 @@ const bac_bases=N('4',I,B1,'Les bases de l\'algorithmique et de la programmation
     s = 0
     for i in range(1, n + 1):
         s = s + i
-    return s</pre>`,'warn','انتبه: في range(1, n + 1) الحدّ الأخير ما يدخلش، علاهذا نكتبو n + 1.'),
+    return s</pre>`,'warn','انتبه: في range(1, n + 1) الحدّ الأخير ما يدخلش، هذا علاش نكتبو n + 1.'),
  B('Indentation',`<p>En Python, les blocs ne se terminent pas par Fin Si ou Fin Pour : c'est le <b>décalage</b> (4 espaces) qui indique ce qui est dans la boucle ou dans le if.</p>`,'trick','تذكّر|: الفراغات في بداية السطر هي اللي تعوّض Fin Si وFin Pour.')],
  F(['← devient =','Pour : for … in range(d, f + 1)','Tant que : while','Fonction : def … return','Les blocs sont définis par l\'indentation'],'range(d, f + 1) pour aller de d à f',['Oublier le : en fin de ligne','Mauvaise indentation','range(1, n) qui s\'arrête à n - 1']));
 const bac_rech=N('4',I,B2,'Les sous-programmes : type tableau (algorithmes de recherche)','Recherche dans une liste en Python','info-bac-recherche',18,[

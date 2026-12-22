@@ -1,5 +1,5 @@
 const {chromium}=require('playwright');const fs=require('fs');
-const seed=[1,2,3,4].map(k=>fs.readFileSync('/home/user/fahhemni-repo/supabase/seed_part_'+k+'.sql','utf8')).join('\n');
+const seed=fs.readdirSync('/home/user/fahhemni-repo/supabase').filter(f=>/^seed_part_\d+\.sql$/.test(f)).sort().map(f=>fs.readFileSync('/home/user/fahhemni-repo/supabase/'+f,'utf8')).join('\n');
 const LESS={};for(const m of seed.matchAll(/values \('([a-z0-9-]+)', \$fh\$(.*?)\$fh\$::jsonb/gs))LESS[m[1]]=JSON.parse(m[2]);
 const cat=fs.readFileSync('/home/user/fahhemni-repo/public/js/catalog.js','utf8');
 const TOC=new Function(cat+';return TOC;')();

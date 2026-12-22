@@ -114,7 +114,7 @@ print(ch.find("form"))`) +
         `Utiliser une variable qui n'a pas de valeur (non initialisée).`,
         `Confondre <code>/</code> (résultat réel) et <code>div</code> ou <code>//</code> (quotient entier).`,
         `Chercher le caractère <code>ch[long(ch)]</code> : il n'existe pas, le dernier est <code>ch[long(ch) - 1]</code>.`),
-      'warn', 'أغلاط الإمتحان الكلاسيكية: = بدل ←، نسيان int()، والترقيم من 1 في الشاينة. راجع هالثلاثة قبل ما تسلّم.'),
+      'warn', 'أغلاط الإمتحان الكلاسيكية: = بدل ←، نسيان int()، والترقيم من 1 في الشاينة. راجع هالتلاثة قبل ما تسلّم.'),
   ],
   ex: [
     hX('Débutant', hP(`Écris un algorithme qui lit deux entiers a et b, puis affiche leur somme, leur produit et leur moyenne.`),
@@ -433,7 +433,7 @@ Fin Pour`, `for i in range(1, 6):
       hP(`<code>Pour i de début à fin faire</code> : la variable <b>i</b> (le compteur) prend successivement toutes les valeurs entières de <b>début</b> à <b>fin</b>, et le traitement est exécuté une fois pour chaque valeur.`) +
       hUL(`Le compteur est modifié <b>automatiquement</b> : on ne l'incrémente pas soi-même.`, `Le nombre de tours est <b>fin − début + 1</b>.`, `Si fin &lt; début, la boucle ne s'exécute jamais.`) +
       hP(`<b>En Python</b>, <code>range(début, fin + 1)</code> s'arrête <b>avant</b> la deuxième valeur : pour aller jusqu'à n inclus, on écrit <code>range(1, n + 1)</code>. Avec un seul argument, <code>range(n)</code> donne 0, 1, …, n − 1.`),
-      'warn', 'انتبه: range(1, 6) يعطيك 1،2،3،4،5. الرقم الأخير ما يدخلش. علاهذا نكتبو n+1 باش يوصل لـ n.'),
+      'warn', 'انتبه: range(1, 6) يعطيك 1،2،3،4،5. الرقم الأخير ما يدخلش. هذا علاش نكتبو n+1 باش يوصل لـ n.'),
     B(`Les accumulateurs : somme, produit, compteur`,
       hP(`Dans une boucle, on <b>accumule</b> un résultat dans une variable qu'il faut <b>initialiser avant</b> la boucle :`) +
       hT(['But', 'Initialisation', 'Dans la boucle'], [['Somme', 's ← 0', 's ← s + i'], ['Produit', 'p ← 1', 'p ← p * i'], ['Compteur', 'c ← 0', 'c ← c + 1']]) +

@@ -339,7 +339,7 @@ Fin Pour
 for i in range(1, n + 1):
     u = u + r         # suite arithmétique
 # on doit trouver u0 + n * r`),
-      'trick', 'اختبر الصيغة المباشرة بالboucle: كان النتيجتين متفقتين الصيغة صحيحة.'),
+      'trick', 'اختبر الصيغة المباشرة بالboucle: كان النتيجتين كيف كيف الصيغة صحيحة.'),
     B(`Situations concrètes`,
       hP(`Beaucoup de problèmes se traduisent par une suite : une population qui augmente de 3 % par an (Pₙ₊₁ = 1,03 × Pₙ), un capital placé avec intérêts, un stock qui diminue. La question « en combien d'années ? » demande un <b>Tant que</b>.`) +
       hD(`P ← 1000
@@ -354,7 +354,7 @@ while P < 2000:
     P = P * 1.03
     n = n + 1
 print("Années :", n)       # 24`),
-      'idea', 'سؤال "بعد كم سنة؟" معناها Tant que. وسؤال "كم تولّي بعد n سنة؟" معناها Pour.'),
+      'idea', 'سؤال "بعد قدّاش من عام؟" معناها Tant que. وسؤال "قدّاش تولّي بعد n عام؟" معناها Pour.'),
     B(`Erreurs fréquentes`,
       hUL(`Mal ordonner les affectations (Fibonacci) et écraser une valeur avant de l'avoir utilisée.`, `Se tromper de nombre de tours : <code>range(1, n + 1)</code> fait <b>n</b> tours.`, `Écrire la condition du <b>Tant que</b> à l'envers.`, `Oublier d'inclure u₀ dans la somme.`, `Utiliser la valeur de n modifiée dans la boucle pour afficher le rang.`),
       'warn', 'قبل الboucle: u هو u0. بعد n دورة: u هو un. اتأكّد من العدد بمثال صغير n=1.'),
@@ -525,7 +525,7 @@ for k in range(n + 1):
         xmax = x
 print(xmax, fmax)`) +
       hP(`Pour un minimum, on remplace <code>&gt;</code> par <code>&lt;</code>. Pour f(x) = −x² + 4x sur [0, 5], le maximum est 4, atteint en x = 2.`),
-      'warn', 'في Python، x = a + k*h أحسن من x = x + h، لأن الجمع المتكرر لأعداد عشرية يجمّع أخطاء صغيرة.'),
+      'warn', 'في Python، x = a + k*h أحسن من x = x + h، خاطر الجمع المتكرر لأعداد عشرية يجمّع أخطاء صغيرة.'),
     B(`Précision et choix du pas`,
       hUL(`<b>Ne jamais tester l'égalité de deux réels</b> avec <code>=</code> : à cause des arrondis, 0,1 + 0,2 ≠ 0,3 en machine. On compare avec une tolérance : <code>abs(x - y) &lt; eps</code>.`, `Un pas h <b>trop grand</b> peut manquer le maximum ; un pas <b>trop petit</b> rend le calcul très long.`, `La dichotomie converge vite (un bit par tour) mais exige une fonction <b>continue</b> et un changement de signe.`) +
       hD(`Si (abs(x - y) < eps) alors
@@ -749,7 +749,7 @@ fermer(f)
         nb = nb + 1
     f.close()
     return s / nb`, ['Algorithme (démarche)', 'Python']),
-      'idea', 'نفس الجمع متاع الboucle: s و nb، لكن القيم تجي من الfichier موش من الclavier.'),
+      'idea', 'نفس الجمع متاع الboucle: s و nb، أما القيم تجي من الfichier موش من الclavier.'),
     B(`Fichiers d'enregistrements : pickle`,
       hP(`Pour conserver des <b>fiches entières</b> (dictionnaires), on utilise un fichier <b>binaire</b> avec le module <code>pickle</code> : <code>pickle.dump(objet, f)</code> écrit un objet, <code>pickle.load(f)</code> en lit un. Les modes deviennent <b>"wb"</b>, <b>"ab"</b> et <b>"rb"</b>.`) +
       hD(`f ← ouvrir("eleves.dat", "écriture binaire")

@@ -33,7 +33,7 @@ Z('info-access-1', {
       hTR(['Classes (côté « un »)', '', 'Eleves (côté « plusieurs »)'], [['IdClasse (clé primaire)', '1 ←——— n', 'IdEleve (clé primaire)'], ['Libelle', '', 'Nom'], ['', '', 'IdClasse (clé étrangère)']]) +
       hP(`C'est une relation <b>un à plusieurs</b> (1-n) : une classe contient plusieurs élèves, mais un élève n'appartient qu'à une classe. La clé étrangère se place toujours du côté du <b>« plusieurs »</b>.`) +
       hP(`Pour une relation <b>plusieurs à plusieurs</b> (un élève suit plusieurs matières, une matière est suivie par plusieurs élèves), on crée une <b>table intermédiaire</b> (Notes) avec deux clés étrangères.`),
-      'trick', 'قاعدة|: في علاقة واحد-لعدّة (1-n)، الclé étrangère تتحط في جهة الـ n (التلميذ)، وتشير للclé primaire متاع الجهة الأخرى (القسم).'),
+      'trick', 'قاعدة|: في علاقة واحد-لبرشا (1-n)، الclé étrangère تتحط في جهة الـ n (التلميذ)، وتشير للclé primaire متاع الجهة الأخرى (القسم).'),
     B(`L'intégrité référentielle`,
       hP(`L'<b>intégrité référentielle</b> est une règle qu'on active sur une relation : Access <b>interdit</b> d'enregistrer une valeur de clé étrangère qui n'existe pas dans la table liée. Impossible d'inscrire un élève dans la classe 99 si cette classe n'existe pas, ni de supprimer une classe qui a encore des élèves.`) +
       hUL(`<b>Mettre à jour en cascade</b> : si on change la clé d'une classe, elle change dans tous ses élèves.`, `<b>Supprimer en cascade</b> : si on supprime une classe, tous ses élèves sont supprimés (à utiliser avec prudence).`) +
@@ -50,7 +50,7 @@ CREATE TABLE Eleves (
    Nom TEXT(50) NOT NULL,
    IdClasse INTEGER,
    CONSTRAINT fkClasse FOREIGN KEY (IdClasse) REFERENCES Classes(IdClasse)
-);`, ['Dans Access', 'En SQL']),
+);`, ['Dans Access', 'En SQL']) + figTable() + figRelations(),
       'trick', 'الترتيب: الجداول الأول، وبعدها العلاقات. والعلاقة تتعمل بالسحب: من الclé primaire لـ الclé étrangère.'),
     B(`Erreurs fréquentes de conception`,
       hUL(`<b>Tout dans une seule table</b> : le libellé de la classe recopié dans chaque élève. Les répétitions causent des erreurs.`, `Oublier la <b>clé primaire</b> ou prendre un champ qui peut se répéter (le nom).`, `Mettre la clé étrangère du <b>mauvais côté</b> de la relation.`, `Choisir un mauvais type : un numéro de téléphone en Numérique (le 0 du début disparaît).`, `Ne pas activer l'<b>intégrité référentielle</b>.`, `Des types incompatibles entre la clé primaire et la clé étrangère (texte contre nombre).`),
@@ -142,7 +142,7 @@ FROM Eleves;
 
 SELECT *
 FROM Eleves;`) +
-      hP(`Dans la grille de création : on ajoute la table, on double-clique sur les champs à afficher.`),
+      hP(`Dans la grille de création : on ajoute la table, on double-clique sur les champs à afficher.`) + figQuery() + figSql(),
       'trick', 'SELECT = شنوة نحب نشوف (الأعمدة). FROM = من أي جدول. والنجمة * معناها الكل.'),
     B(`WHERE : filtrer les lignes`,
       hP(`<b>WHERE</b> garde seulement les lignes qui vérifient une condition (ligne « Critères » de la grille).`) +
@@ -171,7 +171,7 @@ ORDER BY Moyenne DESC;`) +
       hC(`SELECT COUNT(*) AS Effectif, AVG(Moyenne) AS MoyenneGenerale
 FROM Eleves;`) +
       hP(`Résultat avec nos données : Effectif = 5, MoyenneGenerale = 13,4. Dans la grille, on affiche la ligne <b>Opération</b> avec le bouton <b>Totaux (Σ)</b>.`),
-      'idea', 'agrégation معناها "نلخّص عدة سطور في قيمة وحدة": كم عدد؟ شنوة المعدّل؟ شنوة الأكبر؟'),
+      'idea', 'agrégation معناها "نلخّص برشا سطور في قيمة وحدة": قدّاش من عدد؟ شنوة المعدّل؟ شنوة الأكبر؟'),
     B(`GROUP BY et HAVING`,
       hP(`<b>GROUP BY</b> forme des <b>groupes</b> de lignes qui ont la même valeur, puis calcule les agrégats <b>pour chaque groupe</b>. <b>HAVING</b> filtre les <b>groupes</b> (alors que WHERE filtre les lignes avant le regroupement).`) +
       hC(`SELECT IdClasse, COUNT(*) AS Effectif, AVG(Moyenne) AS MoyenneClasse
@@ -247,6 +247,31 @@ Z('info-access-3', {
       hT(['But', 'Requête', 'Commande SQL'], [['Ajouter des lignes', 'Ajout', '<code>INSERT INTO</code>'], ['Modifier des valeurs', 'Mise à jour', '<code>UPDATE … SET</code>'], ['Supprimer des lignes', 'Suppression', '<code>DELETE FROM</code>'], ['Créer une table à partir d\'une sélection', 'Création de table', '<code>SELECT … INTO</code>']]) +
       hP(`Les exemples de ce chapitre utilisent une table <b>Produits</b> (IdProduit, Nom, Prix, Stock, Categorie).`),
       'warn', 'خطر: الrequête action تبدّل البيانات بصفة نهائية. اعمل نسخة احتياطية (backup) قبل ما تلزمها.'),
+    B(`Les quatre opérations sur les données : lire, insérer, modifier, supprimer`,
+      hP(`Quelle que soit la base, on fait toujours les <b>mêmes quatre choses</b> avec les données. Dans Access, on peut les faire <b>à la main</b> dans la feuille de données, ou avec une <b>requête SQL</b>.`) +
+      hT(['Opération', 'À la main (feuille de données)', 'En SQL'], [
+        ['<b>Lire</b>', 'ouvrir la table (double-clic) ; trier, filtrer, rechercher', '<code>SELECT … FROM … WHERE …</code>'],
+        ['<b>Insérer</b>', 'écrire dans la dernière ligne vide, marquée <b>*</b>', '<code>INSERT INTO … VALUES …</code>'],
+        ['<b>Modifier</b>', 'cliquer dans la cellule et changer la valeur', '<code>UPDATE … SET … WHERE …</code>'],
+        ['<b>Supprimer</b>', 'sélectionner la ligne, touche Suppr', '<code>DELETE FROM … WHERE …</code>'],
+      ]) + figSheet() +
+      hP(`Les quatre opérations en SQL sur la table <b>Eleves</b> (IdEleve, Nom, IdClasse, Moyenne) :`) +
+      hQ(`INSERT INTO Eleves (IdEleve, Nom, IdClasse, Moyenne)
+VALUES (6, 'Mariem', 2, 14);
+
+UPDATE Eleves
+SET IdClasse = 2
+WHERE Nom = 'Sami';
+
+SELECT Nom, Moyenne
+FROM Eleves
+WHERE IdClasse = 2
+ORDER BY Nom;`, ACC_T, [['Karim', 12.5], ['Mariem', 14.0], ['Nour', 17.0], ['Sami', 9.0]]) +
+      hQ(`DELETE FROM Eleves
+WHERE IdEleve = 6;
+SELECT COUNT(*) FROM Eleves;`, ACC_T + " INSERT INTO Eleves VALUES (6,'Mariem',2,14);", [[5]]) +
+      hP(`Le premier groupe <b>insère</b> Mariem, <b>modifie</b> la classe de Sami, puis <b>lit</b> la classe 2 : on obtient Karim, Mariem, Nour et Sami. Le dernier <b>supprime</b> Mariem : il reste 5 élèves.`),
+      'idea', 'أربع عمليات تلقاهم في كل قاعدة بيانات: نقرا (Lire/SELECT)، نزيد (Insérer/INSERT)، نبدّل (Modifier/UPDATE)، نمسح (Supprimer/DELETE). في Access تنجم تعملهم بيدك في الجدول، ولا بـ SQL.'),
     B(`INSERT INTO : ajouter`,
       hC(`INSERT INTO Produits (IdProduit, Nom, Prix, Stock, Categorie)
 VALUES (4, 'Cahier', 2.5, 100, 'Papeterie');`) +
@@ -260,7 +285,7 @@ WHERE Stock = 0;`),
       hC(`UPDATE Produits
 SET Prix = Prix * 1.1
 WHERE Categorie = 'Boisson';`) +
-      hP(`Cette requête augmente de 10 % le prix des boissons. <b>Sans WHERE</b>, elle modifierait <b>toutes</b> les lignes ! On peut changer plusieurs champs à la fois : <code>SET Prix = 3, Stock = 0</code>.`),
+      hP(`Cette requête augmente de 10 % le prix des boissons. <b>Sans WHERE</b>, elle modifierait <b>toutes</b> les lignes ! On peut changer plusieurs champs à la fois : <code>SET Prix = 3, Stock = 0</code>.`) + figUpdate(),
       'warn', 'UPDATE بلا WHERE يبدّل الجدول كامل! راجع دايما الWHERE قبل ما تلزم.'),
     B(`DELETE FROM : supprimer`,
       hC(`DELETE FROM Produits
@@ -281,11 +306,11 @@ WHERE Categorie = 'Boisson';`) +
     B(`Importer des données externes`,
       hP(`On n'a pas besoin de tout retaper : Access peut <b>importer</b> un tableau Excel ou un fichier CSV dans une nouvelle table.`) +
       hOL(`<b>Données externes → Nouvelle source de données → À partir d'un fichier → Excel</b> (ou Fichier texte).`, `Choisir le fichier, puis « <b>Importer les données source dans une nouvelle table</b> ».`, `Cocher « <b>Première ligne contient les en-têtes de colonnes</b> ».`, `Vérifier le <b>type</b> de chaque champ proposé (texte, nombre, date).`, `Choisir la <b>clé primaire</b> (laisser Access en ajouter une ou choisir un champ).`, `Donner un nom à la table et terminer.`) +
-      hP(`<b>Importer</b> copie les données dans la base ; <b>lier</b> garde le fichier source et le consulte à chaque ouverture. Avant d'importer, nettoie le fichier : pas de lignes vides, pas de cellules fusionnées, une colonne = un type de donnée.`),
+      hP(`<b>Importer</b> copie les données dans la base ; <b>lier</b> garde le fichier source et le consulte à chaque ouverture. Avant d'importer, nettoie le fichier : pas de lignes vides, pas de cellules fusionnées, une colonne = un type de donnée.`) + figImport(),
       'warn', 'قبل الاستيراد نظّف الfichier: بلا سطور فارغة، بلا خلايا مدموجة، وعمود واحد = نوع واحد من البيانات.'),
     B(`Erreurs fréquentes`,
       hUL(`<b>UPDATE ou DELETE sans WHERE</b> : toute la table est touchée.`, `Ne pas vérifier avec un SELECT avant d'exécuter.`, `Valeurs d'un INSERT dans un <b>autre ordre</b> que les champs.`, `Décimal écrit avec une virgule dans une requête SQL (il faut un point).`, `Importer sans cocher les en-têtes : la première ligne devient une donnée.`, `Violer l'intégrité référentielle : suppression d'une ligne encore utilisée.`),
-      'warn', 'اتّأكد كم سطر Access باش يبدّل. كان العدد أكبر من المتوقّع، وقّف (Non) وراجع الWHERE.'),
+      'warn', 'اتّأكد قدّاش من سطر Access باش يبدّل. كان العدد أكبر م اللي تتوقّعو، وقّف (Non) وراجع الWHERE.'),
   ],
   ex: (function () {
     const mk = (setup, expect) => ({ kind: 'sql', setup, expect, t1: 'Dans Access', t2: 'En SQL' });
@@ -358,7 +383,7 @@ Stylo;Tunis;1,5;100
 Cahier;Sfax;2,25;40
 Règle;Tunis;1,75;60`) +
       hP(`Trois pièges à connaître : le <b>séparateur</b> (; ou ,), le <b>séparateur décimal</b> (1,5 avec virgule ou 1.5 avec point) et l'<b>encodage</b> (UTF-8 pour garder les accents).`),
-      'idea', 'ثلاثة حاجات لازم تعرفهم على الCSV: الseparateur (; ولا ,)، والفاصلة العشرية (1,5 ولا 1.5)، والencodage (UTF-8).'),
+      'idea', 'تلاثة حاجات لازم تعرفهم على الCSV: الseparateur (; ولا ,)، والفاصلة العشرية (1,5 ولا 1.5)، والencodage (UTF-8).'),
     B(`Lire le CSV avec Python`,
       hD(`// Démarche
 // 1. ouvrir le fichier
@@ -567,7 +592,7 @@ print(villes.unique())           # valeurs différentes
 
 sous_tableau = df[["Produit", "Prix"]]   # plusieurs colonnes : double crochet`) +
       hP(`<b>Attention</b> : une colonne s'écrit avec <b>un</b> crochet et le nom entre guillemets ; plusieurs colonnes demandent une <b>liste</b> donc <b>deux</b> crochets.`),
-      'warn', 'عمود واحد: df["Prix"]. عدة أعمدة: df[["Produit", "Prix"]] (بجوج crochets، لأنها liste).'),
+      'warn', 'عمود واحد: df["Prix"]. وكان تحب برشا أعمدة: df[["Produit", "Prix"]] (بجوج crochets، خاطرها liste).'),
     B(`Erreurs fréquentes`,
       hUL(`Oublier <code>import pandas as pd</code>.`, `Se tromper dans le <b>nom d'une colonne</b> (majuscules, accents) : <code>KeyError</code>. On vérifie avec <code>df.columns</code>.`, `Oublier <code>sep=";"</code> ou <code>decimal=","</code> dans <code>read_csv</code>.`, `Écrire <code>df["Produit", "Prix"]</code> au lieu de <code>df[["Produit", "Prix"]]</code>.`, `Confondre <code>df.shape</code> (un attribut, sans parenthèses) et <code>df.head()</code> (une méthode, avec parenthèses).`),
       'warn', 'KeyError معناها إسم العمود غالط. اطبع df.columns وانسخ الإسم بالضبط.'),
@@ -648,7 +673,7 @@ Z('info-pandas-2', {
       hP(`Dans tout le chapitre, on travaille sur ce DataFrame <code>df</code> de ventes :`) +
       hTR(['', 'Produit', 'Ville', 'Prix', 'Quantite'], [['0', 'Stylo', 'Tunis', '1.5', '100'], ['1', 'Cahier', 'Sfax', '2.25', '40'], ['2', 'Règle', 'Tunis', '1.75', '60'], ['3', 'Gomme', 'Sousse', '0.5', '200'], ['4', 'Classeur', 'Sfax', '4.0', '25']]) +
       hP(`Manipuler un DataFrame, c'est <b>sélectionner</b> des données, les <b>filtrer</b>, les <b>trier</b>, en <b>calculer</b> de nouvelles et <b>nettoyer</b> les valeurs manquantes.`),
-      'idea', 'نفس العمليات متاع Access (SELECT، WHERE، ORDER BY) لكن في Python.'),
+      'idea', 'نفس العمليات متاع Access (SELECT، WHERE، ORDER BY) أما في Python.'),
     B(`Sélectionner : colonnes et lignes`,
       hC(`df["Prix"]                       # une colonne
 df[["Produit", "Prix"]]          # plusieurs colonnes
@@ -800,7 +825,7 @@ df.describe()          # résumé de toutes les colonnes numériques`) +
 df["Ville"].value_counts(normalize=True)   # en proportions
 df["Ville"].nunique()                      # nombre de villes différentes`) +
       hP(`<code>value_counts()</code> compte combien de lignes ont chaque valeur : c'est l'équivalent de <code>GROUP BY … COUNT(*)</code> pour une colonne de texte.`),
-      'trick', 'value_counts() = عدد السطور لكل قيمة. تعطيك مباشرة كم مبيعات في كل ولاية.'),
+      'trick', 'value_counts() = عدد السطور لكل قيمة. تعطيك مباشرة قدّاش من مبيعات في كل ولاية.'),
     B(`Regrouper : groupby`,
       hP(`<code>groupby</code> forme des groupes de lignes ayant la même valeur dans une colonne, puis on applique une <b>fonction d'agrégation</b> à chaque groupe. C'est l'équivalent de <code>GROUP BY</code> en SQL.`) +
       hC(`df["Total"] = df["Prix"] * df["Quantite"]

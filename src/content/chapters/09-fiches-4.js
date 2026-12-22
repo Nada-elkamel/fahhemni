@@ -124,6 +124,8 @@ SELECT Nom, ROUND(Prix, 2) FROM Produits ORDER BY IdProduit;`, "CREATE TABLE Pro
 WHERE Stock = 0;
 SELECT Nom FROM Produits ORDER BY IdProduit;`, "CREATE TABLE Produits (IdProduit INTEGER PRIMARY KEY, Nom TEXT, Prix REAL, Stock INTEGER, Categorie TEXT); INSERT INTO Produits VALUES (1,'Jus',2.0,50,'Boisson'),(2,'Eau',1.0,200,'Boisson'),(3,'Stylo',1.5,0,'Papeterie');", [['Jus'], ['Eau']]) +
       hP('Dans <code>INSERT</code>, les valeurs suivent <b>l\'ordre des champs</b> ; texte entre apostrophes ; décimal avec un <b>point</b>.')),
+    Fsec('Lire, insérer, modifier, supprimer',
+      hT(['Opération', 'À la main', 'SQL'], [['Lire', 'feuille de données, tri, filtre', hCode('SELECT … FROM … WHERE …')], ['Insérer', 'dernière ligne vide *', hCode('INSERT INTO … VALUES …')], ['Modifier', 'cliquer dans la cellule', hCode('UPDATE … SET … WHERE …')], ['Supprimer', 'ligne sélectionnée + Suppr', hCode('DELETE FROM … WHERE …')]])),
     Fsec('La méthode sûre',
       hOL('Écrire d\'abord la requête comme une <b>sélection</b> (même WHERE) et vérifier les lignes affichées.', 'Faire une <b>sauvegarde</b> de la base.', 'Transformer en requête action et cliquer sur <b>Exécuter</b> (!).', 'Access annonce « N lignes » : vérifier que N est le nombre attendu avant de confirmer.') +
       hP('Archiver = <b>ajouter</b> dans l\'archive <b>puis</b> supprimer (jamais l\'inverse).')),

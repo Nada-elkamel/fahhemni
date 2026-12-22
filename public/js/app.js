@@ -17,6 +17,7 @@ const FH = (() => {
   const trialOn = () => !!(trial && new Date(trial.ends_at) > new Date());
   const canRead = id => isActive() || admin || (trialOn() && trial.lesson === id);
   const isActive = () => !!(sub && new Date(sub.active_until) > new Date());
+  const annualActive = () => isActive() && sub.plan === 'annual';
   const toast = (m, ms, n = 0) => { const t = $('toast'); if (!t) { if (n < 20) setTimeout(() => toast(m, ms, n + 1), 250); return; } t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), ms || 4200); };
 
   // Une seule session active par compte : se connecter ailleurs déconnecte l'ancien appareil.
@@ -75,6 +76,7 @@ const FH = (() => {
     const b = $('acct'); if (!b) return;
     b.textContent = user() ? (isActive() ? 'Mon compte (abonné)' : 'Mon compte') : 'Connexion';
     b.onclick = () => (user() ? openAccount() : openAuth());
+    document.querySelectorAll('.nav a[href$="#tarifs"]').forEach(a => { a.hidden = annualActive(); });
     let bar = $('renewbar');
     const left = sub ? Math.ceil((new Date(sub.active_until) - new Date()) / 864e5) : null;
     if (sub && sub.plan === 'monthly' && sub.renew_reminder && left !== null && left >= 0 && left <= 5) {
@@ -273,6 +275,7 @@ ${b.d17 ? `<p class="meth"><b>B. D17</b></p><dl><dt>Numéro</dt><dd class="rib">
     }
     $('accPlan').textContent = t;
     $('renew').textContent = isActive() ? 'Prolonger' : "S'abonner";
+    $('renew').hidden = annualActive(); // un abonné annuel n'a rien à prolonger : une année suffit pour son niveau
     $('cancel').hidden = !(sub && sub.plan === 'monthly' && isActive() && sub.renew_reminder);
     $('resume').hidden = !(sub && sub.plan === 'monthly' && isActive() && !sub.renew_reminder);
     $('accPay').textContent = '';
@@ -351,5 +354,5 @@ ${b.d17 ? `<p class="meth"><b>B. D17</b></p><dl><dt>Numéro</dt><dd class="rib">
   window.addEventListener('focus', watchActivation);
 
   const ready = refresh();
-  return { mount, user, canRead, trial: () => trial, trialOn, subscription: () => sub, fmtDate: fmt, profile: () => profile, myClass, isAdmin: () => admin, classLabel, openAuth, checkout, renderToc, toast, isActive, ready, sb, configured: () => configured };
+  return { mount, user, annualActive, canRead, trial: () => trial, trialOn, subscription: () => sub, fmtDate: fmt, profile: () => profile, myClass, isAdmin: () => admin, classLabel, openAuth, checkout, renderToc, toast, isActive, ready, sb, configured: () => configured };
 })();

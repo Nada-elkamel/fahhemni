@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="fr"><head><link rel="icon" href="favicon.svg?v=20261229" type="image/svg+xml"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=Playpen+Sans:wght@400..700&family=Playpen+Sans+Arabic:wght@400..700&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=20261229">
+<!DOCTYPE html><html lang="fr"><head><link rel="icon" href="favicon.svg?v=20261231" type="image/svg+xml"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=Playpen+Sans:wght@400..700&family=Playpen+Sans+Arabic:wght@400..700&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=20261231">
 <title>Fahhemni · L'informatique du lycée expliquée en darija</title><meta name="claude:search" content="Plateforme de révision d'informatique pour lycéens tunisiens. On choisit sa classe et sa section, lit des cours avec des notes en darija écrites à la main, fait des exercices corrigés et imprime des fiches. Aspect page de cahier quadrillé bleu avec marge rouge. Abonnement 30 DT par mois ou 130 DT par an, paiement simulé.">
 <meta name="description" content="Cours d'informatique du programme officiel, fiches de révision et problèmes résolus à la main avec explications en darija, de la 2ème année au Bac. 30 DT par mois ou 130 DT par an.">
 </head><body>
@@ -69,7 +69,7 @@
 </section>
 </div></main>
 <footer class="site-footer"><div class="wrap">Fahhemni · Révision d'informatique pour les lycéens tunisiens.</div></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/config.js?v=20261229"></script><script src="js/catalog.js?v=20261229"></script><script src="js/app.js?v=20261229"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/config.js?v=20261231"></script><script src="js/catalog.js?v=20261231"></script><script src="js/app.js?v=20261231"></script>
 <script>
 FH.mount();
 document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>FH.checkout(b.dataset.plan));
@@ -107,13 +107,13 @@ function applyState(){
   if(on){
     const s=FH.subscription();
     cta1.textContent='Accéder aux cours';cta1.setAttribute('href','app.html');
-    cta2.textContent='Prolonger mon abonnement';
+    cta2.textContent='Prolonger mon abonnement';cta2.hidden=FH.annualActive();$q('#tarifs').hidden=FH.annualActive();
     hl.textContent="Tes cours en darija, tes exercices corrigés, tes fiches de révision et tes simulateurs pas à pas sont ouverts. Bon travail !";
     note.textContent=s&&!FH.isAdmin()?"Abonnement actif jusqu'au "+FH.fmtDate(s.active_until)+'.':'';
     tarifsH.textContent='Prolonger ton abonnement';tarifsP.textContent="Fais un nouveau virement pour ajouter 30 ou 365 jours à la fin de ton abonnement actuel.";
     $q('#programmes .sec-head p').textContent="Clique sur un chapitre pour l'ouvrir.";
   }else{
-    cta1.textContent=o.c1;cta1.setAttribute('href',o.h1);cta2.textContent=o.c2;hl.textContent=o.lead;note.textContent=o.note;tarifsH.textContent=o.tH;tarifsP.textContent=o.tP;
+    cta1.textContent=o.c1;cta1.setAttribute('href',o.h1);cta2.textContent=o.c2;cta2.hidden=false;$q('#tarifs').hidden=false;hl.textContent=o.lead;note.textContent=o.note;tarifsH.textContent=o.tH;tarifsP.textContent=o.tP;
   }
 }
 FH.ready.then(()=>{applyMine();applyState()});

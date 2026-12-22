@@ -49,12 +49,19 @@ const stmts = M.LESSONS.map(l => {
   return "insert into public.lessons (id, content, classes) values ('" + l.id + "', " + tag + content + tag + "::jsonb, array['" + classes.join("','") + "'])\n" +
     'on conflict (id) do update set content = excluded.content, classes = excluded.classes;\n';
 });
-const PARTS = 4;
-const per = Math.ceil(stmts.length / PARTS);
+// Parties de 90 Ko environ au maximum (le SQL Editor de Supabase supporte mal les très gros collages)
+const LIMIT = 90 * 1024;
+const groups = [[]];
+let cur = 0;
+for (const st of stmts) {
+  if (cur + st.length > LIMIT && groups[groups.length - 1].length) { groups.push([]); cur = 0; }
+  groups[groups.length - 1].push(st); cur += st.length;
+}
+const PARTS = groups.length;
 for (const f of fs.readdirSync(path.join(root, 'supabase'))) if (/^seed_(part_\d+|lessons)\.sql$/.test(f)) fs.unlinkSync(path.join(root, 'supabase', f));
 for (let p = 0; p < PARTS; p++) {
-  let sql = '-- Fichier généré par scripts/build-catalog.cjs : contenu des cours, partie ' + (p + 1) + ' sur ' + PARTS + '. À exécuter dans Supabase > SQL Editor (les 4 parties, dans l\'ordre).\n';
-  sql += stmts.slice(p * per, (p + 1) * per).join('');
+  let sql = '-- Fichier généré par scripts/build-catalog.cjs : contenu des cours, partie ' + (p + 1) + ' sur ' + PARTS + '. À exécuter dans Supabase > SQL Editor (les ' + PARTS + ' parties, dans l\'ordre).\n';
+  sql += groups[p].join('');
   if (p === PARTS - 1) {
     sql += '-- Supprime les cours qui ne font plus partie du programme\n';
     sql += "delete from public.lessons where id not in (" + M.LESSONS.map(l => "'" + l.id + "'").join(', ') + ');\n';

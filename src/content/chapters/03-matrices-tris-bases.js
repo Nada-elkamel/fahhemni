@@ -19,7 +19,7 @@ M = [[0] * m for i in range(n)]
 M[1][2] = 17
 print(M[1][2])`) +
       hP(`En Python, une matrice est une <b>liste de listes</b> : <code>M[i]</code> est la ligne i, et <code>M[i][j]</code> est la case. Chaque ligne doit être une liste <b>différente</b> (voir « le piège de la copie » plus bas).`),
-      'trick', 'في Python: M[i][j] بجوج crochets. وفي الخوارزمية: M[i, j] بفاصلة. نفس المعنى، فقط الكتابة تتغيّر.'),
+      'trick', 'في Python: M[i][j] بجوج crochets. وفي الخوارزمية: M[i, j] بفاصلة. نفس المعنى، الكتابة برك تتغيّر.'),
     B(`Parcourir une matrice : deux boucles imbriquées`,
       hP(`On utilise une boucle <b>sur les lignes</b>, et à l'intérieur une boucle <b>sur les colonnes</b>. La boucle intérieure se termine entièrement à chaque tour de la boucle extérieure.`) +
       hD(`Pour i de 0 à n - 1 faire
@@ -334,7 +334,7 @@ Fin`, `def tri_bulles(T, n):
                 T[i + 1] = aux
                 echange = True`) +
       hP(`La boucle Pour va de 0 à <b>n − 2</b> car on compare T[i] à T[i + 1] : pour i = n − 1, T[i + 1] n'existerait pas.`),
-      'warn', 'الboucle تمشي حتى n-2 موش n-1، علاش؟ لأن نقارن T[i] مع T[i+1]. كان وصلت n-1، T[n] ما موجودة.'),
+      'warn', 'الboucle تمشي حتى n-2 موش n-1، علاش؟ خاطر نقارن T[i] مع T[i+1]. كان وصلت n-1، T[n] ما موجودة.'),
     B(`Exemple complet pas à pas`,
       hP(`Tri de [5, 2, 4, 1] : trois passages avec échanges, puis un passage de vérification sans échange.`) +
       hTR(['Passage', 'Tableau à la fin du passage', 'Échanges'], [['1', '2 4 1 5', '3'], ['2', '2 1 4 5', '1'], ['3', '1 2 4 5', '1'], ['4', '1 2 4 5', '0 : fin']]) +
@@ -356,7 +356,7 @@ Fin Pour`, `for i in range(n - 1):
       hP(`Un passage fait <b>n − 1 comparaisons</b>. Dans le pire cas (tableau trié à l'envers), il faut environ <b>n</b> passages : de l'ordre de <b>n²</b> comparaisons. Dans le meilleur cas (tableau déjà trié), un seul passage suffit : n − 1 comparaisons, aucun échange.`) +
       hTR(['Taille n', '10', '100', '1 000'], [['Comparaisons (pire cas) ≈ n²/2', '50', '5 000', '500 000']]) +
       hP(`C'est pourquoi on n'utilise pas ces tris sur de très grands tableaux. Python possède une fonction de tri très rapide : <code>T.sort()</code>, mais le programme demande de savoir écrire l'algorithme soi-même.`),
-      'idea', 'tri à bulles بسيط لكن بطيء على التوابل الكبار: n مرتين n. ما نستعملوهش على ملايين العناصر.'),
+      'idea', 'tri à bulles بسيط أما بطيء على التوابل الكبار: n مرتين n. ما نستعملوهش على ملايين العناصر.'),
     B(`Erreurs fréquentes`,
       hUL(`Boucler jusqu'à <code>n - 1</code> : <code>T[i + 1]</code> sort du tableau.`, `Oublier la variable <b>aux</b> : <code>T[i] ← T[i + 1]</code> puis <code>T[i + 1] ← T[i]</code> écrase une valeur.`, `Ne pas remettre <code>echange ← Faux</code> au début de chaque passage.`, `Placer <code>echange ← Vrai</code> en dehors du <code>Si</code>.`, `Se tromper de sens de comparaison (croissant / décroissant).`),
       'warn', 'الغلط الأكبر: نسيان aux. كان تكتب T[i] ← T[i+1] مباشرة، القيمة الأولى تضيع وتولي نفس الرقم جوج مرات.'),
@@ -589,7 +589,7 @@ Fin`, `def tri_selection(T, n):
         ['Arrêt anticipé possible', 'Oui (echange)', 'Non'],
       ]) +
       hP(`Les deux sont de l'ordre de n² pour les comparaisons. Le tri par sélection est intéressant quand un <b>échange coûte cher</b>.`),
-      'idea', 'الجوج تقريبا نفس السرعة، لكن sélection تبدّل أقل. وbulles تقدر توقف بكري كان التابلو تقريبا مرتب.'),
+      'idea', 'الجوج تقريبا نفس السرعة، أما sélection تبدّل أقل. وbulles تقدر توقف بكري كان التابلو تقريبا مرتب.'),
     B(`Variantes : ordre décroissant et k premiers éléments`,
       hUL(`<b>Décroissant</b> : on cherche le <b>maximum</b> à chaque tour (comparaison <code>T[j] &gt; T[pmax]</code>).`, `<b>Les k plus petits éléments</b> : on arrête la boucle extérieure après k tours, inutile de trier tout le tableau.`) +
       hD(`Pour i de 0 à k - 1 faire
@@ -609,7 +609,7 @@ Fin Pour`, `for i in range(k):
       'trick', 'كان تحب غير الـ 3 الأصغر: ما تكمّلش الtri كامل. كمّل غير 3 دورات من الboucle الخارجية.'),
     B(`Erreurs fréquentes`,
       hUL(`Mémoriser la <b>valeur</b> du minimum au lieu de sa position : on ne sait plus quelle case échanger.`, `Faire l'échange <b>dans</b> la boucle intérieure au lieu d'après elle.`, `Commencer la boucle intérieure à <code>i</code> au lieu de <code>i + 1</code> (ça marche mais compare T[i] avec lui-même).`, `Oublier d'initialiser <code>pmin ← i</code> à chaque tour.`),
-      'warn', 'pmin ← i لازم يتعاود في كل دورة من الboucle الخارجية. إذا نسيتو، يبقى يتذكّر الدورة اللي فاتت.'),
+      'warn', 'pmin ← i لازم يتعاود في كل دورة من الboucle الخارجية. كان نسيتو، يبقى يتذكّر الدورة اللي فاتت.'),
   ],
   ex: [
     hX('Débutant', hP(`Lis n puis n entiers. Trie-les par ordre <b>croissant</b> avec le tri par sélection et affiche-les.`),
@@ -845,7 +845,7 @@ T[j + 1] = x`),
       'trick', 'الإدراج في تابلو مرتب: زيد كاسة في الآخر، زحزح الكبار، وحط x في بلاصتو.'),
     B(`Erreurs fréquentes`,
       hUL(`Commencer la boucle à <code>i = 0</code> (ça marche mais fait un tour inutile) ou oublier de <b>sauvegarder</b> <code>x ← T[i]</code> avant les décalages : la valeur est écrasée.`, `Inverser les deux parties de la condition (<code>T[j] &gt; x</code> avant <code>j &gt;= 0</code>).`, `Écrire <code>T[j] ← x</code> à la fin au lieu de <code>T[j + 1] ← x</code> : après la boucle, j est une case <b>avant</b> la bonne place.`, `Oublier <code>j ← j - 1</code> dans le Tant que : boucle infinie.`),
-      'warn', 'بعد الboucle، j تكون قدّام البلاصة بكاسة. علاهذا نكتبو T[j+1] ← x.'),
+      'warn', 'بعد الboucle، j تكون قدّام البلاصة بكاسة. هذا علاش نكتبو T[j+1] ← x.'),
   ],
   ex: [
     hX('Débutant', hP(`Lis n puis n entiers. Trie-les par ordre croissant avec le tri par insertion, puis affiche-les.`),
@@ -1100,7 +1100,7 @@ print(dec_base(215, 8))    # 327`),
       hP(`Comme 16 = 2⁴ et 8 = 2³, la conversion est <b>directe</b> par regroupement : on découpe le nombre binaire en groupes de <b>4 bits</b> (hexadécimal) ou de <b>3 bits</b> (octal), en partant de la <b>droite</b>, et on convertit chaque groupe.`) +
       hTR(['Binaire', '1101', '0111'], [['Décimal', '13', '7'], ['Hexadécimal', 'D', '7']]) +
       hP(`11010111₂ = <b>D7</b>₁₆. Si le dernier groupe (à gauche) est incomplet, on ajoute des zéros devant : 101101 → 0010 1101 = 2D₁₆.`),
-      'idea', 'علاش hexa مفيدة؟ لأن كل 4 bits = رقم hexa واحد. ملّي ثمانية bits (octet) تولي رقمين برك: D7 بدل 11010111.'),
+      'idea', 'علاش hexa مفيدة؟ خاطر كل 4 bits = رقم hexa واحد. ملّي تمانية bits (octet) تولي رقمين برك: D7 بدل 11010111.'),
     B(`Les fonctions prédéfinies de Python`,
       hD(`// En algorithmique : on écrit soi-même
 // les fonctions de conversion.`, `print(bin(13))          # '0b1101'
@@ -1109,7 +1109,7 @@ print(hex(215))         # '0xd7'
 print(int("1101", 2))   # 13
 print(int("D7", 16))    # 215`, ['Algorithme', 'Python']) +
       hP(`En Python, <code>int(texte, base)</code> convertit un texte écrit dans la base donnée en entier. Pour le devoir, il faut savoir écrire les algorithmes à la main : les fonctions prédéfinies servent à <b>vérifier</b> son résultat.`),
-      'trick', 'استعمل bin() وhex() باش تتأكد من نتيجتك، لكن في الإمتحان لازم تكتب الخوارزمية بيدك.'),
+      'trick', 'استعمل bin() وhex() باش تتأكد من نتيجتك، أما في الإمتحان لازم تكتب الخوارزمية بيدك.'),
     B(`Erreurs fréquentes`,
       hUL(`Lire les restes dans le <b>mauvais sens</b> (de haut en bas).`, `Oublier que A à F valent 10 à 15, ou écrire 10 au lieu de A.`, `Regrouper les bits depuis la <b>gauche</b> : il faut commencer par la droite, et compléter à gauche avec des zéros.`, `Oublier le cas <b>n = 0</b> : la boucle ne s'exécute pas et la chaîne reste vide.`, `Écrire <code>ch ← ch + convch(n mod 2)</code> : les chiffres seraient dans l'ordre inverse.`),
       'warn', 'الحرف الجديد يتلصق في اليسار: ch ← حرف + ch. كان تلصقو في اليمين تلقى الرقم مقلوب.'),
